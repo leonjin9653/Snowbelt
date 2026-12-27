@@ -211,7 +211,7 @@ Decided in a grilling session on Dec 25 (questions Q1–Q37). The main choices:
 | Liveliness | Falling snow around resorts where our latest Open-Meteo hour has snowfall (3 intensities). It is still for reduced-motion users. A radar overlay comes later, with the map-overlays add-on |
 | Freshness | "7:40 am, 3 h ago" in Toronto time. A report goes stale after 36 h: its numbers fade and the source line says so |
 | Forecast | 3 day summaries (snow, high and low temperature, peak wind), worked out in the browser |
-| Loading | A snowboarder loop: two frames, toe edge and heel edge (art by Leon). Full-screen on the first visit; after 4 s it says the server is waking up (Render's free tier sleeps). A small version shows between pages |
+| Loading | A snowboarder loop: two frames, toe edge and heel edge (art by Leon). Full-screen on the first visit; after 4 s it says the server is waking up (the free backend host sleeps when idle, D14). A small version shows between pages |
 | CSS and tests | Plain CSS with variables (`src/styles/tokens.css`), no Tailwind. Vitest for the plain functions in `src/lib/` |
 
 **Resort pages (Week 3):** `/resorts/<slug>`, pre-rendered at build time with their own title and description, plus a `sitemap.xml`, so search engines can find each resort. They hold the hourly forecast, full hours and prices, getting there, and links to the report, trail map and webcams. The panel stays the quick view and links to the page. Trail maps are linked, not embedded, because they are the resorts' artwork.
@@ -236,13 +236,34 @@ Estimated growth: ~100–150 MB/year of snow reports and weather. Raw pages (~3 
 **Decision:** Neon, free plan.
 **Why:** Twice the free storage, no pausing, and it's just Postgres, which is all the app uses. Raw pages stay as 30-day GitHub Actions artifacts for now; long-term storage for them is a separate, later decision.
 
-### D14. App hosting 🟡 Backend: Render (Dec 24, 2026); frontend host and scheduler still open
+### D14. App hosting ✅ Koyeb backend, Cloudflare Pages frontend, cron-job.org scheduler (Dec 26, 2026)
 
-- **Backend ✅ Render**, chosen over Railway. If the free tier sleeps when idle, the first load will be slow.
-- **Frontend 🟡** Vercel, Netlify or GitHub Pages. Needed in Week 3.
-- **Scheduler 🟡** a more reliable trigger than GitHub cron (D15). Needed in Week 3.
+Render was chosen for the backend on Dec 24, then replaced on Dec 26. Render's 750 free instance hours are **per workspace**, shared by all its free services, and when they run out Render suspends every free service until the next month. Leon's to-do app already lives in that workspace and is kept awake around the clock (about 744 h a month), so snowbelt would have had about 6 awake hours a month before both apps went offline.
 
-Check current free-tier terms before choosing.
+**Backend:**
+
+| Option | For | Against |
+|---|---|---|
+| **Koyeb free instance** | $0; wakes in 1–5 s after 1 h idle; runs our Dockerfile | One free instance per account; 512 MB, 0.1 vCPU; scale-to-zero can't be turned off |
+| Render Starter | Always on; one dashboard with the to-do app | About $7 a month |
+| Google Cloud Run | 2M requests a month free; wakes in seconds | Needs a billing account with a card; more setup |
+| Second Render workspace | Free | The docs are silent on it, and it reads as gaming the free tier |
+
+**Frontend:**
+
+| Option | For | Against |
+|---|---|---|
+| **Cloudflare Pages** | Unlimited bandwidth (fair use); 500 builds a month; a preview URL per branch | One more account |
+| Vercel Hobby | Polished; 100 GB a month | Terms limit Hobby to non-commercial use; the site stops at a limit |
+| GitHub Pages | No new account | Routing for the resort pages needs workarounds |
+| Netlify Free | Polished | 300 credits a month: about 20 deploys (15 credits each) or 15 GB |
+
+**Scheduler:** cron-job.org calls GitHub's `workflow_dispatch` API for the scrape and weather workflows. The jobs still run in GitHub Actions, so logs, raw-page artifacts and red-run emails don't change. It needs a fine-grained GitHub token that can only run Actions on this repo, stored at cron-job.org. Render cron is paid, and a scheduler inside the API can't work while the instance sleeps.
+
+**Keep-warm:** none for now. Koyeb's 1–5 s wake-up is covered by the loading screen. Revisit if real visits feel slow.
+
+**Decision:** Koyeb (backend), Cloudflare Pages (frontend), cron-job.org (scheduler).
+**Why:** All three are free with room to spare. Koyeb's fast wake-up removes the reason for a keep-warm ping and leaves the to-do app's Render hours alone. Cloudflare Pages has no traffic cap and gives every branch a preview link to check before merging. Moving only the *trigger* to cron-job.org fixes the skipped runs (D15) without rebuilding the jobs. Free tiers were checked on Dec 26, 2026, mostly through third-party summaries; confirm limits on each provider's own pricing page at sign-up.
 
 ### D15. Collection reliability ✅ Backfill now, better scheduler with D14 (Dec 24, 2026)
 
