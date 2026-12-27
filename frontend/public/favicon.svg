@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- A small sign plate in Signpost blue with a white keyline -->
-  <rect x="1" y="5" width="30" height="22" rx="3" fill="#1f5fa8"/>
-  <rect x="3" y="7" width="26" height="18" rx="2" fill="none" stroke="#fff" stroke-width="1"/>
-  <text x="16" y="21.5" text-anchor="middle" font-family="Arial Narrow, sans-serif" font-weight="700" font-size="15" fill="#fff">s</text>
+  <!-- Small version of logo.svg: no keyline or shading, so the peaks stay clear at 16 px -->
+  <path fill="#1f5fa8" d="M7.07 21.75A12.5 12.5 0 1 1 24.93 21.75L17.43 29.4A2 2 0 0 1 14.57 29.4Z"/>
+  <path fill="#ffffff" d="M7.17 16.21L12.6 5.2L17 14.6L20.4 8.8L24.59 16.82A9.4 9.4 0 0 1 7.17 16.21Z"/>
 </svg>
