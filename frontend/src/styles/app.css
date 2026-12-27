@@ -120,6 +120,8 @@ a {
     grid-template-areas:
       'map'
       'side';
+    /* Spare height goes to the list or panel, not a gap under the map */
+    grid-template-rows: auto 1fr;
   }
 
   .map-area {
@@ -158,6 +160,7 @@ a {
 }
 
 .sign--unknown,
+.sign--stale,
 .sign--none {
   background: var(--white);
   box-shadow: inset 0 0 0 1.5px var(--lift-hut);
@@ -270,7 +273,7 @@ a {
   font: 400 var(--size-small) / 1.3 var(--font-body);
 }
 
-/* A report older than 36 h: numbers fade, the source line says why */
+/* An out-of-date report: numbers fade, the source line says why */
 .panel.is-stale .fact dd {
   opacity: 0.6;
 }
@@ -366,6 +369,7 @@ a {
 }
 
 .map-marker--unknown,
+.map-marker--stale,
 .map-marker--none {
   --sign-bg: var(--white);
   --sign-fg: var(--lift-hut);
@@ -564,4 +568,11 @@ a {
     animation: none;
     opacity: 0;
   }
+}
+
+/* ---------- Crash screen (ErrorBoundary) ---------- */
+.crash {
+  max-width: 32rem;
+  margin: var(--space-6) auto;
+  padding: 0 var(--space-3);
 }

@@ -2,7 +2,7 @@ import L from 'leaflet'
 import { useMemo } from 'react'
 import { Marker } from 'react-leaflet'
 import { flakesHtml } from '../lib/flakes.js'
-import { snowIntensity } from '../lib/format.js'
+import { snowIntensity, weatherIsStale } from '../lib/format.js'
 
 const FLAKES = { light: 8, moderate: 16, heavy: 30 }
 
@@ -15,12 +15,14 @@ function snowIcon(intensity) {
 }
 
 // Falling snow around every resort where the latest hour of weather has snowfall.
-// Only shows snow we have data for: our own Open-Meteo observations.
+// Only shows snow we have data for: our own Open-Meteo observations, and only
+// while that hour is recent (an old reading isn't "snowing now").
 export function SnowLayer({ resorts }) {
   const snowing = useMemo(
     () =>
       resorts
-        .map((r) => ({ resort: r, intensity: snowIntensity(r.weather?.snowfall_cm) }))
+        .filter((r) => r.weather && !weatherIsStale(r.weather))
+        .map((r) => ({ resort: r, intensity: snowIntensity(r.weather.snowfall_cm) }))
         .filter((s) => s.intensity),
     [resorts],
   )

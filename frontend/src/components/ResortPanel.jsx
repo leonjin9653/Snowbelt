@@ -2,13 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 import { fetchResort, NotFoundError } from '../api.js'
 import {
   dailySummaries,
+  formatClock,
   formatCm,
   formatCount,
+  formatReportDate,
   formatReportTime,
   formatTemp,
   formatWind,
-  isStale,
+  reportIsStale,
   statusOf,
+  weatherIsStale,
 } from '../lib/format.js'
 import { LoadingInline } from './Loading.jsx'
 import { StatusSign } from './Sign.jsx'
@@ -55,14 +58,15 @@ function Forecast({ forecast }) {
 function Source({ resort }) {
   const report = resort.latest_report
   const reportLink = resort.report_url ?? resort.website_url
-  const stale = report && isStale(report.scraped_at)
+  const stale = report && reportIsStale(report)
   return (
     <footer className="panel-source">
       {report ? (
         <p className={stale ? 'is-stale' : undefined}>
           Snow report from{' '}
-          {reportLink ? <a href={reportLink}>{resort.name}'s website</a> : `${resort.name}'s website`},
-          checked {formatReportTime(report.scraped_at)}.
+          {reportLink ? <a href={reportLink}>{resort.name}'s website</a> : `${resort.name}'s website`}
+          {report.reported_at && `, dated ${formatReportDate(report.reported_at)}`}, checked{' '}
+          {formatReportTime(report.scraped_at)}.
           {stale && ' It may be out of date.'}
         </p>
       ) : (
@@ -78,7 +82,9 @@ function Source({ resort }) {
   )
 }
 
-export function ResortPanel({ slug, summary, onClose }) {
+// refreshedAt changes when App reloads the list; the panel then reloads its detail too,
+// so the forecast and hours don't fall behind the list.
+export function ResortPanel({ slug, summary, refreshedAt, onClose }) {
   const [detail, setDetail] = useState(null)
   const [error, setError] = useState(null)
   const [attempt, setAttempt] = useState(0)
@@ -92,17 +98,23 @@ export function ResortPanel({ slug, summary, onClose }) {
   useEffect(() => {
     let current = true // ignore a response that arrives after the panel closed
     fetchResort(slug)
-      .then((data) => current && setDetail(data))
+      .then((data) => {
+        if (!current) return
+        setDetail(data)
+        setError(null)
+      })
       .catch((e) => current && setError(e))
     return () => {
       current = false
     }
-  }, [slug, attempt])
+  }, [slug, attempt, refreshedAt])
 
-  // Move keyboard and screen-reader focus to the panel when it opens
+  // Move keyboard and screen-reader focus to the panel's heading when it opens,
+  // and again if it turns into "Resort not found" (a different heading element)
+  const notFound = error instanceof NotFoundError
   useEffect(() => {
     headingRef.current?.focus()
-  }, [slug])
+  }, [slug, notFound])
 
   const back = (
     <button type="button" className="back-button" onClick={onClose}>
@@ -110,7 +122,7 @@ export function ResortPanel({ slug, summary, onClose }) {
     </button>
   )
 
-  if (error instanceof NotFoundError) {
+  if (notFound) {
     return (
       <section className="panel">
         {back}
@@ -138,7 +150,8 @@ export function ResortPanel({ slug, summary, onClose }) {
   const report = resort.latest_report
   const weather = resort.weather
   const snowfall24h = summary?.snowfall_24h_cm
-  const stale = report && isStale(report.scraped_at)
+  const stale = report && reportIsStale(report)
+  const weatherOld = weather && weatherIsStale(weather)
 
   return (
     <section className={stale ? 'panel is-stale' : 'panel'} aria-labelledby="panel-title">
@@ -178,12 +191,15 @@ export function ResortPanel({ slug, summary, onClose }) {
         </>
       )}
 
-      <h3>Weather now</h3>
+      <h3>{weatherOld ? `Latest weather, ${formatClock(weather.valid_at)}` : 'Weather now'}</h3>
       {weather ? (
         <dl className="facts">
           <Fact label="Temperature" value={formatTemp(weather.temperature_c)} />
           <Fact label="Wind" value={formatWind(weather.wind_kmh)} />
-          <Fact label="Snowfall this hour" value={formatCm(weather.snowfall_cm)} />
+          <Fact
+            label={weatherOld ? 'Snowfall that hour' : 'Snowfall this hour'}
+            value={formatCm(weather.snowfall_cm)}
+          />
         </dl>
       ) : (
         <p className="muted">No weather data yet.</p>

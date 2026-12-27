@@ -3,26 +3,34 @@
 
 export const TIME_ZONE = 'America/Toronto'
 export const STALE_AFTER_HOURS = 36
+// Observations arrive hourly; two hours without one means the weather job is behind
+export const WEATHER_STALE_AFTER_HOURS = 2
 
 const HOUR_MS = 60 * 60 * 1000
+const DAY_MS = 24 * HOUR_MS
 
-// One of: 'open', 'closed', 'unknown' (report exists, status unclear), 'none' (no report yet)
-export function statusOf(resort) {
-  return resort.latest_report ? resort.latest_report.status : 'none'
+// One of: 'open', 'closed', 'unknown' (report exists, status unclear),
+// 'stale' (report too old to trust) or 'none' (no report yet)
+export function statusOf(resort, now = new Date()) {
+  const report = resort.latest_report
+  if (!report) return 'none'
+  if (reportIsStale(report, now)) return 'stale'
+  return report.status
 }
 
 export const STATUS_LABELS = {
   open: 'Open',
   closed: 'Closed',
   unknown: 'Status not reported',
+  stale: 'Report out of date',
   none: 'No report yet',
 }
 
 // Open resorts first, then A–Z. Ranking comes later; this is only an order.
-export function sortResorts(resorts) {
+export function sortResorts(resorts, now = new Date()) {
   return [...resorts].sort((a, b) => {
-    const aOpen = statusOf(a) === 'open' ? 0 : 1
-    const bOpen = statusOf(b) === 'open' ? 0 : 1
+    const aOpen = statusOf(a, now) === 'open' ? 0 : 1
+    const bOpen = statusOf(b, now) === 'open' ? 0 : 1
     return aOpen - bOpen || a.name.localeCompare(b.name)
   })
 }
@@ -45,6 +53,19 @@ export function torontoDateKey(date) {
   return dateKeyFormat.format(date)
 }
 
+// '2027-03-13' -> '2027-03-14'. Works on the calendar date itself, so a DST change
+// (a 23 or 25 hour day) can't skip or repeat a day the way "now + 24 h" can.
+export function nextDateKey(key) {
+  const [y, m, d] = key.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10)
+}
+
+// Whole Toronto calendar days from `date` to `now` (0 = same day, 1 = yesterday)
+function torontoDaysBetween(date, now) {
+  const toUtcDay = (key) => Date.parse(`${key}T00:00:00Z`)
+  return Math.round((toUtcDay(torontoDateKey(now)) - toUtcDay(torontoDateKey(date))) / DAY_MS)
+}
+
 function clock(date) {
   return clockFormat.format(date).replace('AM', 'am').replace('PM', 'pm')
 }
@@ -60,14 +81,36 @@ export function timeAgo(date, now) {
 
 // "7:40 am, 3 h ago" today; "Dec 23, 7:40 am, 2 days ago" on an earlier day
 export function formatReportTime(iso, now = new Date()) {
-  const date = new Date(iso)
-  const sameDay = torontoDateKey(date) === torontoDateKey(now)
-  const when = sameDay ? clock(date) : `${dayFormat.format(date)}, ${clock(date)}`
-  return `${when}, ${timeAgo(date, now)}`
+  return `${formatClock(iso, now)}, ${timeAgo(new Date(iso), now)}`
 }
 
 export function isStale(iso, now = new Date()) {
   return now - new Date(iso) > STALE_AFTER_HOURS * HOUR_MS
+}
+
+// A report is out of date when we last read it over 36 h ago, or when the resort's
+// own page carries a date from before yesterday (we keep reading a page nobody updates).
+// reported_at is a date only (midnight Toronto), so it's compared by calendar day.
+export function reportIsStale(report, now = new Date()) {
+  if (isStale(report.scraped_at, now)) return true
+  return report.reported_at != null && torontoDaysBetween(new Date(report.reported_at), now) >= 2
+}
+
+// "Dec 26" for the date printed on the resort's page
+export function formatReportDate(iso) {
+  return dayFormat.format(new Date(iso))
+}
+
+// The latest weather hour is too old to call "now"
+export function weatherIsStale(weather, now = new Date()) {
+  return now - new Date(weather.valid_at) > WEATHER_STALE_AFTER_HOURS * HOUR_MS
+}
+
+// "3:00 pm" today, "Dec 26, 3:00 pm" on an earlier day
+export function formatClock(iso, now = new Date()) {
+  const date = new Date(iso)
+  if (torontoDateKey(date) === torontoDateKey(now)) return clock(date)
+  return `${dayFormat.format(date)}, ${clock(date)}`
 }
 
 // Snowfall in the latest hour (cm) -> how hard the map's snow falls, or null for none
@@ -115,7 +158,8 @@ function sumOf(values) {
   return known.length ? known.reduce((a, b) => a + b, 0) : null
 }
 
-// Hourly forecast -> one summary per Toronto calendar day (up to `days` of them)
+// Hourly forecast -> one summary per Toronto calendar day (up to `days` of them).
+// The forecast starts at the current hour, so today's summary covers only what's left of it.
 export function dailySummaries(forecast, now = new Date(), days = 3) {
   const byDay = new Map()
   for (const hour of forecast) {
@@ -125,11 +169,11 @@ export function dailySummaries(forecast, now = new Date(), days = 3) {
   }
 
   const todayKey = torontoDateKey(now)
-  const tomorrowKey = torontoDateKey(new Date(now.getTime() + 24 * HOUR_MS))
+  const tomorrowKey = nextDateKey(todayKey)
 
   return [...byDay.entries()].slice(0, days).map(([key, hours]) => {
     let label = weekdayFormat.format(new Date(hours[0].valid_at))
-    if (key === todayKey) label = 'Today'
+    if (key === todayKey) label = 'Rest of today'
     else if (key === tomorrowKey) label = 'Tomorrow'
     return {
       date: key,
