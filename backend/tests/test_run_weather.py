@@ -58,6 +58,26 @@ def test_save_error_undoes_only_that_resort(fake_db, monkeypatch):
     assert [resort_id for resort_id, _ in fake_db.rows] == [1, 3]
 
 
+def test_failure_logging_error_does_not_stop_the_run(fake_db, monkeypatch):
+    # If the database connection itself breaks, logging the failure fails too.
+    # The run must still try every resort and report all failures.
+    def save_scrape_run(conn, resort_id, source, started, finished, status, error=None):
+        if status == "failed":
+            raise ConnectionError("connection closed")
+        fake_db.runs.append((resort_id, status))
+
+    def fetch(latitude, longitude, past_hours, forecast_hours):
+        if latitude in (44.0, 45.0):
+            raise TimeoutError("open-meteo timeout")
+        return {}
+
+    monkeypatch.setattr(run_weather.db, "save_scrape_run", save_scrape_run)
+    monkeypatch.setattr(run_weather.weather, "fetch", fetch)
+
+    assert run_weather.run("observations") == ["first", "second"]
+    assert fake_db.runs == [(3, "success")]
+
+
 def test_observations_backfill_a_full_day():
     # GitHub's cron can skip hours; a short look-back leaves permanent gaps
     assert run_weather.MODES["observations"]["past_hours"] >= 24

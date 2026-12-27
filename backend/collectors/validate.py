@@ -53,6 +53,14 @@ def validate(report: SnowReport, previous_base_depth_cm: int | None = None) -> l
                          ("lifts_open", MAX_LIFTS), ("lifts_total", MAX_LIFTS)]:
         problems += _not_above(getattr(report, field), limit, field)
 
+    # The last 24 h are part of the last 7 days, so more in 24 h means a misread
+    if (report.new_snow_24h_cm is not None and report.new_snow_7d_cm is not None
+            and report.new_snow_24h_cm > report.new_snow_7d_cm):
+        problems.append(
+            f"new_snow_24h_cm ({report.new_snow_24h_cm}) is more than "
+            f"new_snow_7d_cm ({report.new_snow_7d_cm})"
+        )
+
     if report.base_depth_cm is not None and previous_base_depth_cm is not None:
         jump = abs(report.base_depth_cm - previous_base_depth_cm)
         if jump > MAX_DEPTH_JUMP_CM:

@@ -69,6 +69,16 @@ def _with_skiing_status(text):
     ("Opening soon", ResortStatus.UNKNOWN),
     ("Reopens Saturday", ResortStatus.UNKNOWN),
     ("", ResortStatus.UNKNOWN),
+    # Mentions "open" as a whole word but doesn't mean open now (0 runs open)
+    ("Not open today", ResortStatus.UNKNOWN),
+    ("Open Dec 26", ResortStatus.UNKNOWN),
+    ("Open December 26", ResortStatus.UNKNOWN),
+    ("Will open Saturday", ResortStatus.UNKNOWN),
+    ("Open soon", ResortStatus.UNKNOWN),
+    # Still open now
+    ("Open today", ResortStatus.OPEN),
+    ("Open today 9:30am - 4pm", ResortStatus.OPEN),
+    ("OPEN", ResortStatus.OPEN),
 ])
 def test_status_matches_whole_words(text, expected):
     assert parse(_with_skiing_status(text), NOW).status == expected

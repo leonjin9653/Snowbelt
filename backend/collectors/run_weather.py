@@ -40,9 +40,15 @@ def run(mode: str) -> list[str]:
                         db.save_forecasts(conn, keep, resort_id, started_at)
             except Exception as e:
                 message = f"{type(e).__name__}: {e}"
-                db.save_scrape_run(conn, resort_id, settings["source"], started_at,
-                                   datetime.now(timezone.utc), "failed", message)
                 print(f"{slug}: FAILED - {message}")
+                try:
+                    db.save_scrape_run(conn, resort_id, settings["source"], started_at,
+                                       datetime.now(timezone.utc), "failed", message)
+                except Exception as log_error:
+                    # The connection itself may be what broke. Keep going: the other
+                    # resorts still get their turn, and the run still ends red.
+                    print(f"{slug}: could not log the failure - "
+                          f"{type(log_error).__name__}: {log_error}")
                 failed.append(slug)
                 continue
 
