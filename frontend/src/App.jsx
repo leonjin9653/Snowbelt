@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { fetchResorts } from './api.js'
 import { LoadingScreen } from './components/Loading.jsx'
 import { ResortList } from './components/ResortList.jsx'
@@ -11,14 +11,15 @@ const REFRESH_AFTER_MS = 15 * 60 * 1000
 export default function App() {
   const [resorts, setResorts] = useState(null)
   const [error, setError] = useState(null)
-  const loadedAt = useRef(0)
+  // When the list last loaded. State, not a ref, so the open panel can refresh with it.
+  const [loadedAt, setLoadedAt] = useState(0)
   const [selectedSlug, select] = useSelectedSlug()
 
   const load = useCallback(() => {
     return fetchResorts()
       .then((data) => {
         setResorts(data)
-        loadedAt.current = Date.now()
+        setLoadedAt(Date.now())
       })
       .catch((e) => setError(e))
   }, [])
@@ -30,12 +31,12 @@ export default function App() {
   // Coming back to the tab after a while? Get fresh conditions.
   useEffect(() => {
     const onVisible = () => {
-      const old = Date.now() - loadedAt.current > REFRESH_AFTER_MS
-      if (document.visibilityState === 'visible' && loadedAt.current && old) load()
+      const old = Date.now() - loadedAt > REFRESH_AFTER_MS
+      if (document.visibilityState === 'visible' && loadedAt && old) load()
     }
     document.addEventListener('visibilitychange', onVisible)
     return () => document.removeEventListener('visibilitychange', onVisible)
-  }, [load])
+  }, [load, loadedAt])
 
   if (!resorts && !error) return <LoadingScreen />
 
@@ -75,6 +76,7 @@ export default function App() {
               key={selectedSlug}
               slug={selectedSlug}
               summary={summary}
+              refreshedAt={loadedAt}
               onClose={() => select(null)}
             />
           ) : (

@@ -16,6 +16,7 @@ export function useSelectedSlug() {
   }, [])
 
   const select = useCallback((next) => {
+    if ((next ?? null) === readSlug()) return // already there: no duplicate Back step
     const url = new URL(window.location.href)
     if (next) url.searchParams.set('resort', next)
     else url.searchParams.delete('resort')

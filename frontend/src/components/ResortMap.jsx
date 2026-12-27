@@ -56,17 +56,19 @@ function useLabelSides(resorts) {
   }, [resorts, map, zoom])
 }
 
-// When a resort is picked from the list, slide the map to it if it's off screen
-function FollowSelection({ resort }) {
+// When a resort is picked from the list, slide the map to it if it's off screen.
+// Depends on the coordinates, not the resort object: a data refresh makes new objects
+// for the same resort, and that shouldn't pan the map back after the user moved it.
+function FollowSelection({ latitude, longitude }) {
   const map = useMap()
   const reduced = useReducedMotion()
   useEffect(() => {
-    if (!resort) return
-    const point = L.latLng(resort.latitude, resort.longitude)
+    if (latitude == null || longitude == null) return
+    const point = L.latLng(latitude, longitude)
     if (!map.getBounds().pad(-0.15).contains(point)) {
       map.panTo(point, { animate: !reduced })
     }
-  }, [resort, map, reduced])
+  }, [latitude, longitude, map, reduced])
   return null
 }
 
@@ -100,9 +102,16 @@ function Signs({ resorts, selectedSlug, onSelect }) {
   })
 }
 
+// Southern Ontario, for when there are no resorts to fit the map around
+const FALLBACK_VIEW = { center: [44.3, -79.6], zoom: 7 }
+
 export function ResortMap({ resorts, selectedSlug, onSelect }) {
-  const bounds = useMemo(
-    () => L.latLngBounds(resorts.map((r) => [r.latitude, r.longitude])),
+  // Only the first render's view is used: MapContainer ignores later changes
+  const view = useMemo(
+    () =>
+      resorts.length
+        ? { bounds: L.latLngBounds(resorts.map((r) => [r.latitude, r.longitude])) }
+        : FALLBACK_VIEW,
     [resorts],
   )
   const selected = resorts.find((r) => r.slug === selectedSlug)
@@ -110,7 +119,7 @@ export function ResortMap({ resorts, selectedSlug, onSelect }) {
   return (
     <MapContainer
       className="map"
-      bounds={bounds}
+      {...view}
       boundsOptions={{ padding: [60, 60] }}
       zoomSnap={0.5}
       minZoom={6}
@@ -120,7 +129,7 @@ export function ResortMap({ resorts, selectedSlug, onSelect }) {
       <TileLayer url={TILES} attribution={ATTRIBUTION} subdomains="abcd" />
       <SnowLayer resorts={resorts} />
       <Signs resorts={resorts} selectedSlug={selectedSlug} onSelect={onSelect} />
-      <FollowSelection resort={selected} />
+      <FollowSelection latitude={selected?.latitude} longitude={selected?.longitude} />
     </MapContainer>
   )
 }

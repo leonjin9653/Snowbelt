@@ -1,4 +1,12 @@
-import { formatCm, formatCount, formatTemp, sortResorts, statusOf } from '../lib/format.js'
+import {
+  formatClock,
+  formatCm,
+  formatCount,
+  formatTemp,
+  sortResorts,
+  statusOf,
+  weatherIsStale,
+} from '../lib/format.js'
 import { StatusSign } from './Sign.jsx'
 
 // What a row says under the name: runs open, the temperature now, and snow in 24 h.
@@ -9,8 +17,11 @@ function rowFacts(resort) {
   const runs = report && formatCount(report.runs_open, report.runs_total)
   if (runs) facts.push(`${runs} runs`)
 
-  const temp = formatTemp(resort.weather?.temperature_c)
-  if (temp) facts.push(`${temp} now`)
+  const weather = resort.weather
+  const temp = formatTemp(weather?.temperature_c)
+  if (temp) {
+    facts.push(weatherIsStale(weather) ? `${temp} at ${formatClock(weather.valid_at)}` : `${temp} now`)
+  }
 
   // snowfall_24h_cm comes from our weather data (Open-Meteo), for every resort
   const fell = resort.snowfall_24h_cm
@@ -20,6 +31,9 @@ function rowFacts(resort) {
 }
 
 export function ResortList({ resorts, onSelect }) {
+  if (resorts.length === 0) {
+    return <p className="muted">No resorts to show right now. Check back later.</p>
+  }
   return (
     <nav aria-label="Resorts">
       <ul className="resort-list">
