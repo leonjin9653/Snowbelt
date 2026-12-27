@@ -77,7 +77,7 @@ Neither writes a snow report, so bad data never replaces good data. If any resor
 | Weather forecast | Every 6 hours, at :45 | Keeps forecast history without storing mostly duplicate rows (D6) |
 | Webcam busyness (later) | Frequent during operating hours only | See `DECISIONS.md` |
 
-**Scheduler:** GitHub Actions cron (`.github/workflows/`). It's free and doesn't need an always-on server, but it's best-effort and sometimes drops runs. In Week 3, cron-job.org takes over the triggering by calling each workflow's `workflow_dispatch` API on schedule; the jobs themselves keep running in GitHub Actions (D14, D15). Setting the repository variable `EXTERNAL_SCHEDULER` to `true` makes the workflows skip their own cron runs, so the two schedulers never both fire. A workflow never runs twice at once (a `concurrency` group), and the workflows can only read the repo.
+**Scheduler:** cron-job.org (since Dec 27, 2026) calls each workflow's `workflow_dispatch` API on schedule, with a fine-grained GitHub token that can only run Actions on this repo; the jobs themselves run in GitHub Actions (D14, D15). GitHub's own cron is best-effort and dropped many runs, so the repository variable `EXTERNAL_SCHEDULER` is `true` and the workflows skip their own cron runs. Setting it back to `false` (or deleting it) makes GitHub's cron the fallback again. A workflow never runs twice at once (a `concurrency` group), and the workflows can only read the repo.
 
 ## 2. Storage
 
@@ -146,7 +146,7 @@ The `/resorts` responses carry `Cache-Control: public, max-age=0, s-maxage=300, 
 | Part | Choice | Note |
 |---|---|---|
 | Database | Neon (D13) | Running |
-| Scheduled jobs | GitHub Actions, triggered by cron-job.org (D14) | Running on GitHub cron until the cron-job.org switch |
+| Scheduled jobs | GitHub Actions, triggered by cron-job.org (D14) | Running: three jobs at cron-job.org (scrape, observations, forecast), times in UTC. The token expires in May 2027; renew it before then |
 | Backend | Vercel function, Hobby plan, region `cle1` (D14) | Live at https://snowbelt-api.vercel.app (project `snowbelt-api`, root `backend/`). Every push to `main` redeploys. `DATABASE_URL` is a Vercel secret; `CORS_ORIGINS` lists snowbeltski.com, www, snowbelt.pages.dev and localhost |
 | Frontend | Cloudflare Pages (D14) | Live at https://snowbelt.pages.dev (project `snowbelt`, root `frontend/`, Node 22 from `.nvmrc`). `VITE_API_URL` and the production `VITE_CARTO_KEY` are set in Pages. snowbeltski.com and www are attached; DNS is on Cloudflare (registration stays at Namecheap) |
 
