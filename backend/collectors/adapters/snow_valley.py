@@ -89,13 +89,22 @@ def _reported_at(text):
         return None
 
 
+# The whole text must say "open now": "Open", "Open today", "Open 9am - 9pm".
+# Text that only mentions opening ("Not open today", "Open Dec 26", "Will open
+# Saturday", "Opening soon") proves nothing, so it gives UNKNOWN, never OPEN.
+_OPEN_NOW = re.compile(
+    r"open(\s+(today|now|daily))?"                       # "open", "open today"
+    r"(\s*[:,-]?\s*\d{1,2}(:\d{2})?\s*(am|pm)\b.*)?"     # optional hours: "9am - 9pm"
+    r"[.!]?"
+)
+
+
 def _status(table, runs_open):
     if runs_open:
         return ResortStatus.OPEN
-    skiing = table.get("skiing & boarding", "").lower()
-    # Whole words only: "Opening Dec 26" or "Reopens Saturday" mean not open yet
+    skiing = " ".join(table.get("skiing & boarding", "").lower().split())
     if re.search(r"\bclosed\b", skiing):
         return ResortStatus.CLOSED
-    if re.search(r"\bopen\b", skiing):
+    if _OPEN_NOW.fullmatch(skiing):
         return ResortStatus.OPEN
     return ResortStatus.UNKNOWN

@@ -56,6 +56,16 @@ def test_impossible_new_snow():
     assert validate(report(new_snow_24h_cm=150)) == ["new_snow_24h_cm is 150, above the 100 limit"]
 
 
+def test_more_new_snow_in_24h_than_in_7_days():
+    problems = validate(report(new_snow_24h_cm=12, new_snow_7d_cm=5))
+    assert problems == ["new_snow_24h_cm (12) is more than new_snow_7d_cm (5)"]
+
+
+def test_equal_24h_and_7_day_snow_is_fine():
+    # All of the week's snow fell today
+    assert validate(report(new_snow_24h_cm=8, new_snow_7d_cm=8)) == []
+
+
 def test_depth_jump_since_last_report():
     problems = validate(report(base_depth_cm=250), previous_base_depth_cm=50)
     assert problems == ["base_depth_cm jumped 200 cm since the last report (50 -> 250)"]
