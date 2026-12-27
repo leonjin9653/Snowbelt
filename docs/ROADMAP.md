@@ -1,6 +1,6 @@
 # Roadmap
 
-*Last updated: December 25, 2026. The original target (Nov 30, 2026) was missed. New target: a deployed public MVP by **January 11, 2027** (see D12 in `DECISIONS.md`).*
+*Last updated: December 26, 2026. The original target (Nov 30, 2026) was missed. New target: a deployed public MVP by **January 11, 2027** (see D12 in `DECISIONS.md`).*
 
 ## Guiding rules
 
@@ -23,7 +23,7 @@
 
 ## Who does what
 
-**Leon** writes the API SQL queries, any schema changes and the ranking. He also saves in-season fixture pages, checks seed data, creates accounts and secrets, and writes the resume bullet. **Claude** builds `validate.py`, raw payload saving, adapters, workflows, the FastAPI glue, the React frontend, tests and the README draft, one reviewable change at a time. **Leon decides** the rest of D14 (frontend host and scheduler), which extra adapters to add, and the validation thresholds.
+**Leon** writes the API SQL queries, any schema changes and the ranking. He also saves in-season fixture pages, checks seed data, creates accounts and secrets, and writes the resume bullet. **Claude** builds `validate.py`, raw payload saving, adapters, workflows, the FastAPI glue, the React frontend, tests and the README draft, one reviewable change at a time. **Leon decides** which extra adapters to add, and the validation thresholds.
 
 **Cut order if behind:** stretch adapters → mobile polish → driving times (keep straight-line distance). Never cut scheduled collection.
 
@@ -57,8 +57,9 @@ Hills are open, so scheduled collection moves up from the last phase to this wee
 - [x] Rename Snow App to snowbelt (D16), right before starting the frontend
 - [x] Frontend design plan (D19)
 - [x] Frontend slice 1: Vite + React + Leaflet; sign markers, resort list, detail panel, falling snow, loading screen (placeholder art)
-- [ ] Leon: `snowfall_24h_cm` in the list query (branch `api-snowfall-24h`); Claude adds it to the model and tests
-- [ ] Leon: free CARTO keys (one for localhost, one restricted to snowbeltski.com) in `frontend/.env.local`; the two snowboarder PNGs in `frontend/public/loading/`
+- [x] Leon: `snowfall_24h_cm` in the list query (branch `api-snowfall-24h`); Claude adds it to the model and tests
+- [x] Leon: free CARTO dev key, restricted to localhost, in `frontend/.env.local` (the production key is a Week 3 item)
+- [ ] Leon: the two snowboarder PNGs in `frontend/public/loading/` (deferred; the placeholder art ships until then)
 - [ ] Stretch: Glen Eden and Dagmar adapters
 
 **Exit:** both endpoints return real joined data; the map shows markers locally.
@@ -71,7 +72,7 @@ Hills are open, so scheduled collection moves up from the last phase to this wee
 - [ ] Resort pages at `/resorts/<slug>`: React Router, pre-rendered at build time, `sitemap.xml` (D19). Claude compares the pre-render tools first; Leon picks where the build gets the resort facts
 - [ ] Polish pass (Impeccable): pick extras such as a hillshade, a selected-sign lift or a wordmark swing
 - [ ] Check CARTO's basemap terms and restrict the production key before deploy
-- [ ] D14: backend is Render. Still to choose: the frontend host (Vercel, Netlify or GitHub Pages) and a scheduler more reliable than GitHub cron (an external `workflow_dispatch` trigger or the host's cron, D15)
+- [x] D14: Koyeb (backend), Cloudflare Pages (frontend), cron-job.org triggering `workflow_dispatch` (scheduler). Render dropped: its free hours are shared with the to-do app
 - [ ] Deploy backend and frontend at snowbeltski.com; then add the URL to the User-Agents in `collectors/identity.py`
 - [ ] Snow Valley: if the 403s continue, decide between a non-data-centre IP and asking them to allowlist us (D15)
 - [ ] Failure alert: failed runs already turn red (D15). Add a daily check that alerts if a job hasn't run at all in 24 h
