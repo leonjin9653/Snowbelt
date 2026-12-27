@@ -283,3 +283,14 @@ A diagnosis on Dec 24 found three problems:
 - If Snow Valley keeps returning 403: run its fetch from a non-data-centre IP, or ask Snow Valley to allowlist the scraper. **Never** disguise the scraper as a browser to get past bot protection.
 
 **Why:** The backfill stops the data loss today for a one-line change. Keeping the evidence is needed before choosing a Snow Valley fix. A red run is the cheapest possible alert. A proper scheduler belongs with the hosting decision, not before it.
+
+### D20. Security hardening after the Dec 27 review ✅ (Dec 27, 2026)
+
+A security review on Dec 27 found no leaked secrets, but several places where one mistake could cost the collected history. Leon chose these fixes:
+
+- **Read-only API role (S-02).** The API connects as `snowbelt_api` (`backend/db/roles.sql`): `SELECT` on the three tables it reads, read-only by default, 5 s statement timeout, at most 10 connections. The collectors keep the owner role. *Why:* the API faces the internet, so a bug or injection there should not be able to change, delete or read logs. Applied on Neon and in Vercel on Dec 27.
+- **Schema guard (S-05).** `schema.sql` refuses to run on Neon, and anywhere else unless the session first runs `SET snowbelt.allow_reset = 'yes';`. *Why:* the file drops every table; a rule in CLAUDE.md is not enough protection on its own.
+- **Workflow hardening (S-06, S-07).** Actions pinned to commit SHAs, Dependabot proposes updates monthly, workflows get read-only `GITHUB_TOKEN` permissions, manual inputs go through environment variables, and a `concurrency` group stops overlapping runs. *Why:* a tag like `v4` can be moved to different code by whoever controls the action; a pinned SHA can't.
+- **Email spoofing (S-16).** SPF `-all`, DMARC `p=reject` and a null MX on snowbeltski.com, plus DNSSEC. *Why:* the domain sends no email, so nobody should be able to send mail as it.
+- **CDN caching.** `/resorts` responses are cached by Vercel's CDN for 5 minutes (see ARCHITECTURE). *Why:* the data changes hourly at most, and caching keeps traffic spikes off Neon's free compute.
+- **Backups:** a full `pg_dump` was taken on Dec 27 and test-restored into a local database (counts matched Neon). It is kept outside the repo. The backup schedule is still to be decided.

@@ -16,7 +16,7 @@
 - [x] Make the foundation decisions in `DECISIONS.md` (D1–D4)
 - [x] Create the GitHub repo, add these docs, set up the folder structure
 - [x] Data audit for all 12 resorts, off-season pass (`docs/data-audit.md`). In-season re-check still to do, see its checklist.
-- [ ] Build the resort seed file: name, coordinates, URLs, hours, pricing link (3 of 12 in `backend/db/seed.sql`; no hours yet)
+- [ ] Build the resort seed file: name, coordinates, URLs, hours, pricing link (all 12 in `backend/db/seed.sql`, D17; no hours yet)
 - [x] Open-Meteo script: fetch weather with Python (`collectors/weather.py`, runs for every active resort)
 
 **Minimum:** repo exists, audit done for the 3 resorts you'll scrape first.
@@ -73,7 +73,7 @@ Hills are open, so scheduled collection moves up from the last phase to this wee
 - [ ] Polish pass (Impeccable): pick extras such as a hillshade, a selected-sign lift or a wordmark swing
 - [x] Production CARTO key, restricted to snowbeltski.com, www and snowbelt.pages.dev (Leon). Still to read: CARTO's basemap terms
 - [x] D14: Vercel (backend), Cloudflare Pages (frontend), cron-job.org triggering `workflow_dispatch` (scheduler). Render dropped (free hours shared with the to-do app); Koyeb dropped (free tier closed)
-- [ ] Deploy backend and frontend at snowbeltski.com; then add the URL to the User-Agents in `collectors/identity.py`. API live on Vercel and site live on snowbelt.pages.dev (Dec 27); waiting for the Cloudflare zone to go Active so snowbeltski.com serves it. Also: the GitHub repo is now `leonjin9653/Snowbelt`, so update the repo link in `identity.py` and the local git remote
+- [ ] Deploy backend and frontend at snowbeltski.com; then add the URL to the User-Agents in `collectors/identity.py`. API live on Vercel and site live on snowbelt.pages.dev (Dec 27); waiting for the Cloudflare zone to go Active so snowbeltski.com serves it. The repo link in `identity.py` now points at `leonjin9653/Snowbelt`; the local git remote still says `snow_app` (GitHub redirects)
 - [ ] Snow Valley: if the 403s continue, decide between a non-data-centre IP and asking them to allowlist us (D15)
 - [ ] Failure alert: failed runs already turn red (D15). Add a daily check that alerts if a job hasn't run at all in 24 h
 - [ ] README with screenshots, architecture diagram and live link

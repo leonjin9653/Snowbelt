@@ -8,4 +8,4 @@ reach us (part of scraping politely). Once snowbeltski.com is live, add it here.
 USER_AGENT = "snowbelt/0.1 (student project; lrjin@uwaterloo.ca)"
 
 # Sent to Open-Meteo
-WEATHER_USER_AGENT = "snowbelt/0.1 (student project; github.com/leonjin9653/snow_app)"
+WEATHER_USER_AGENT = "snowbelt/0.1 (student project; github.com/leonjin9653/Snowbelt)"
