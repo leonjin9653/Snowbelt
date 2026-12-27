@@ -71,9 +71,9 @@ Hills are open, so scheduled collection moves up from the last phase to this wee
 - [ ] Mobile-friendly layout: the bottom sheet over the map (D19)
 - [ ] Resort pages at `/resorts/<slug>`: React Router, pre-rendered at build time, `sitemap.xml` (D19). Claude compares the pre-render tools first; Leon picks where the build gets the resort facts
 - [ ] Polish pass (Impeccable): pick extras such as a hillshade, a selected-sign lift or a wordmark swing
-- [ ] Check CARTO's basemap terms and restrict the production key before deploy
+- [x] Production CARTO key, restricted to snowbeltski.com, www and snowbelt.pages.dev (Leon). Still to read: CARTO's basemap terms
 - [x] D14: Vercel (backend), Cloudflare Pages (frontend), cron-job.org triggering `workflow_dispatch` (scheduler). Render dropped (free hours shared with the to-do app); Koyeb dropped (free tier closed)
-- [ ] Deploy backend and frontend at snowbeltski.com; then add the URL to the User-Agents in `collectors/identity.py`
+- [ ] Deploy backend and frontend at snowbeltski.com; then add the URL to the User-Agents in `collectors/identity.py`. API live on Vercel and site live on snowbelt.pages.dev (Dec 27); waiting for the Cloudflare zone to go Active so snowbeltski.com serves it. Also: the GitHub repo is now `leonjin9653/Snowbelt`, so update the repo link in `identity.py` and the local git remote
 - [ ] Snow Valley: if the 403s continue, decide between a non-data-centre IP and asking them to allowlist us (D15)
 - [ ] Failure alert: failed runs already turn red (D15). Add a daily check that alerts if a job hasn't run at all in 24 h
 - [ ] README with screenshots, architecture diagram and live link
