@@ -1,0 +1,12 @@
+# Keep secrets, local data and caches out of the image
+.env
+.env.*
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+raw_payloads/
+tests/
+collectors/
+db/
+test_db.py
