@@ -1,0 +1,12 @@
+# Workflow actions are pinned to exact commits (S-07). Dependabot opens a pull
+# request each month when a newer release exists, with the new commit pinned, so
+# the pins never go stale. Review each one like any other change.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
