@@ -1,3 +1,26 @@
+-- snowbelt schema. THIS FILE DROPS EVERY TABLE: it is only for setting up an
+-- empty LOCAL database. Change the live (Neon) schema with ALTER TABLE or
+-- CREATE INDEX statements instead, then update this file to match.
+--
+-- Guard: it refuses to run on Neon at all, and refuses anywhere else unless
+-- the same session first runs:
+--     SET snowbelt.allow_reset = 'yes';
+-- Everything runs in one transaction, so if the guard fails nothing is dropped,
+-- in pgAdmin and in psql alike (psql keeps going after an error, but every later
+-- statement fails inside the aborted transaction and COMMIT rolls it back).
+
+BEGIN;
+
+DO $$
+BEGIN
+    IF current_setting('neon.branch_id', true) IS NOT NULL THEN
+        RAISE EXCEPTION 'Refusing to run schema.sql on Neon: it drops every table and the history cannot be recreated. Use ALTER TABLE / CREATE INDEX instead.';
+    END IF;
+    IF coalesce(current_setting('snowbelt.allow_reset', true), '') <> 'yes' THEN
+        RAISE EXCEPTION 'schema.sql drops every table. To reset a LOCAL database, first run SET snowbelt.allow_reset = ''yes''; in the same session.';
+    END IF;
+END
+$$;
 
 DROP TABLE IF EXISTS weather_observations, snow_reports, scrape_runs, resorts CASCADE;
 
@@ -61,3 +84,10 @@ CREATE TABLE weather_observations (
 CREATE UNIQUE INDEX weather_obs_one_per_hour
     ON weather_observations (resort_id, valid_at)
     WHERE NOT is_forecast;
+
+-- The API's forecast query finds each resort's newest forecast run (added Dec 27, 2026)
+CREATE INDEX weather_forecast_latest
+    ON weather_observations (resort_id, fetched_at DESC)
+    WHERE is_forecast;
+
+COMMIT;

@@ -1,4 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["cle1"]
+  "regions": ["cle1"],
+  "functions": {
+    "app/main.py": {
+      "maxDuration": 10,
+      "excludeFiles": "{tests/**,collectors/**,db/**,raw_payloads/**,test_db.py,Dockerfile,.dockerignore}"
+    }
+  }
 }
