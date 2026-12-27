@@ -48,7 +48,7 @@ export function LoadingScreen() {
       </div>
       <p className="loading-message" role="status" aria-live="polite">
         {slow
-          ? 'Waking up the snow server. The first visit can take up to a minute.'
+          ? 'Still loading. Waking up the snow server can take a few seconds.'
           : 'Loading…'}
       </p>
     </div>
