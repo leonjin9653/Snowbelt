@@ -1,6 +1,6 @@
 # Architecture
 
-*Last updated December 27, 2026. Collection and storage are running; the API serves resorts with their latest data; frontend slice 1 (map, list, panel) runs locally. The real schema lives in `backend/db/schema.sql`. If this page and that file disagree, the file wins.*
+*Last updated December 27, 2026. Collection and storage are running; the API is live on Vercel and frontend slice 1 (map, list, panel) is live on Cloudflare Pages. The real schema lives in `backend/db/schema.sql`. If this page and that file disagree, the file wins.*
 
 ## The big picture
 
@@ -62,7 +62,6 @@ Every scrape is logged in `scrape_runs`, whatever the outcome. A scrape is marke
 
 Neither writes a snow report, so bad data never replaces good data. If any resort fails or is suspicious, the script exits non-zero, the GitHub Actions run turns red, and GitHub emails the owner.
 
-**Known gap:** the Moonstone parser returns an empty report instead of raising when the layout changes, so that failure is logged as a success.
 
 ### Weather
 
@@ -73,18 +72,20 @@ Neither writes a snow report, so bad data never replaces good data. If any resor
 
 | Source | How often | Why |
 |---|---|---|
-| Snow reports | 3×/day: 7 AM, noon and 4 PM Toronto time (EST) | Resorts update about once or twice a day. Polite scraping. |
-| Weather observations | Hourly | Cheap, and the API allows it |
-| Weather forecast | Every 6 hours | Keeps forecast history without storing mostly duplicate rows (D6) |
+| Snow reports | 3×/day: 12:00, 17:00 and 21:00 UTC (7 AM, noon and 4 PM Toronto in winter) | Resorts update about once or twice a day. Polite scraping. |
+| Weather observations | Hourly, at :15 | Cheap, and the API allows it |
+| Weather forecast | Every 6 hours, at :45 | Keeps forecast history without storing mostly duplicate rows (D6) |
 | Webcam busyness (later) | Frequent during operating hours only | See `DECISIONS.md` |
 
-**Scheduler:** GitHub Actions cron (`.github/workflows/`). It's free and doesn't need an always-on server, but it's best-effort and sometimes drops runs. In Week 3, cron-job.org takes over the triggering by calling each workflow's `workflow_dispatch` API on schedule; the jobs themselves keep running in GitHub Actions (D14, D15).
+**Scheduler:** GitHub Actions cron (`.github/workflows/`). It's free and doesn't need an always-on server, but it's best-effort and sometimes drops runs. In Week 3, cron-job.org takes over the triggering by calling each workflow's `workflow_dispatch` API on schedule; the jobs themselves keep running in GitHub Actions (D14, D15). Setting the repository variable `EXTERNAL_SCHEDULER` to `true` makes the workflows skip their own cron runs, so the two schedulers never both fire. A workflow never runs twice at once (a `concurrency` group), and the workflows can only read the repo.
 
 ## 2. Storage
 
 PostgreSQL, hosted on Neon (D13). Snow reports and forecast snapshots are kept, never overwritten. Weather observations have one row per resort per hour, refreshed if fetched again. History is the long-term asset.
 
-**Never run `schema.sql` on Neon:** it drops every table. Change the live schema with `ALTER` or `CREATE INDEX`, and update `schema.sql` to match.
+**Never run `schema.sql` on Neon:** it drops every table. Change the live schema with `ALTER` or `CREATE INDEX`, and update `schema.sql` to match. The file guards itself: it refuses to run on Neon, and on any other database unless the session first runs `SET snowbelt.allow_reset = 'yes';`.
+
+**Database roles:** the collectors write as the owner role. The API connects as `snowbelt_api` (`db/roles.sql`), which can only `SELECT` from `resorts`, `snow_reports` and `weather_observations`, runs read-only, and stops any query after 5 s. A bug or injection in the API can't change or delete data, or read `scrape_runs`.
 
 ```
 resorts
@@ -102,7 +103,9 @@ weather_observations
   id, resort_id, fetched_at, valid_at,
   temperature_c, precipitation_mm, snowfall_cm, wind_kmh, is_forecast
   -- unique index weather_obs_one_per_hour: one observation per (resort_id, valid_at);
-  -- forecast rows are not limited, so each 6-hour snapshot is kept
+  -- forecast rows are not limited, so each 6-hour snapshot is kept;
+  -- partial index weather_forecast_latest (resort_id, fetched_at DESC) WHERE is_forecast
+  -- finds the newest forecast run quickly
 
 scrape_runs                 -- one row per attempt, success or failure
   id, resort_id, source, started_at, finished_at,
@@ -126,13 +129,15 @@ scrape_runs                 -- one row per attempt, success or failure
 | `GET /resorts/{slug}` | Everything above, plus links, hours, notes and `forecast` (the newest forecast run's next 72 h); 404 for an unknown or inactive slug | Built |
 | `GET /drive-times` | Driving time from the user to every resort (D7) | Week 3 |
 | `GET /resorts/{slug}/history` | Time series | After MVP |
+
+The `/resorts` responses carry `Cache-Control: public, max-age=0, s-maxage=300, stale-while-revalidate=600`: Vercel's CDN reuses a response for 5 minutes and may serve it up to 10 minutes stale while it refreshes, so the database sees at most a few queries per resort per 5 minutes however many people visit. The data changes hourly at most. Errors and `/health` are `no-store`. The API keeps a small pool of connections and checks each one before use, because Neon closes idle connections while Vercel keeps a function frozen between requests.
 | `GET /rankings?lat=&lon=&weights=` | Personalized ranking | After MVP |
 
 ### Frontend
 
 - React (built with Vite), with react-leaflet for the map and CARTO Positron tiles (free key in `VITE_CARTO_KEY`, D19). The design system is in D19.
 - **Main screen:** designed for the day-tripper (D4). A list of all 12 resorts beside the map leads with open/closed status, runs open, the temperature and new snow. Selecting a resort, on the map or in the list, opens a detail panel with the forecast lower down. The address carries `?resort=slug`.
-- **Data flow:** `App.jsx` fetches `/resorts` once, and again on return to the tab if the data is more than 15 min old. The panel fetches `/resorts/{slug}`. Formatting, sorting, staleness and forecast summaries are plain functions in `src/lib/`, tested with Vitest.
+- **Data flow:** `App.jsx` fetches `/resorts` once, and again on return to the tab if the data is more than 15 min old. The panel fetches `/resorts/{slug}`. Formatting, sorting, staleness and forecast summaries are plain functions in `src/lib/`, tested with Vitest. A snow report counts as out of date after 36 h without a fresh read, or when the resort's own page date is before yesterday; weather counts as old after 2 h. Out-of-date reports get an outlined "Report out of date" sign and aren't sorted as open.
 - **Distance from the user (D7):** the browser asks for location, and the backend gets driving times from OpenRouteService, so the API key never reaches the browser. If location is denied or the call fails, the frontend shows straight-line km instead.
 - Weather overlays (later): radar or precipitation tile layers from a free provider. Check current terms before choosing one.
 
