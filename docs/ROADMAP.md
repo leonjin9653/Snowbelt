@@ -59,6 +59,7 @@ Hills are open, so scheduled collection moves up from the last phase to this wee
 - [x] Frontend slice 1: Vite + React + Leaflet; sign markers, resort list, detail panel, falling snow, loading screen (placeholder art)
 - [x] Leon: `snowfall_24h_cm` in the list query (branch `api-snowfall-24h`); Claude adds it to the model and tests
 - [x] Leon: free CARTO dev key, restricted to localhost, in `frontend/.env.local` (the production key is a Week 3 item)
+- [x] Logo and icons: map pin in the header, favicon, home screen icons, link preview image (D19)
 - [ ] Leon: the two snowboarder PNGs in `frontend/public/loading/` (deferred; the placeholder art ships until then)
 - [ ] Stretch: Glen Eden and Dagmar adapters
 

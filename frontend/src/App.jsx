@@ -45,8 +45,9 @@ export default function App() {
   return (
     <div className="app">
       <header className="site-header">
-        <a className="wordmark" href="/" onClick={(e) => { e.preventDefault(); select(null) }}>
-          snowbelt
+        <a className="site-logo" href="/" onClick={(e) => { e.preventDefault(); select(null) }}>
+          <img className="site-logo__pin" src="/logo.svg" alt="" width="46" height="58" />
+          <span className="wordmark">snowbelt</span>
         </a>
       </header>
 
