@@ -142,8 +142,8 @@ scrape_runs                 -- one row per attempt, success or failure
 |---|---|---|
 | Database | Neon (D13) | Running |
 | Scheduled jobs | GitHub Actions, triggered by cron-job.org (D14) | Running on GitHub cron until the cron-job.org switch |
-| Backend | Vercel function, Hobby plan, region `cle1` (D14) | Not deployed yet. Starts on demand in about 1–3 s; `backend/vercel.json` pins the region next to Neon |
-| Frontend | Cloudflare Pages (D14) | Not deployed yet. Static site, with a preview URL per branch |
+| Backend | Vercel function, Hobby plan, region `cle1` (D14) | Live at https://snowbelt-api.vercel.app (project `snowbelt-api`, root `backend/`). Every push to `main` redeploys. `DATABASE_URL` is a Vercel secret; `CORS_ORIGINS` lists snowbeltski.com, www, snowbelt.pages.dev and localhost |
+| Frontend | Cloudflare Pages (D14) | Live at https://snowbelt.pages.dev (project `snowbelt`, root `frontend/`, Node 22 from `.nvmrc`). `VITE_API_URL` and the production `VITE_CARTO_KEY` are set in Pages. snowbeltski.com and www are attached; DNS is on Cloudflare (registration stays at Namecheap) |
 
 Check current free-tier terms before committing, because these change often.
 
