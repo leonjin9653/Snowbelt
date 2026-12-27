@@ -36,7 +36,7 @@ Leon is a first-year University of Waterloo student. He's comfortable with Pytho
 
 - Python: use `uv`, not `pip`. Frontend: JavaScript, not TypeScript, built with Vite.
 - One adapter per resort in `backend/collectors/adapters/`, exposing `SLUG`, `fetch()` and `parse()`. Register it in `ADAPTERS` in `run_scrape.py` and add its row to `db/seed.sql`.
-- `parse()` returns a `SnowReport`. It must raise an error when the page layout isn't what it expects, never return an empty report. (Known gap: `moonstone.py` doesn't do this yet, see the roadmap.)
+- `parse()` returns a `SnowReport`. It must raise an error when the page layout isn't what it expects, never return an empty report.
 - Units: cm, °C, km/h. Store timestamps in UTC and convert to Toronto time only for display.
 - Missing values are `None`/`NULL`, never 0. The UI shows them as "not reported".
 - Always show users the source and when the data was last updated.
@@ -58,7 +58,7 @@ Run from `backend/`. First-time setup: copy `.env.example` to `.env` and fill in
 | Fetch weather | `uv run python -m collectors.run_weather observations` (or `forecast`) |
 | Build the API container (local runs; production uses Vercel, D14) | `docker build -t snowbelt-api .` |
 | Run the container locally (reads `DATABASE_URL` from your shell) | `docker run --rm -p 8000:8000 -e DATABASE_URL snowbelt-api` |
-| Set up an **empty local** database | Run `db/schema.sql`, then `db/seed.sql`, in pgAdmin |
+| Set up an **empty local** database | In one pgAdmin query tab: run `SET snowbelt.allow_reset = 'yes';`, then `db/schema.sql`, then `db/seed.sql`. The schema refuses to run without that line, and always refuses on Neon |
 
 Run collectors with `-m`, or their imports break.
 

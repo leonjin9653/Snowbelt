@@ -128,6 +128,32 @@ def test_cors_allows_the_vite_dev_server(client, monkeypatch):
     assert "access-control-allow-origin" not in other.headers
 
 
+def test_resort_responses_are_cacheable_on_the_cdn(client, monkeypatch):
+    monkeypatch.setattr(queries, "list_resorts", lambda conn: [])
+    monkeypatch.setattr(queries, "get_resort", lambda conn, slug: RESORT | DETAIL_EXTRA | REPORT | WEATHER)
+    monkeypatch.setattr(queries, "get_forecast", lambda conn, resort_id: [])
+
+    for path in ("/resorts", "/resorts/horseshoe"):
+        cache = client.get(path).headers["cache-control"]
+        assert "s-maxage=300" in cache and "max-age=0" in cache
+
+
+def test_cached_responses_vary_by_origin(client, monkeypatch):
+    # Each site must get its own cached copy, or one site's CORS header reaches the other
+    monkeypatch.setattr(queries, "list_resorts", lambda conn: [])
+
+    response = client.get("/resorts", headers={"Origin": "http://localhost:5173"})
+
+    assert "origin" in response.headers["vary"].lower()
+
+
+def test_errors_and_health_are_never_cached(client, monkeypatch):
+    monkeypatch.setattr(queries, "get_resort", lambda conn, slug: None)
+
+    assert client.get("/resorts/nope").headers["cache-control"] == "no-store"
+    assert client.get("/health").headers["cache-control"] == "no-store"
+
+
 def test_health_needs_no_database(client):
     assert client.get("/health").json() == {"status": "ok"}
 
