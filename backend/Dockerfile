@@ -1,5 +1,7 @@
-# Container image for the snowbelt API (D14: runs on Koyeb).
-# Only the API goes in here. The scrapers and weather jobs run in GitHub Actions.
+# Container image for the snowbelt API. Production runs on Vercel without it (D14);
+# this image is for running the API locally the way a host would, and as a fallback
+# for any container host. Only the API goes in here. The scrapers and weather jobs
+# run in GitHub Actions.
 
 FROM python:3.14-slim
 
@@ -24,6 +26,6 @@ ENV PATH="/app/.venv/bin:$PATH"
 RUN useradd --create-home appuser
 USER appuser
 
-# Koyeb sets PORT; 8000 when running locally
+# Container hosts usually set PORT; 8000 when running locally
 EXPOSE 8000
 CMD ["sh", "-c", "fastapi run app/main.py --host 0.0.0.0 --port ${PORT:-8000}"]

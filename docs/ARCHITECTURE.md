@@ -1,6 +1,6 @@
 # Architecture
 
-*Last updated December 26, 2026. Collection and storage are running; the API serves resorts with their latest data; frontend slice 1 (map, list, panel) runs locally. The real schema lives in `backend/db/schema.sql`. If this page and that file disagree, the file wins.*
+*Last updated December 27, 2026. Collection and storage are running; the API serves resorts with their latest data; frontend slice 1 (map, list, panel) runs locally. The real schema lives in `backend/db/schema.sql`. If this page and that file disagree, the file wins.*
 
 ## The big picture
 
@@ -142,7 +142,7 @@ scrape_runs                 -- one row per attempt, success or failure
 |---|---|---|
 | Database | Neon (D13) | Running |
 | Scheduled jobs | GitHub Actions, triggered by cron-job.org (D14) | Running on GitHub cron until the cron-job.org switch |
-| Backend | Koyeb free instance (D14) | Not deployed yet. Sleeps after 1 h idle and wakes in 1–5 s |
+| Backend | Vercel function, Hobby plan, region `cle1` (D14) | Not deployed yet. Starts on demand in about 1–3 s; `backend/vercel.json` pins the region next to Neon |
 | Frontend | Cloudflare Pages (D14) | Not deployed yet. Static site, with a preview URL per branch |
 
 Check current free-tier terms before committing, because these change often.

@@ -236,15 +236,18 @@ Estimated growth: ~100–150 MB/year of snow reports and weather. Raw pages (~3 
 **Decision:** Neon, free plan.
 **Why:** Twice the free storage, no pausing, and it's just Postgres, which is all the app uses. Raw pages stay as 30-day GitHub Actions artifacts for now; long-term storage for them is a separate, later decision.
 
-### D14. App hosting ✅ Koyeb backend, Cloudflare Pages frontend, cron-job.org scheduler (Dec 26, 2026)
+### D14. App hosting ✅ Vercel backend, Cloudflare Pages frontend, cron-job.org scheduler (Dec 27, 2026)
 
 Render was chosen for the backend on Dec 24, then replaced on Dec 26. Render's 750 free instance hours are **per workspace**, shared by all its free services, and when they run out Render suspends every free service until the next month. Leon's to-do app already lives in that workspace and is kept awake around the clock (about 744 h a month), so snowbelt would have had about 6 awake hours a month before both apps went offline.
+
+Koyeb was chosen next, on Dec 26, and dropped on Dec 27: after Mistral AI acquired it (Feb 2026), Koyeb closed its free tier to new organizations, and new accounts start on Pro at $29 a month. Our Dec 26 search missed this, which is why provider terms are now checked against current sources before choosing.
 
 **Backend:**
 
 | Option | For | Against |
 |---|---|---|
-| **Koyeb free instance** | $0; wakes in 1–5 s after 1 h idle; runs our Dockerfile | One free instance per account; 512 MB, 0.1 vCPU; scale-to-zero can't be turned off |
+| **Vercel function (Hobby)** | $0, no card; zero-config FastAPI; wakes in about 1–3 s; `cle1` region is AWS us-east-2, the same as Neon | Hobby is non-commercial only; serverless, so no Dockerfile and no long-running work (fine for a read-only API) |
+| Koyeb free instance | Ran our Dockerfile; woke in 1–5 s | Free tier closed to new accounts (Pro, $29 a month) |
 | Render Starter | Always on; one dashboard with the to-do app | About $7 a month |
 | Google Cloud Run | 2M requests a month free; wakes in seconds | Needs a billing account with a card; more setup |
 | Second Render workspace | Free | The docs are silent on it, and it reads as gaming the free tier |
@@ -258,12 +261,12 @@ Render was chosen for the backend on Dec 24, then replaced on Dec 26. Render's 7
 | GitHub Pages | No new account | Routing for the resort pages needs workarounds |
 | Netlify Free | Polished | 300 credits a month: about 20 deploys (15 credits each) or 15 GB |
 
-**Scheduler:** cron-job.org calls GitHub's `workflow_dispatch` API for the scrape and weather workflows. The jobs still run in GitHub Actions, so logs, raw-page artifacts and red-run emails don't change. It needs a fine-grained GitHub token that can only run Actions on this repo, stored at cron-job.org. Render cron is paid, and a scheduler inside the API can't work while the instance sleeps.
+**Scheduler:** cron-job.org calls GitHub's `workflow_dispatch` API for the scrape and weather workflows. The jobs still run in GitHub Actions, so logs, raw-page artifacts and red-run emails don't change. It needs a fine-grained GitHub token that can only run Actions on this repo, stored at cron-job.org. Render cron is paid, and a scheduler inside the API can't work because the API only runs while answering a request.
 
-**Keep-warm:** none for now. Koyeb's 1–5 s wake-up is covered by the loading screen. Revisit if real visits feel slow.
+**Keep-warm:** none. A Vercel function starts in seconds when a request arrives and the loading screen covers that. Revisit if real visits feel slow.
 
-**Decision:** Koyeb (backend), Cloudflare Pages (frontend), cron-job.org (scheduler).
-**Why:** All three are free with room to spare. Koyeb's fast wake-up removes the reason for a keep-warm ping and leaves the to-do app's Render hours alone. Cloudflare Pages has no traffic cap and gives every branch a preview link to check before merging. Moving only the *trigger* to cron-job.org fixes the skipped runs (D15) without rebuilding the jobs. Free tiers were checked on Dec 26, 2026, mostly through third-party summaries; confirm limits on each provider's own pricing page at sign-up.
+**Decision:** Vercel (backend), Cloudflare Pages (frontend), cron-job.org (scheduler). The Dockerfile stays for local container runs and as a ready fallback for any container host.
+**Why:** All three are free with room to spare. Vercel's fast start removes the reason for a keep-warm ping, needs no card, and leaves the to-do app's Render hours alone; the site and API on different providers is normal, joined by HTTPS and CORS. Cloudflare Pages has no traffic cap and gives every branch a preview link to check before merging. Moving only the *trigger* to cron-job.org fixes the skipped runs (D15) without rebuilding the jobs. Free tiers were checked on Dec 26–27, 2026, Vercel's against its own docs; confirm limits on each provider's pricing page at sign-up.
 
 ### D15. Collection reliability ✅ Backfill now, better scheduler with D14 (Dec 24, 2026)
 

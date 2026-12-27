@@ -1,6 +1,6 @@
 # Roadmap
 
-*Last updated: December 26, 2026. The original target (Nov 30, 2026) was missed. New target: a deployed public MVP by **January 11, 2027** (see D12 in `DECISIONS.md`).*
+*Last updated: December 27, 2026. The original target (Nov 30, 2026) was missed. New target: a deployed public MVP by **January 11, 2027** (see D12 in `DECISIONS.md`).*
 
 ## Guiding rules
 
@@ -72,7 +72,7 @@ Hills are open, so scheduled collection moves up from the last phase to this wee
 - [ ] Resort pages at `/resorts/<slug>`: React Router, pre-rendered at build time, `sitemap.xml` (D19). Claude compares the pre-render tools first; Leon picks where the build gets the resort facts
 - [ ] Polish pass (Impeccable): pick extras such as a hillshade, a selected-sign lift or a wordmark swing
 - [ ] Check CARTO's basemap terms and restrict the production key before deploy
-- [x] D14: Koyeb (backend), Cloudflare Pages (frontend), cron-job.org triggering `workflow_dispatch` (scheduler). Render dropped: its free hours are shared with the to-do app
+- [x] D14: Vercel (backend), Cloudflare Pages (frontend), cron-job.org triggering `workflow_dispatch` (scheduler). Render dropped (free hours shared with the to-do app); Koyeb dropped (free tier closed)
 - [ ] Deploy backend and frontend at snowbeltski.com; then add the URL to the User-Agents in `collectors/identity.py`
 - [ ] Snow Valley: if the 403s continue, decide between a non-data-centre IP and asking them to allowlist us (D15)
 - [ ] Failure alert: failed runs already turn red (D15). Add a daily check that alerts if a job hasn't run at all in 24 h
