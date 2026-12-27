@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="9 2 46 58">
+  <!-- The snowbelt pin: Signpost blue with a white keyline, like the trail signs (D19) -->
+  <path fill="#1f5fa8" d="M13.54 39.22A23 23 0 1 1 50.46 39.22L36.82 57.58A6 6 0 0 1 27.18 57.58Z"/>
+  <path fill="#ffffff" fill-rule="evenodd" d="M15.47 37.79A20.6 20.6 0 1 1 48.53 37.79L34.89 56.15A3.6 3.6 0 0 1 29.11 56.15ZM16.59 36.95A19.2 19.2 0 1 1 47.41 36.95L33.77 55.31A2.2 2.2 0 0 1 30.23 55.31Z"/>
+  <path fill="#ffffff" d="M16.09 29.47L27.8 14.3L34.6 24.3L38.4 19.5L48.04 28.91A16.4 16.4 0 0 1 16.09 29.47Z"/>
+  <path fill="#c5dcef" d="M27.8 14.3L34.6 24.3L33 31.5L30.4 27.7L28.2 30.1L29 22.5ZM38.4 19.5L48.04 28.91L44.2 32.9L41.4 29.1L39 30.5Z"/>
+</svg>

@@ -207,6 +207,7 @@ Decided in a grilling session on Dec 25 (questions Q1–Q37). The main choices:
 | Colour | Snowpack `#FAFCFE`, Glacier `#DCEBF7`, Signpost blue `#1F5FA8` (links, selection, focus; never a status), Open green `#1E7A46`, Lift-hut charcoal `#2B3138` (closed). "No report" is a white sign with a charcoal outline |
 | Type | Barlow Condensed for names and numbers, Barlow for body text, self-hosted (`@fontsource`), in sentence case. Barlow was drawn from highway signage |
 | Wordmark | Lowercase **snowbelt** |
+| Logo | **Map pin with two snowy peaks** (Dec 27), in Signpost blue with the sign keyline. Picked because the site is a map: a carve track and a belted peak were hard to read, and a snowflake was too generic. `logo.svg` is the full version; `favicon.svg` drops the keyline and shading so it reads at 16 px |
 | Map | react-leaflet, with CARTO Positron tiles. Since Sept 2026 they need a free key (`VITE_CARTO_KEY`), which covers 5M requests a month for non-commercial use. The key is public by design, so restrict it to our domain in CARTO's dashboard |
 | Liveliness | Falling snow around resorts where our latest Open-Meteo hour has snowfall (3 intensities). It is still for reduced-motion users. A radar overlay comes later, with the map-overlays add-on |
 | Freshness | "7:40 am, 3 h ago" in Toronto time. A report goes stale after 36 h: its numbers fade and the source line says so |
