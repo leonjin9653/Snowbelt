@@ -56,6 +56,8 @@ Run from `backend/`. First-time setup: copy `.env.example` to `.env` and fill in
 | Check the DB connection | `uv run python test_db.py` |
 | Scrape all resorts, or only some | `uv run python -m collectors.run_scrape [horseshoe snow-valley]` |
 | Fetch weather | `uv run python -m collectors.run_weather observations` (or `forecast`) |
+| Build the API container (what Koyeb runs, D14) | `docker build -t snowbelt-api .` |
+| Run the container locally (reads `DATABASE_URL` from your shell) | `docker run --rm -p 8000:8000 -e DATABASE_URL snowbelt-api` |
 | Set up an **empty local** database | Run `db/schema.sql`, then `db/seed.sql`, in pgAdmin |
 
 Run collectors with `-m`, or their imports break.
