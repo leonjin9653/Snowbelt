@@ -1,6 +1,6 @@
 # Roadmap
 
-*Last updated: December 27, 2026. The original target (Nov 30, 2026) was missed. New target: a deployed public MVP by **January 11, 2027** (see D12 in `DECISIONS.md`).*
+*Last updated: December 28, 2026. The original target (Nov 30, 2026) was missed. New target: a deployed public MVP by **January 11, 2027** (see D12 in `DECISIONS.md`).*
 
 ## Guiding rules
 
@@ -23,9 +23,11 @@
 
 ## Who does what
 
-**Leon** writes the API SQL queries, any schema changes and the ranking. He also saves in-season fixture pages, checks seed data, creates accounts and secrets, and writes the resume bullet. **Claude** builds `validate.py`, raw payload saving, adapters, workflows, the FastAPI glue, the React frontend, tests and the README draft, one reviewable change at a time. **Leon decides** which extra adapters to add, and the validation thresholds.
+**Leon** writes the ranking. Until Jan 11, Claude also writes the SQL (D22), and live database changes run only after Leon okays each statement. He also saves in-season fixture pages, checks seed data, creates accounts and secrets, and writes the resume bullet. **Claude** builds `validate.py`, raw payload saving, adapters, workflows, the FastAPI glue, the React frontend, tests and the README draft, one reviewable change at a time. **Leon decides** which extra adapters to add, and the validation thresholds.
 
-**Cut order if behind:** stretch adapters → mobile polish → driving times (keep straight-line distance). Never cut scheduled collection.
+**Cut order if behind (D22):** Blue Mountain adapter → resort pages (they can ship right after Jan 11). **Never cut:** scheduled collection, open-day fixtures, drive times, the design session and its build (including the phone bottom sheet), the missed-run alert, README and resume bullet.
+
+**Order from Dec 28 (D22):** open-day fixtures → drive times (simple UI first) → frontend design session and redesign build, with Glen Eden and Dagmar alongside → missed-run alert → Blue Mountain → resort pages → design follow-ups → README.
 
 ## Week 1: Collection running in production (Dec 22 – Dec 28)
 
@@ -61,26 +63,26 @@ Hills are open, so scheduled collection moves up from the last phase to this wee
 - [x] Leon: free CARTO dev key, restricted to localhost, in `frontend/.env.local` (the production key is a Week 3 item)
 - [x] Logo and icons: map pin in the header, favicon, home screen icons, link preview image (D19)
 - [ ] Leon: the two snowboarder PNGs in `frontend/public/loading/` (deferred; the placeholder art ships until then)
-- [ ] Stretch: Glen Eden and Dagmar adapters
+- [ ] Drive times (D7): `GET /drive-times` via OpenRouteService (`ORS_API_KEY`), a "Use my location" button, straight-line km fallback, list sorted by drive time. Simple UI first; the design session redoes it
+- [ ] Frontend design session with Impeccable (D22): rounds of options until Leon is happy, then the redesign build across the site, including the phone bottom sheet. Recorded in D19 or a new D23
+- [ ] Glen Eden and Dagmar adapters (in scope, D22)
 
 **Exit:** both endpoints return real joined data; the map shows markers locally.
 
 ## Week 3: Finish, deploy, ship (Jan 5 – Jan 11)
 
 - [x] Sidebar with conditions, weather, "last updated" and closed / no-report states (in slice 1, D19)
-- [ ] Distance from the user: browser geolocation, then a backend `GET /drive-times` calling the OpenRouteService matrix API (`ORS_API_KEY` in env), with straight-line km as the fallback (D7). Then sort the list by drive time
-- [ ] Mobile-friendly layout: the bottom sheet over the map (D19)
-- [ ] Resort pages at `/resorts/<slug>`: React Router, pre-rendered at build time, `sitemap.xml` (D19). Claude compares the pre-render tools first; Leon picks where the build gets the resort facts
-- [ ] Polish pass (Impeccable): pick extras such as a hillshade, a selected-sign lift or a wordmark swing
+- [ ] Resort pages at `/resorts/<slug>` (second to cut): React Router, pre-rendered at build time, `sitemap.xml` (D19), in the design-v2 look. Claude compares the pre-render tools first; Leon picks the tool and where the build gets the resort facts
+- [ ] Design follow-ups: whatever the design session deferred, plus an Impeccable audit of the live site
 - [x] Production CARTO key, restricted to snowbeltski.com, www and snowbelt.pages.dev (Leon). Still to read: CARTO's basemap terms
 - [x] D14: Vercel (backend), Cloudflare Pages (frontend), cron-job.org triggering `workflow_dispatch` (scheduler). Render dropped (free hours shared with the to-do app); Koyeb dropped (free tier closed)
 - [x] Deploy backend and frontend at snowbeltski.com, and add the URL to the User-Agents in `collectors/identity.py` (Dec 27). API on Vercel, site on Cloudflare Pages at snowbeltski.com and www
 - [ ] Snow Valley: if the 403s continue, decide between a non-data-centre IP and asking them to allowlist us (D15)
 - [x] Scheduler: cron-job.org triggers the scrape and weather workflows; GitHub cron turned off with `EXTERNAL_SCHEDULER=true` (Dec 27)
-- [ ] Failure alert: failed runs already turn red (D15). Add a daily check that alerts if a job hasn't run at all in 24 h
+- [ ] Missed-run alert (D21): `GET /health/freshness` returns 503 when observations are over 3 h old or scrapes over 24 h old; a 4th cron-job.org job checks it hourly
 - [ ] README with screenshots, architecture diagram and live link
 - [ ] Resume bullet
-- [ ] Stretch: Blue Mountain (D10 rules), Lakeridge, Brimacombe
+- [ ] Blue Mountain adapter (D10 rules; first to cut). Lakeridge and Brimacombe stay out: neither shows a snow depth
 
 **Exit:** public URL live with all 12 resorts on the map, scheduled jobs running, README done. **This is the January deliverable.**
 

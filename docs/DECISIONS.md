@@ -109,6 +109,11 @@ Straight-line distance is free and instant. Driving time needs a routing service
 **Decision:** Driving time from OpenRouteService's matrix API, built in Week 3. The backend makes the call (the API key stays in an env var and never reaches the browser), one request per visit, with rounded and cached coordinates. If the user denies location or the call fails, show straight-line km computed in the browser instead.
 **Why:** Driving time is what a day-tripper actually decides on (D4), and the roads between the GTA and the hills make straight-line distance misleading. ORS is free with no card, and the straight-line fallback keeps distance working when it's down.
 
+**Added Dec 28:**
+- The site asks for location only when the user taps **"Use my location"**, never on page load. Browsers discourage prompts on load, and many people refuse an unexplained prompt. Without location, the list keeps its open-first, A–Z order.
+- The location is **rounded to about 1 km** (2 decimal places), in the browser and again on the server, before ORS sees it. Drive times stay within a minute or two, and it pins down a neighbourhood, not a house. Rounded locations also let the CDN reuse one answer for everyone in the same square.
+- The location isn't stored. The page says so.
+
 ---
 
 ## Needed by Phase 8 (busyness)
@@ -295,3 +300,25 @@ A security review on Dec 27 found no leaked secrets, but several places where on
 - **Email spoofing (S-16).** SPF `-all`, DMARC `p=reject` and a null MX on snowbeltski.com, plus DNSSEC. *Why:* the domain sends no email, so nobody should be able to send mail as it.
 - **CDN caching (S-05).** `/resorts` responses are cached by Vercel's CDN for 5 minutes (see ARCHITECTURE). *Why:* the data changes hourly at most, and caching keeps traffic spikes off Neon's free compute.
 - **Backups (S-01).** A GitHub Actions job in the private repo `leonjin9653/snowbelt-backups` runs `pg_dump` daily (two tries, at 07:30 and 19:30 UTC) as the read-only `snowbelt_backup` role, and commits the dump there. It refuses to save a dump that doesn't read back or is missing a table. Options were a daily dump to a private repo, a weekly dump on Leon's laptop, or a daily dump to Cloudflare R2. *Why:* the private repo is free, hands-off and needs no new account; the dumps are about 110 KB, so years of daily copies fit easily; keeping the workflow in the private repo means the database secret never touches the public one. The first dump (Dec 28) was restored locally and matched Neon row for row. The manual Dec 27 dump is kept outside the repo too.
+
+## Planning (continued)
+
+### D22. MVP finish plan and working rules ✅ (Dec 28, 2026)
+
+With two weeks to Jan 11 and classes starting the week of Jan 5, Leon set the rest of the MVP:
+
+- **Scope:** everything in Week 3, plus the Glen Eden, Dagmar and Blue Mountain adapters.
+- **Order:**
+  1. Open-day fixtures
+  2. Drive times, with a deliberately simple UI
+  3. A dedicated frontend design session and the redesign build, including the phone bottom sheet, with Glen Eden and Dagmar built alongside
+  4. The missed-run alert
+  5. Blue Mountain
+  6. Resort pages
+  7. Design follow-ups
+  8. README and resume bullet
+- **Cut order if behind:** Blue Mountain adapter → resort pages. Never cut: fixtures, drive times, the design session and its build, the missed-run alert, README.
+- **SQL:** until Jan 11, Claude writes the SQL as well: API queries, grants, data updates. Each comes with a short explanation, so Leon can still explain it. Statements that change the live database run only after Leon okays that specific statement. The ranking algorithm stays Leon's.
+- **Design:** a back-and-forth design session with the Impeccable plugin, after drive times, until the site looks good to Leon's standards, not plain or boring. Impeccable then reviews every frontend branch.
+
+**Why:** The deadline is fixed, and the holiday week has the most time, so the heavy work goes there. Drive times come before the design session, so the redesign can include their UI instead of building it twice. The design work is protected because Leon wants the site to look good, not just work. The resort pages can ship right after Jan 11, and Blue Mountain is the riskiest adapter (D10), so those two go first if time runs short.

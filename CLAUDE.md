@@ -20,7 +20,9 @@ Leon is a first-year University of Waterloo student. He's comfortable with Pytho
 
 - **Leon makes the design decisions.** Before adding a library or service, or changing the schema or data flow, briefly explain the options and trade-offs, recommend one, and ask.
 - **Record decisions** in `docs/DECISIONS.md` with the reason, and tick off finished items in `docs/ROADMAP.md`.
-- **Leon writes these himself:** the API's SQL queries, schema changes, and the ranking algorithm. Give hints, review his code and help debug. Don't write them unless he asks.
+- **Leon writes the ranking algorithm himself.** Give hints, review his code and help debug.
+- **SQL, until the Jan 11 MVP (D22):** Claude writes the API's SQL queries, grants and data updates, each with a short plain explanation of what it does. Statements that change the live database on Neon run only after Leon okays that specific statement. After Jan 11, Leon writes them again.
+- **Frontend work uses the Impeccable plugin (D22):** run its review on every frontend branch before handing it over.
 - **Claude builds the rest:** adapters, validation, workflows, FastAPI glue, frontend, tests.
 - **One feature or fix at a time**, small enough for Leon to read and understand.
 - **Explain new concepts** (a React hook, CORS, a SQL join) in a few plain sentences in your reply, not in code comments.
