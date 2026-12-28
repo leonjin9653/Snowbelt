@@ -1,6 +1,8 @@
 // Plain functions that turn API data into what the page shows.
 // No React in here, so they're easy to test and reuse on the resort pages later.
 
+import { distanceRank } from './distance.js'
+
 export const TIME_ZONE = 'America/Toronto'
 export const STALE_AFTER_HOURS = 36
 // Observations arrive hourly; two hours without one means the weather job is behind
@@ -26,12 +28,19 @@ export const STATUS_LABELS = {
   none: 'No report yet',
 }
 
-// Open resorts first, then A–Z. Ranking comes later; this is only an order.
-export function sortResorts(resorts, now = new Date()) {
+// Open resorts first, then nearest first when we know distances (D19, D7), then A–Z.
+// `distances` is {slug: {minutes, km}} or null. Ranking comes later; this is only an order.
+export function sortResorts(resorts, now = new Date(), distances = null) {
+  const rank = (r) => distanceRank(distances?.[r.slug])
   return [...resorts].sort((a, b) => {
     const aOpen = statusOf(a, now) === 'open' ? 0 : 1
     const bOpen = statusOf(b, now) === 'open' ? 0 : 1
-    return aOpen - bOpen || a.name.localeCompare(b.name)
+    if (aOpen !== bOpen) return aOpen - bOpen
+    if (distances) {
+      const diff = rank(a) - rank(b)
+      if (diff) return diff // Infinity - Infinity is NaN, which is falsy: falls through
+    }
+    return a.name.localeCompare(b.name)
   })
 }
 

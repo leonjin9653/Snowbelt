@@ -13,6 +13,7 @@ import {
   statusOf,
   weatherIsStale,
 } from '../lib/format.js'
+import { formatDistance } from '../lib/distance.js'
 import { LoadingInline } from './Loading.jsx'
 import { StatusSign } from './Sign.jsx'
 
@@ -84,7 +85,7 @@ function Source({ resort }) {
 
 // refreshedAt changes when App reloads the list; the panel then reloads its detail too,
 // so the forecast and hours don't fall behind the list.
-export function ResortPanel({ slug, summary, refreshedAt, onClose }) {
+export function ResortPanel({ slug, summary, refreshedAt, distance, onClose }) {
   const [detail, setDetail] = useState(null)
   const [error, setError] = useState(null)
   const [attempt, setAttempt] = useState(0)
@@ -163,6 +164,7 @@ export function ResortPanel({ slug, summary, refreshedAt, onClose }) {
         </h2>
         <StatusSign status={statusOf(resort)} />
       </header>
+      {formatDistance(distance) && <p className="panel-distance">{formatDistance(distance)} from you</p>}
 
       {report ? (
         <>

@@ -92,6 +92,7 @@ describe('sortResorts', () => {
   const fresh = '2026-12-26T12:40:00Z'
   const resort = (name, status, scraped_at = fresh) => ({
     name,
+    slug: name,
     latest_report: status ? { status, scraped_at, reported_at: null } : null,
   })
 
@@ -102,7 +103,7 @@ describe('sortResorts', () => {
       resort('Blue Mountain', null),
       resort('Horseshoe', 'open'),
       resort('Chicopee', 'unknown'),
-    ])
+    ], NOW) // a fixed "now", or the reports go stale as real time passes
     expect(sorted.map((r) => r.name)).toEqual([
       'Horseshoe',
       'Snow Valley',
@@ -118,6 +119,33 @@ describe('sortResorts', () => {
       NOW,
     )
     expect(sorted.map((r) => r.name)).toEqual(['Blue Mountain', 'Horseshoe'])
+  })
+
+  it('sorts by distance within open and not-open groups when distances are known', () => {
+    const distances = {
+      'far-open': { minutes: 140, km: 171 },
+      'near-open': { minutes: 50, km: 64 },
+      'near-closed': { minutes: 40, km: 50 },
+      'no-route': { minutes: null, km: null },
+    }
+    const sorted = sortResorts(
+      [
+        resort('far-open', 'open'),
+        resort('no-route', null),
+        resort('near-closed', 'closed'),
+        resort('near-open', 'open'),
+        resort('unlisted', null), // no entry at all: sorts with the unknowns, A–Z
+      ],
+      NOW,
+      distances,
+    )
+    expect(sorted.map((r) => r.name)).toEqual([
+      'near-open',
+      'far-open',
+      'near-closed',
+      'no-route',
+      'unlisted',
+    ])
   })
 
   it('does not change the original array', () => {

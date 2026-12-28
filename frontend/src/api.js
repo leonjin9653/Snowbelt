@@ -17,3 +17,8 @@ export function fetchResorts() {
 export function fetchResort(slug) {
   return getJson(`/resorts/${encodeURIComponent(slug)}`)
 }
+
+// Driving time to every resort from a point already rounded to 2 decimals (D7)
+export function fetchDriveTimes(lat, lng) {
+  return getJson(`/drive-times?lat=${lat}&lng=${lng}`)
+}
