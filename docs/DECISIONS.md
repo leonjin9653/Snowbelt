@@ -329,6 +329,7 @@ With two weeks to Jan 11 and classes starting the week of Jan 5, Leon set the re
 - **Not done (yet):** treating a run as passing when only 429s or timeouts failed and the stored weather is still fresh. Leon chose to see first whether retries alone stop the false-alarm emails.
 
 **Why:** On Dec 28 two runs failed for a moment: a TLS timeout for two resorts, and a 429 for all twelve, likely because the GitHub runner's shared address had used up the free quota. A manual rerun worked both times. No data is lost when a run fails, since each run re-fetches the past 24 hours, but every failure emails Leon. A short wait and retry fixes passing problems without hiding real outages.
+
 ### D25. Road route to the open resort ✅ (Dec 28, 2026)
 
 - **What:** once a visitor has turned location on, opening a resort draws the road route on the map from a soft "You're about here" circle to the resort. The panel says the drive time and road distance, and "Estimated drive time. Traffic isn't counted."
