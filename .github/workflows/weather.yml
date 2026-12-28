@@ -32,7 +32,8 @@ jobs:
     # "true" and GitHub's cron runs skip themselves, so nothing runs twice.
     if: github.event_name != 'schedule' || vars.EXTERNAL_SCHEDULER != 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Room for the weather fetch to wait and retry (D24): up to 3 tries per resort
+    timeout-minutes: 20
     env:
       PYTHONUNBUFFERED: "1"   # print log lines in order, as they happen
     defaults:
