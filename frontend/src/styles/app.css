@@ -852,8 +852,8 @@ a:hover {
 .design-switcher {
   position: fixed;
   z-index: 2000;
-  top: 90px;
-  right: var(--space-4);
+  bottom: 48px;
+  left: calc(var(--list-width, 380px) + var(--space-4));
   padding: var(--space-2) var(--space-3);
   border-radius: 12px;
   background: #222;
@@ -1010,25 +1010,20 @@ a:hover {
 }
 
 /* ---------- The location snowman (LocationSnowman.jsx) ---------- */
-/* Desktop: bottom left of the map. Phones: standing on the sheet's top edge. */
+/* Top right of the map, the bubble on his left */
 .map-area > .snowman {
   position: absolute;
   z-index: 1001;
-  bottom: 18px;
-  left: 18px;
-}
-
-.sheet-above {
-  position: absolute;
-  bottom: 100%;
-  left: 14px;
-  pointer-events: none;
+  top: 14px;
+  right: 14px;
 }
 
 .snowman {
   display: flex;
-  align-items: flex-end;
+  flex-direction: row-reverse;
+  align-items: flex-start;
   gap: 4px;
+  pointer-events: none;
 }
 
 /* The snowman sinks below this box's bottom edge, which hides him: into the snow */
@@ -1121,7 +1116,7 @@ a:hover {
 .snowman__bubble {
   position: relative;
   width: 228px;
-  margin-bottom: 64px;
+  margin-top: 18px;
   padding: var(--space-3) var(--space-4);
   border-radius: 16px;
   background: var(--panel);
@@ -1135,8 +1130,8 @@ a:hover {
 .snowman__bubble::before {
   content: '';
   position: absolute;
-  bottom: 18px;
-  left: -7px;
+  top: 26px;
+  right: -7px;
   width: 14px;
   height: 14px;
   background: var(--panel);
@@ -1265,11 +1260,15 @@ a:hover {
   }
 }
 
-/* Phones: a smaller bubble so it fits beside him above the sheet */
+/* Phones: below the map credits, with a bubble that fits beside him */
 @media (max-width: 760px) {
+  .map-area > .snowman {
+    top: 26px;
+    right: 6px;
+  }
+
   .snowman__bubble {
-    width: min(240px, calc(100vw - 130px));
-    margin-bottom: 40px;
+    width: min(240px, calc(100vw - 110px));
   }
 }
 

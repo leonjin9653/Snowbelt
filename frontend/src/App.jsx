@@ -180,15 +180,10 @@ export default function App() {
             />
           )}
           {resorts && <LocateButton status={location.status} onLocate={locateFromButton} />}
-          {!phone && snowman}
+          {snowman}
         </div>
 
-        <BottomSheet
-          phone={phone}
-          stop={sheetStop}
-          onStop={setSheetStop}
-          above={sheetStop === 'full' ? null : snowman}
-        >
+        <BottomSheet phone={phone} stop={sheetStop} onStop={setSheetStop}>
         <aside className="side" ref={sideRef} data-scroll inert={!phone && sideHidden}>
           {!selectedSlug || (error && !resorts) ? (
             <ListHeader resorts={resorts} onHome={() => choose(null)} />
