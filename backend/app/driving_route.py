@@ -16,6 +16,10 @@ TIMEOUT_S = 6
 # Points closer than this to the simplified line are dropped: about 30 m, invisible
 # at the map's zoom levels, and it turns thousands of points into a few hundred
 SIMPLIFY_DEGREES = 0.0003
+# How far (m) ORS may look for a road from each end. Its default is 350 m, but a
+# resort's pin can sit on the slopes (Moonstone's is further than that from any road)
+# and the visitor's point is rounded to about 1 km, so it can land in a field or a lake
+SNAP_METRES = [5000, 2000]
 
 
 class RouteUnavailable(Exception):
@@ -59,7 +63,8 @@ def driving_route(lat: float, lng: float, resort: dict) -> dict:
     if not key:
         raise RouteUnavailable("ORS_API_KEY is not set")
     # ORS wants [longitude, latitude]
-    body = {"coordinates": [[lng, lat], [resort["longitude"], resort["latitude"]]], "units": "km"}
+    body = {"coordinates": [[lng, lat], [resort["longitude"], resort["latitude"]]], "units": "km",
+            "radiuses": SNAP_METRES}
     try:
         response = httpx.post(ORS_DIRECTIONS_URL, json=body, timeout=TIMEOUT_S,
                               headers={"Authorization": key})

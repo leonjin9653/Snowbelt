@@ -63,6 +63,8 @@ def client(monkeypatch):
 def test_asks_ors_in_lng_lat_order_and_returns_lat_lng(ors):
     route = driving_route.driving_route(43.65, -79.38, RESORTS[0])
     assert ors.calls[0]["json"]["coordinates"] == [[-79.38, 43.65], [-79.67, 44.55]]
+    # Lets ORS find a road when a pin sits on the slopes, away from any road
+    assert ors.calls[0]["json"]["radiuses"] == [5000, 2000]
     assert route["minutes"] == 62
     assert route["km"] == 98.5
     assert route["line"][0] == [43.65, -79.38]
