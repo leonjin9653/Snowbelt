@@ -771,6 +771,24 @@ a:hover {
 .map-marker--left .map-marker__sign { top: -13px; right: 12px; }
 .map-marker--above .map-marker__sign { bottom: 12px; left: 0; transform: translateX(-50%); }
 .map-marker--below .map-marker__sign { top: 12px; left: 0; transform: translateX(-50%); }
+/* Beside, shifted up or down: two near-identical points stack their labels (mapLabels.js) */
+.map-marker--upper-right .map-marker__sign { bottom: 2px; left: 12px; }
+.map-marker--lower-right .map-marker__sign { top: 2px; left: 12px; }
+.map-marker--upper-left .map-marker__sign { bottom: 2px; right: 12px; }
+.map-marker--lower-left .map-marker__sign { top: 2px; right: 12px; }
+
+/* No free spot at this zoom: only the dot shows, and the name on hover or focus */
+.map-marker--hidden .map-marker__sign {
+  top: -13px;
+  left: 12px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.map-marker-icon:hover .map-marker--hidden .map-marker__sign,
+.map-marker-icon:focus-visible .map-marker--hidden .map-marker__sign {
+  opacity: 1;
+}
 
 .map-marker.is-selected .map-marker__sign,
 .map-marker-icon:focus-visible .map-marker__sign {
@@ -1321,16 +1339,11 @@ a:hover {
   to { stroke-dashoffset: 0; }
 }
 
-.leaflet-tooltip.about-here {
-  padding: 2px 10px;
-  border: 0;
-  border-radius: var(--radius-pill);
+.map-marker__sign.about-here {
+  padding: 0 10px;
   background: var(--panel);
   box-shadow: 0 2px 8px var(--shadow);
   color: var(--ink);
-  font: 500 0.8125rem / 1.6 var(--font);
-}
-
-.leaflet-tooltip.about-here::before {
-  display: none;
+  font: 500 0.8125rem / 26px var(--font);
+  cursor: default;
 }

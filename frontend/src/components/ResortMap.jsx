@@ -2,7 +2,7 @@ import L from 'leaflet'
 import { useEffect, useMemo, useState } from 'react'
 import { AttributionControl, MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import { statusOf } from '../lib/format.js'
-import { estimateSignWidth, placeLabels } from '../lib/mapLabels.js'
+import { estimateNoteWidth, estimateSignWidth, placeLabels } from '../lib/mapLabels.js'
 import { useReducedMotion } from '../lib/useReducedMotion.js'
 import { useTheme } from '../lib/useTheme.js'
 import { useDesignOption } from '../dev/designOptions.js'
@@ -49,8 +49,13 @@ function signIcon(resort, side, selected, order) {
   })
 }
 
-// Re-runs label placement whenever the zoom changes
-function useLabelSides(resorts) {
+const ABOUT_HERE = 'You’re about here'
+const ABOUT_HERE_KEY = '(about-here)' // can't clash with a resort slug
+
+// Where every label goes (lib/mapLabels.js), re-run when the zoom, the selection or the
+// visitor's location changes. Placed first: the selected resort, then "You're about
+// here", then open resorts, then the rest. A label with no free spot is hidden.
+function useLabelSides(resorts, selectedSlug, origin) {
   const map = useMap()
   const [zoom, setZoom] = useState(() => map.getZoom())
   useMapEvents({ zoomend: () => setZoom(map.getZoom()) })
@@ -58,10 +63,48 @@ function useLabelSides(resorts) {
   return useMemo(() => {
     const items = resorts.map((r) => {
       const point = map.project([r.latitude, r.longitude], zoom)
-      return { slug: r.slug, x: point.x, y: point.y, width: estimateSignWidth(r.name) }
+      const selected = r.slug === selectedSlug
+      return {
+        slug: r.slug,
+        x: point.x,
+        y: point.y,
+        width: estimateSignWidth(r.name),
+        priority: selected ? 0 : statusOf(r) === 'open' ? 2 : 3,
+        mustShow: selected,
+      }
     })
+    if (origin) {
+      const point = map.project([origin.lat, origin.lng], zoom)
+      items.push({
+        slug: ABOUT_HERE_KEY,
+        x: point.x,
+        y: point.y,
+        width: estimateNoteWidth(ABOUT_HERE),
+        priority: 1,
+        mustShow: true,
+        dot: false,
+      })
+    }
     return placeLabels(items)
-  }, [resorts, map, zoom])
+  }, [resorts, selectedSlug, origin, map, zoom])
+}
+
+// The "You're about here" label, placed like the resort labels so they never overlap
+function AboutHere({ origin, side }) {
+  const icon = useMemo(
+    () =>
+      L.divIcon({
+        className: 'map-marker-icon',
+        iconSize: [0, 0],
+        html:
+          `<span class="map-marker map-marker--note map-marker--${side}">` +
+          `<span class="map-marker__sign about-here">${ABOUT_HERE}</span></span>`,
+      }),
+    [side],
+  )
+  return (
+    <Marker position={[origin.lat, origin.lng]} icon={icon} interactive={false} keyboard={false} />
+  )
 }
 
 // When a resort is picked from the list, slide the map to it if it's off screen.
@@ -89,8 +132,17 @@ function FollowSelection({ latitude, longitude, phone }) {
   return null
 }
 
-function Signs({ resorts, selectedSlug, onSelect }) {
-  const sides = useLabelSides(resorts)
+function Labels({ resorts, selectedSlug, onSelect, origin }) {
+  const sides = useLabelSides(resorts, selectedSlug, origin)
+  return (
+    <>
+      <Signs resorts={resorts} selectedSlug={selectedSlug} onSelect={onSelect} sides={sides} />
+      {origin && <AboutHere origin={origin} side={sides[ABOUT_HERE_KEY] ?? 'above'} />}
+    </>
+  )
+}
+
+function Signs({ resorts, selectedSlug, onSelect, sides }) {
   // Build icons only when something they show changes; a new icon replaces the DOM node
   const icons = useMemo(
     () =>
@@ -112,6 +164,7 @@ function Signs({ resorts, selectedSlug, onSelect }) {
         title={resort.name}
         alt={resort.name}
         keyboard
+        riseOnHover
         zIndexOffset={selected ? 1000 : 0}
         eventHandlers={{ click: () => onSelect(resort.slug) }}
       />
@@ -175,7 +228,7 @@ export function ResortMap({ resorts, selectedSlug, onSelect, phone = false, orig
         <RouteLayer origin={origin} route={route?.slug === selectedSlug ? route : null} />
         <PinGlows resorts={resorts} />
         <MapWeather intensity={mapSnow(selected)} resorts={resorts} reach={parseFloat(snowReach)} />
-        <Signs resorts={resorts} selectedSlug={selectedSlug} onSelect={onSelect} />
+        <Labels resorts={resorts} selectedSlug={selectedSlug} onSelect={onSelect} origin={origin} />
         <FollowSelection
           latitude={selected?.latitude}
           longitude={selected?.longitude}

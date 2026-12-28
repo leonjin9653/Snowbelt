@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Circle, Pane, Polyline, Tooltip } from 'react-leaflet'
+import { Circle, Pane, Polyline } from 'react-leaflet'
 import { useReducedMotion } from '../lib/useReducedMotion.js'
 import { useTheme } from '../lib/useTheme.js'
 
@@ -8,8 +8,9 @@ const ABOUT_HERE_M = 650
 
 const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
 
-// On the map once location is on: a soft "You're about here" circle and, when a resort
-// is open, the road route to it, drawn from the visitor towards the resort. The view
+// On the map once location is on: a soft circle where the visitor is (its "You're about
+// here" label is placed with the resort labels, in ResortMap) and, when a resort is
+// open, the road route to it, drawn from the visitor towards the resort. The view
 // doesn't move for it (Leon's choice); the panel gives the time and distance.
 export function RouteLayer({ origin, route }) {
   useTheme() // re-render when the theme changes, so the colours below follow it
@@ -29,11 +30,7 @@ export function RouteLayer({ origin, route }) {
         radius={ABOUT_HERE_M}
         pathOptions={{ color: colours.line, weight: 1.5, dashArray: '4 4', fillColor: colours.line, fillOpacity: 0.14 }}
         interactive={false}
-      >
-        <Tooltip permanent direction="top" offset={[0, -10]} className="about-here">
-          You’re about here
-        </Tooltip>
-      </Circle>
+      />
       {route && (
         <>
           <Polyline
