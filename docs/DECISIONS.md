@@ -323,6 +323,12 @@ With two weeks to Jan 11 and classes starting the week of Jan 5, Leon set the re
 
 **Why:** The deadline is fixed, and the holiday week has the most time, so the heavy work goes there. Drive times come before the design session, so the redesign can include their UI instead of building it twice. The design work is protected because Leon wants the site to look good, not just work. The resort pages can ship right after Jan 11, and Blue Mountain is the riskiest adapter (D10), so those two go first if time runs short.
 
+### D24. Weather fetch retries ✅ (Dec 28, 2026)
+
+- **What:** `collectors/weather.py` `fetch()` tries up to 3 times, waiting 10 s and then 30 s. It retries timeouts and dropped connections, 429 "too many requests", and 5xx server errors. When Open-Meteo sends a `Retry-After`, that wait is used instead, capped at 60 s. Other errors, such as a 400, fail at once. The weather workflow's time limit goes from 10 to 20 minutes to leave room for the waits.
+- **Not done (yet):** treating a run as passing when only 429s or timeouts failed and the stored weather is still fresh. Leon chose to see first whether retries alone stop the false-alarm emails.
+
+**Why:** On Dec 28 two runs failed for a moment: a TLS timeout for two resorts, and a 429 for all twelve, likely because the GitHub runner's shared address had used up the free quota. A manual rerun worked both times. No data is lost when a run fails, since each run re-fetches the past 24 hours, but every failure emails Leon. A short wait and retry fixes passing problems without hiding real outages.
 ### D25. Road route to the open resort ✅ (Dec 28, 2026)
 
 - **What:** once a visitor has turned location on, opening a resort draws the road route on the map from a soft "You're about here" circle to the resort. The panel says the drive time and road distance, and "Estimated drive time. Traffic isn't counted."
