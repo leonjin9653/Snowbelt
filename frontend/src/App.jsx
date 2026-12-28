@@ -19,11 +19,9 @@ import { useRoute } from './lib/useRoute.js'
 import {
   readHidden,
   readNoteHidden,
-  readSnowmanAsked,
   readWidth,
   saveHidden,
   saveNoteHidden,
-  saveSnowmanAsked,
   saveWidth,
 } from './lib/sidebar.js'
 import { useSelectedSlug } from './lib/useSelectedSlug.js'
@@ -62,11 +60,9 @@ export default function App() {
     [sideWidth],
   )
   const [noteHidden, setNoteHidden] = useState(readNoteHidden)
-  const [snowmanAsked, setSnowmanAsked] = useState(readSnowmanAsked)
-  const snowmanDone = useCallback(() => {
-    setSnowmanAsked(true)
-    saveSnowmanAsked()
-  }, [])
+  // The snowman asks on every visit: the location itself is never saved either
+  const [snowmanAsked, setSnowmanAsked] = useState(false)
+  const snowmanDone = useCallback(() => setSnowmanAsked(true), [])
   const sideRef = useRef(null)
   const canvasRef = useRef(null)
 
