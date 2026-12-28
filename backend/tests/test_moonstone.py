@@ -9,6 +9,20 @@ from collectors.snow_report import ResortStatus
 
 FIXTURE = Path(__file__).parent / "fixtures" / "moonstone.html"
 DEC_21 = FIXTURE.parent / "moonstone_2026-12-21.html"
+OPEN_DAY = FIXTURE.parent / "moonstone_2026-12-27_open.html"  # a real open day, from a scrape
+
+
+def test_parse_real_open_day():
+    report = parse(OPEN_DAY.read_text(encoding="utf-8"), datetime(2026, 12, 27, 17, 40, tzinfo=timezone.utc))
+
+    assert report.status == ResortStatus.OPEN
+    assert (report.runs_open, report.runs_total) == (21, 37)    # "21/37 Open Slopes"
+    assert (report.lifts_open, report.lifts_total) == (8, 12)   # "8/12 Open Lifts"
+    # The page gives a range, "Base Depth: 25-50cm". We keep the lower number, so we
+    # never claim more snow than the resort promises.
+    assert report.base_depth_cm == 25
+    # "Natural Snow in Last 24 Hrs: no" has no amount, so it stays not reported
+    assert report.new_snow_24h_cm is None
 
 
 def _without(selector):

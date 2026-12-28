@@ -29,6 +29,23 @@ def test_parse_closed_page():
     assert report.reported_at == datetime(2026, 12, 21, 5, 0, tzinfo=timezone.utc)
 
 
+OPEN_DAY = FIXTURE.parent / "horseshoe_2026-12-27_open.html"  # a real open day, from a scrape
+
+
+def test_parse_real_open_day():
+    report = parse(OPEN_DAY.read_text(encoding="utf-8"), datetime(2026, 12, 27, 17, 41, tzinfo=timezone.utc))
+
+    assert report.status == ResortStatus.OPEN
+    assert report.runs_open == 3            # Pinto, Roundup, Steeplechase
+    assert report.runs_total == 25          # terrain park runs are not counted
+    assert report.lifts_open == 2           # Kimbles Carpet, Copeland Express
+    assert report.lifts_total == 6
+    assert report.base_depth_cm == 30       # "Base Depth 30 cm"
+    assert report.new_snow_24h_cm == 0      # "Snowfall (Past 24 hrs) 0 cm"
+    # "Updated: Sunday, December 27, 2026" = midnight Toronto = 05:00 UTC
+    assert report.reported_at == datetime(2026, 12, 27, 5, 0, tzinfo=timezone.utc)
+
+
 def test_run_open_in_one_session_counts_once():
     # Open "Ponyback" (the first run) for both day and night: it's still one run
     html = load().replace('<td class="closed">', '<td class="open">', 2)
