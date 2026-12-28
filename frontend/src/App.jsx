@@ -8,7 +8,6 @@ import { ListHeader, ResortList } from './components/ResortList.jsx'
 import { ResortMap } from './components/ResortMap.jsx'
 import { ResortPanel } from './components/ResortPanel.jsx'
 import { DesignSwitcher } from './dev/DesignSwitcher.jsx'
-import { useDesignOption } from './dev/designOptions.js'
 import { useDistances } from './lib/useDistances.js'
 import { playSnowTransition } from './lib/snowTransition.js'
 import { useMediaQuery } from './lib/useMediaQuery.js'
@@ -16,6 +15,7 @@ import { useReducedMotion } from './lib/useReducedMotion.js'
 import { useSelectedSlug } from './lib/useSelectedSlug.js'
 
 const REFRESH_AFTER_MS = 15 * 60 * 1000
+const FOG_LENGTH = '2.2s' // the first-load fog, from data arriving to a clear map
 
 export default function App() {
   const [resorts, setResorts] = useState(null)
@@ -27,7 +27,6 @@ export default function App() {
   // The first-visit loading screen: 'loading', then 'fog' once data arrives, then 'done'
   const [intro, setIntro] = useState('loading')
   const reduced = useReducedMotion()
-  const fogLength = useDesignOption('fogLength')
   const endIntro = useCallback(() => setIntro('done'), [])
   // Phones: the list or panel is a bottom sheet over the map, opening at half height
   const phone = useMediaQuery(PHONE_QUERY)
@@ -80,7 +79,7 @@ export default function App() {
 
   const loadingScreen =
     intro === 'done' ? null : (
-      <FogIntro lifting={intro === 'fog'} length={fogLength} onDone={endIntro}>
+      <FogIntro lifting={intro === 'fog'} length={FOG_LENGTH} onDone={endIntro}>
         <LoadingScreen />
       </FogIntro>
     )
@@ -99,7 +98,7 @@ export default function App() {
   const summary = resorts?.find((r) => r.slug === selectedSlug)
 
   return (
-    <div className={`app${intro === 'fog' ? ' app--intro' : ''}`} style={{ '--fog-length': fogLength }}>
+    <div className={`app${intro === 'fog' ? ' app--intro' : ''}`} style={{ '--fog-length': FOG_LENGTH }}>
       <main className="layout">
         <div className="map-area">
           {resorts && (

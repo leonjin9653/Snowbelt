@@ -1,26 +1,49 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { paintFog } from '../lib/fogNoise.js'
+import { playSquall } from '../lib/snowTransition.js'
 
-// Soft clouds of fog. drift: which way it comes in and leaves (left, right, or up,
-// which swells in place). light: the brighter wisps on top.
-const CLOUDS = [
-  { drift: 'up', left: 0, top: -5, width: 100, height: 110 },
-  { drift: 'left', left: -25, top: -20, width: 90, height: 80 },
-  { drift: 'right', left: 30, top: -25, width: 95, height: 85 },
-  { drift: 'left', left: -30, top: 35, width: 95, height: 90 },
-  { drift: 'right', left: 28, top: 30, width: 100, height: 95 },
-  { drift: 'right', left: 20, top: -6, width: 90, height: 36, light: true },
-  { drift: 'left', left: -15, top: 62, width: 85, height: 34, light: true },
-  { drift: 'left', left: 10, top: 30, width: 70, height: 26, light: true },
+// Three banks of cloud, painted once from noise while the loading screen is up.
+// density(u, v): where each bank is thick, from its own side of the screen.
+const BANKS = [
+  { name: 'left', seed: 11, scale: 2.4, cover: 0.66, density: (u) => 1.05 - 0.5 * u },
+  { name: 'right', seed: 23, scale: 2.1, cover: 0.64, density: (u) => 0.55 + 0.5 * u },
+  { name: 'wisps', seed: 37, scale: 3.6, cover: 0.38, density: (u, v) => 0.7 + 0.3 * Math.sin(v * 3) },
 ]
+const TEXTURE = [240, 150] // small on purpose: CSS stretches it, which keeps it soft
 
-// The first visit: the loading screen stays until the data arrives, then fog drifts in
-// from both sides, covers it, and lifts off the map. Nothing waits for the fog: it is
-// see-through to clicks, and it only starts once the data is ready.
+const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+
+// The first visit: the loading screen stays until the data arrives. Then cloud rolls in
+// from both sides with a gust of snow, covers it, and lifts off the map. Nothing waits
+// for the fog: it lets clicks through and only starts once the data is ready.
 export function FogIntro({ lifting, length, onDone, children }) {
+  const banks = useRef([])
+  const squall = useRef(null)
+
+  // Paint the clouds straight away, while people are still looking at the loading screen
+  useEffect(() => {
+    const colour = token('--fog')
+    const light = token('--fog-light')
+    banks.current.forEach((canvas, i) => {
+      if (!canvas) return
+      const bank = BANKS[i]
+      paintFog(canvas, {
+        ...bank,
+        colour: bank.name === 'wisps' ? light : colour,
+        light,
+      })
+    })
+  }, [])
+
   useEffect(() => {
     if (!lifting) return
-    const timer = setTimeout(onDone, parseFloat(length) * 1000 + 100)
-    return () => clearTimeout(timer)
+    const seconds = parseFloat(length)
+    const stopSquall = playSquall(squall.current, window.innerWidth, window.innerHeight, seconds * 0.12)
+    const timer = setTimeout(onDone, seconds * 1000 + 100)
+    return () => {
+      clearTimeout(timer)
+      stopSquall()
+    }
   }, [lifting, length, onDone])
 
   return (
@@ -31,18 +54,16 @@ export function FogIntro({ lifting, length, onDone, children }) {
       {children}
       <div className="fog-intro__veil" aria-hidden="true" />
       <div className="fog-intro__clouds" aria-hidden="true">
-        {CLOUDS.map((c, i) => (
-          <span
-            key={i}
-            className={`fog-cloud fog-cloud--${c.drift}${c.light ? ' fog-cloud--light' : ''}`}
-            style={{
-              left: `${c.left}%`,
-              top: `${c.top}%`,
-              width: `${c.width}%`,
-              height: `${c.height}%`,
-            }}
+        {BANKS.map((bank, i) => (
+          <canvas
+            key={bank.name}
+            ref={(el) => (banks.current[i] = el)}
+            className={`fog-bank fog-bank--${bank.name}`}
+            width={TEXTURE[0]}
+            height={TEXTURE[1]}
           />
         ))}
+        <canvas ref={squall} className="fog-intro__squall" />
       </div>
     </div>
   )

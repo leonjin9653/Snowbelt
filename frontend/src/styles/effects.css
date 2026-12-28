@@ -148,36 +148,42 @@
 .fog-intro--lifting .fog-intro__veil {
   animation: fog-veil var(--fog-length) ease-in-out both;
 }
-.fog-cloud {
+.fog-bank {
   position: absolute;
-  background: radial-gradient(closest-side, var(--fog) 0%, var(--fog) 52%, transparent 100%);
+  top: -25%;
+  left: -25%;
+  width: 150%;
+  height: 150%;
   opacity: 0;
   will-change: transform, opacity;
 }
-.fog-cloud--light {
-  background: radial-gradient(closest-side, var(--fog-light) 0%, var(--fog-light) 8%, transparent 100%);
+.fog-intro__squall {
+  position: absolute;
+  top: 0;
+  left: 0;
 }
-.fog-intro--lifting .fog-cloud {
-  animation: var(--fog-length) ease-in-out both;
+.fog-intro--lifting .fog-bank {
+  animation: var(--fog-length) cubic-bezier(0.45, 0, 0.3, 1) both;
 }
-.fog-intro--lifting .fog-cloud--left { animation-name: fog-left; }
-.fog-intro--lifting .fog-cloud--right { animation-name: fog-right; }
-.fog-intro--lifting .fog-cloud--up { animation-name: fog-up; }
+.fog-intro--lifting .fog-bank--left { animation-name: fog-bank-left; }
+.fog-intro--lifting .fog-bank--right { animation-name: fog-bank-right; }
+.fog-intro--lifting .fog-bank--wisps { animation-name: fog-bank-wisps; }
 
-@keyframes fog-left {
-  0%, 18% { opacity: 0; transform: translateX(-60%); }
-  42%, 54% { opacity: 1; transform: translateX(0); }
-  100% { opacity: 0; transform: translateX(-85%); }
+/* The banks roll in from their sides, meet, then lift up and drift apart */
+@keyframes fog-bank-left {
+  0%, 8% { opacity: 0; transform: translateX(-42%) scale(1.05); }
+  38%, 52% { opacity: 1; transform: translateX(0) scale(1); }
+  100% { opacity: 0; transform: translate(-22%, -30%) scale(1.2); }
 }
-@keyframes fog-right {
-  0%, 18% { opacity: 0; transform: translateX(60%); }
-  42%, 54% { opacity: 1; transform: translateX(0); }
-  100% { opacity: 0; transform: translateX(85%); }
+@keyframes fog-bank-right {
+  0%, 10% { opacity: 0; transform: translateX(42%) scale(1.05); }
+  40%, 52% { opacity: 1; transform: translateX(0) scale(1); }
+  100% { opacity: 0; transform: translate(22%, -34%) scale(1.2); }
 }
-@keyframes fog-up {
-  0%, 24% { opacity: 0; transform: scale(1.1); }
-  44%, 54% { opacity: 1; transform: scale(1.35); }
-  86%, 100% { opacity: 0; transform: scale(1.7); }
+@keyframes fog-bank-wisps {
+  0%, 16% { opacity: 0; transform: translateX(30%); }
+  44%, 54% { opacity: 0.95; transform: translateX(0); }
+  100% { opacity: 0; transform: translate(-30%, -50%) scale(1.3); }
 }
 /* An even layer under the clouds, so the swap from loading screen to map is never seen */
 @keyframes fog-veil {
