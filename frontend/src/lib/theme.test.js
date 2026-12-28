@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { themeAt, themeOverride } from './theme.js'
+import { chosenTheme, themeAt, themeOverride } from './theme.js'
 
 describe('themeOverride', () => {
   it('reads ?theme=day and ?theme=night', () => {
@@ -22,5 +22,20 @@ describe('themeAt', () => {
   it('lets the override win', () => {
     expect(themeAt(noon, 'night')).toBe('night')
     expect(themeAt(evening, 'day')).toBe('day')
+  })
+})
+
+describe('chosenTheme', () => {
+  it('uses the saved choice when the address has none', () => {
+    expect(chosenTheme('', 'night')).toBe('night')
+    expect(chosenTheme('', 'day')).toBe('day')
+  })
+  it('follows the sun on auto or with nothing saved', () => {
+    expect(chosenTheme('', 'auto')).toBeNull()
+    expect(chosenTheme('', null)).toBeNull()
+    expect(chosenTheme('', 'purple')).toBeNull()
+  })
+  it('lets ?theme= in the address win over the saved choice', () => {
+    expect(chosenTheme('?theme=day', 'night')).toBe('day')
   })
 })

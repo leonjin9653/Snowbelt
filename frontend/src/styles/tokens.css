@@ -49,6 +49,8 @@
   /* Map weather */
   --map-land: #e3e7f8;       /* target colours for the tinted CARTO map */
   --map-water: #a4b8ec;
+  --map-road: #f7f6fd;       /* roads on the tinted map */
+  --map-text: #525d88;       /* place names on the tinted map */
   --fog: #e6e4f8;
   --fog-light: #ffffff;
   --glow: 0;                 /* pin glow and aurora: off by day */
@@ -111,6 +113,8 @@
 
   --map-land: #27305c;
   --map-water: #141b40;
+  --map-road: #3a4380;
+  --map-text: #b5bbde;
   --fog: #5b61a0;
   --fog-light: #8d90cc;
   --glow: 1;

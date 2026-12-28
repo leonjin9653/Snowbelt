@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
-import { THEME_COLORS } from './src/lib/theme.js'
+import { PREFERENCE_KEY, THEME_COLORS } from './src/lib/theme.js'
 
-// Sets day or night on <html> before the page first paints, so night visitors never
+// Sets day or night on <html> before the page first paints (the address's ?theme=, then
+// the visitor's saved choice, then the sun), so night visitors never
 // see a flash of the day colours while the app's JavaScript downloads. It inlines
 // src/lib/daylight.js itself, so the sunset maths lives in one place.
 function themeBeforePaint() {
@@ -16,6 +17,9 @@ function themeBeforePaint() {
 ${daylight}
 var colors = ${JSON.stringify(THEME_COLORS)};
 var theme = new URLSearchParams(location.search).get('theme');
+if (theme !== 'day' && theme !== 'night') {
+  try { theme = localStorage.getItem(${JSON.stringify(PREFERENCE_KEY)}); } catch (e) { theme = null; }
+}
 if (theme !== 'day' && theme !== 'night') theme = isNight(new Date()) ? 'night' : 'day';
 if (theme === 'night') document.documentElement.dataset.theme = 'night';
 document.querySelector('meta[name="theme-color"]').setAttribute('content', colors[theme]);

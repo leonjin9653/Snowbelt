@@ -1,14 +1,17 @@
-// Picks which side of its dot each resort's name sign goes on, so signs don't cover
+// Picks which side of its dot each resort's name label goes on, so labels don't cover
 // each other. Works in screen pixels at the current zoom. Greedy: each sign takes the
 // first side (right, left, above, below) that doesn't overlap a sign already placed.
 
 export const SIDES = ['right', 'left', 'above', 'below']
-export const SIGN_HEIGHT = 24
-const OFFSET = 12 // gap between the dot and the sign (room for the little post)
+export const SIGN_HEIGHT = 26 // the pill label's height (app.css .map-marker__sign)
+const OFFSET = 12 // gap between the dot's centre and the label
+const DOT_RADIUS = 7
 
-// Rough width of a sign in pixels (condensed type is narrow)
+// Width of a pill label in pixels, from Jost 600 at 15px plus 12px padding each side.
+// Errs on the wide side (measured Dec 28: Brimacombe 109 px, Chicopee 89 px,
+// Mount St. Louis Moonstone 209 px): too wide only flips a label, too narrow overlaps.
 export function estimateSignWidth(name) {
-  return Math.round(name.length * 7.2) + 18
+  return name.length * 8 + 30
 }
 
 function boxFor({ x, y, width }, side) {
@@ -36,7 +39,12 @@ function overlaps(a, b, pad = 3) {
 
 // items: [{ slug, x, y, width }] -> { slug: side }
 export function placeLabels(items) {
-  const dots = items.map(({ x, y }) => ({ left: x - 5, right: x + 5, top: y - 5, bottom: y + 5 }))
+  const dots = items.map(({ x, y }) => ({
+    left: x - DOT_RADIUS,
+    right: x + DOT_RADIUS,
+    top: y - DOT_RADIUS,
+    bottom: y + DOT_RADIUS,
+  }))
   const placed = []
   const sides = {}
 

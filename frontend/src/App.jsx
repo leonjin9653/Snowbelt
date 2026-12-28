@@ -4,6 +4,8 @@ import { LoadingScreen } from './components/Loading.jsx'
 import { ResortList } from './components/ResortList.jsx'
 import { ResortMap } from './components/ResortMap.jsx'
 import { ResortPanel } from './components/ResortPanel.jsx'
+import { ThemeSwitch } from './components/ThemeSwitch.jsx'
+import { DesignSwitcher } from './dev/DesignSwitcher.jsx'
 import { useDistances } from './lib/useDistances.js'
 import { useSelectedSlug } from './lib/useSelectedSlug.js'
 
@@ -51,6 +53,7 @@ export default function App() {
           <img className="site-logo__pin" src="/logo.svg" alt="" width="46" height="58" />
           <span className="wordmark">snowbelt</span>
         </a>
+        <ThemeSwitch />
       </header>
 
       <main className="layout">
@@ -94,6 +97,8 @@ export default function App() {
           )}
         </aside>
       </main>
+
+      {import.meta.env.DEV && <DesignSwitcher />}
 
       <footer className="site-footer">
         <p>

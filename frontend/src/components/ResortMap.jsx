@@ -4,11 +4,15 @@ import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-lea
 import { statusOf } from '../lib/format.js'
 import { estimateSignWidth, placeLabels } from '../lib/mapLabels.js'
 import { useReducedMotion } from '../lib/useReducedMotion.js'
+import { useTheme } from '../lib/useTheme.js'
+import { MapTintFilter } from './MapTint.jsx'
 import { SnowLayer } from './SnowLayer.jsx'
 
-// CARTO's Positron tiles. Since Sept 2026 they need a free key (carto.com/basemaps/apikey).
-// The key is public by design (every tile URL carries it); restrict it to our domain
-// in CARTO's dashboard. Without a key the tiles show an "API KEY REQUIRED" watermark.
+// CARTO's Positron tiles (light_all), recoloured to our day or night palette by
+// MapTint.jsx (D23). Since Sept 2026 they need a free key
+// (carto.com/basemaps/apikey). The key is public by design (every tile URL carries it);
+// restrict it to our domain in CARTO's dashboard. Without a key the tiles show an
+// "API KEY REQUIRED" watermark.
 const CARTO_KEY = import.meta.env.VITE_CARTO_KEY ?? ''
 const TILES = `https://{s}.basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=${encodeURIComponent(CARTO_KEY)}`
 const ATTRIBUTION =
@@ -114,21 +118,26 @@ export function ResortMap({ resorts, selectedSlug, onSelect }) {
     [resorts],
   )
   const selected = resorts.find((r) => r.slug === selectedSlug)
+  const theme = useTheme()
 
   return (
-    <MapContainer
-      className="map"
-      {...view}
-      boundsOptions={{ padding: [60, 60] }}
-      zoomSnap={0.5}
-      minZoom={6}
-      maxZoom={13}
-      scrollWheelZoom
-    >
-      <TileLayer url={TILES} attribution={ATTRIBUTION} subdomains="abcd" />
-      <SnowLayer resorts={resorts} />
-      <Signs resorts={resorts} selectedSlug={selectedSlug} onSelect={onSelect} />
-      <FollowSelection latitude={selected?.latitude} longitude={selected?.longitude} />
-    </MapContainer>
+    <div className="map-frame">
+      <MapTintFilter key={theme} />
+      <MapContainer
+        className="map"
+        {...view}
+        // Extra room on the right: labels sit right of their dot by default
+        boundsOptions={{ paddingTopLeft: [60, 60], paddingBottomRight: [200, 60] }}
+        zoomSnap={0.5}
+        minZoom={6}
+        maxZoom={13}
+        scrollWheelZoom
+      >
+        <TileLayer url={TILES} attribution={ATTRIBUTION} subdomains="abcd" />
+        <SnowLayer resorts={resorts} />
+        <Signs resorts={resorts} selectedSlug={selectedSlug} onSelect={onSelect} />
+        <FollowSelection latitude={selected?.latitude} longitude={selected?.longitude} />
+      </MapContainer>
+    </div>
   )
 }

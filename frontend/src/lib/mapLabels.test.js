@@ -1,5 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { placeLabels } from './mapLabels.js'
+import { estimateSignWidth, placeLabels } from './mapLabels.js'
+
+describe('estimateSignWidth', () => {
+  // Real widths measured in the browser (Jost 600, 15px, 12px padding each side)
+  it.each([
+    ['Brimacombe', 108.8],
+    ['Chicopee', 88.5],
+    ['Glen Eden', 95.6],
+    ['Snow Valley', 105.6],
+    ['Mount St. Louis Moonstone', 208.7],
+    ["Sir Sam's Ski & Ride", 161.8],
+  ])('is never narrower than %s really is', (name, measured) => {
+    expect(estimateSignWidth(name)).toBeGreaterThanOrEqual(measured)
+  })
+})
 
 describe('placeLabels', () => {
   it('puts a lone sign on the right', () => {
