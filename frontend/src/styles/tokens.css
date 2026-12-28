@@ -55,6 +55,8 @@
   --fog-light: #ffffff;
   --flake-edge: rgba(62, 76, 148, 0.9); /* white flakes' rim, so they show on the pale map */
   --snow-haze: rgba(150, 160, 225, 0.32); /* the glow behind snow around a resort */
+  --route: #3a479a; /* the road line from the visitor to a resort */
+  --route-edge: #ffffff;
   --glow: 0;                 /* pin glow and aurora: off by day */
   --slope: #ffffff;          /* loading screen hill */
 
@@ -121,6 +123,8 @@
   --fog-light: #8d90cc;
   --flake-edge: rgba(190, 198, 245, 0.35);
   --snow-haze: rgba(150, 160, 230, 0.22);
+  --route: #e4e7ff;
+  --route-edge: #1c2356;
   --glow: 1;
   --slope: #c9cdec;
 }

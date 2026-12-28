@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { paintFog } from '../lib/fogNoise.js'
-import { playSquall } from '../lib/snowTransition.js'
+import { playSwirl } from '../lib/fogSwirl.js'
 
 // Three banks of cloud, painted once from noise while the loading screen is up.
 // density(u, v): where each bank is thick, from its own side of the screen.
@@ -14,7 +14,7 @@ const TEXTURE = [240, 150] // small on purpose: CSS stretches it, which keeps it
 const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
 
 // The first visit: the loading screen stays until the data arrives. Then cloud rolls in
-// from both sides with a gust of snow, covers it, and lifts off the map. Nothing waits
+// from both sides with snow swirling in it, covers it, and lifts off the map. Nothing waits
 // for the fog: it lets clicks through and only starts once the data is ready.
 export function FogIntro({ lifting, length, onDone, children }) {
   const banks = useRef([])
@@ -38,7 +38,11 @@ export function FogIntro({ lifting, length, onDone, children }) {
   useEffect(() => {
     if (!lifting) return
     const seconds = parseFloat(length)
-    const stopSquall = playSquall(squall.current, window.innerWidth, window.innerHeight, seconds * 0.12)
+    const stopSquall = playSwirl(squall.current, window.innerWidth, window.innerHeight, {
+      delay: seconds * 0.08,
+      length: seconds * 0.95,
+      shade: token('--flake-edge'),
+    })
     const timer = setTimeout(onDone, seconds * 1000 + 100)
     return () => {
       clearTimeout(timer)

@@ -82,34 +82,6 @@ export function playSnowTransition(panel, canvas, swap) {
   running = { cancel: cleanUp }
 }
 
-// Just the gust of snow, across a whole canvas: the loading fog uses it. Starts after
-// `delay` seconds and stops by itself once every flake has blown past. Returns a stop.
-export function playSquall(canvas, width, height, delay = 0) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {}
-  const ratio = Math.min(2, window.devicePixelRatio || 1)
-  canvas.width = width * ratio
-  canvas.height = height * ratio
-  canvas.style.width = `${width}px`
-  canvas.style.height = `${height}px`
-  const g = canvas.getContext('2d')
-  g.setTransform(ratio, 0, 0, ratio, 0, 0)
-  const flakes = makeSquall(height)
-  let frame
-  let start
-  const step = (now) => {
-    start ??= now
-    const t = (now - start) / 1000 - delay
-    g.clearRect(0, 0, width, height)
-    const alive = t < 0 || drawSquall(g, flakes, t, width - SPILL)
-    if (alive) frame = requestAnimationFrame(step)
-  }
-  frame = requestAnimationFrame(step)
-  return () => {
-    cancelAnimationFrame(frame)
-    g.clearRect(0, 0, width, height)
-  }
-}
-
 // Copies the words on screen onto two hidden canvases, exactly where they sit: one in
 // their own colour, one in white. Then picks a flake for every few pixels of lettering.
 function traceWords(panel, width, height) {

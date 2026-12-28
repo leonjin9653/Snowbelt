@@ -13,7 +13,7 @@ import {
   statusOf,
   weatherIsStale,
 } from '../lib/format.js'
-import { formatDistance } from '../lib/distance.js'
+import { tripText } from '../lib/distance.js'
 import { LoadingInline } from './Loading.jsx'
 import { StatusSign } from './Sign.jsx'
 import { SiteLogo } from './SiteLogo.jsx'
@@ -88,7 +88,21 @@ function Source({ resort }) {
 
 // refreshedAt changes when App reloads the list; the panel then reloads its detail too,
 // so the forecast and hours don't fall behind the list.
-export function ResortPanel({ slug, summary, refreshedAt, distance, onClose, onHome }) {
+// Getting there, once location is on: the road route's time and distance when it has
+// arrived, else the drive time from the list (or the straight-line fallback)
+function Trip({ distance, route }) {
+  const trip = route ?? distance
+  const text = tripText(trip)
+  if (!text) return null
+  return (
+    <div className="trip">
+      <p className="trip__main">{text}</p>
+      {trip.minutes != null && <p className="trip__note">Estimated drive time. Traffic isn’t counted.</p>}
+    </div>
+  )
+}
+
+export function ResortPanel({ slug, summary, refreshedAt, distance, route, onClose, onHome }) {
   const [detail, setDetail] = useState(null)
   const [error, setError] = useState(null)
   const [attempt, setAttempt] = useState(0)
@@ -176,7 +190,7 @@ export function ResortPanel({ slug, summary, refreshedAt, distance, onClose, onH
       </SkyHeader>
 
       <div className="panel__body">
-        {formatDistance(distance) && <p className="panel-distance">{formatDistance(distance)} from you</p>}
+        <Trip distance={distance} route={route} />
 
         {report ? (
           <>

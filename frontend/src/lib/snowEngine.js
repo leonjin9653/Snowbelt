@@ -73,7 +73,7 @@ export function patchFade(d, radius) {
 
 // ---------- Sprites ----------
 
-function crystalSprite(variant, shade) {
+export function crystalSprite(variant, shade) {
   const size = 48
   const c = document.createElement('canvas')
   c.width = c.height = size
@@ -121,7 +121,7 @@ function crystalSprite(variant, shade) {
   return c
 }
 
-function dotSprite(shade) {
+export function dotSprite(shade) {
   const size = 16
   const c = document.createElement('canvas')
   c.width = c.height = size

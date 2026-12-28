@@ -3,6 +3,7 @@ import {
   distanceRank,
   formatDistance,
   formatDrive,
+  tripText,
   roundCoord,
   straightLineDistances,
   straightLineKm,
@@ -52,5 +53,18 @@ describe('distanceRank', () => {
     expect(distanceRank({ minutes: null, km: 80 })).toBe(80)
     expect(distanceRank({ minutes: null, km: null })).toBe(Infinity)
     expect(distanceRank(undefined)).toBe(Infinity)
+  })
+})
+
+describe('tripText', () => {
+  it('gives the drive time and road distance', () => {
+    expect(tripText({ minutes: 94, km: 198.6 })).toBe('1 h 34 min drive, 199 km by road')
+    expect(tripText({ minutes: 45, km: null })).toBe('45 min drive')
+  })
+
+  it('falls back to straight-line distance, and to nothing', () => {
+    expect(tripText({ minutes: null, km: 95.4, straight: true })).toBe('About 95 km away in a straight line')
+    expect(tripText(null)).toBe(null)
+    expect(tripText({ minutes: null, km: null })).toBe(null)
   })
 })
