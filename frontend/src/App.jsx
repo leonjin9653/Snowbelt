@@ -4,6 +4,8 @@ import { fetchResorts, prefetchResort } from './api.js'
 import { BottomSheet, PHONE_QUERY } from './components/BottomSheet.jsx'
 import { FogIntro } from './components/FogIntro.jsx'
 import { LoadingScreen } from './components/Loading.jsx'
+import { LocateButton } from './components/LocateButton.jsx'
+import { LocationSnowman } from './components/LocationSnowman.jsx'
 import { SidebarControls } from './components/SidebarControls.jsx'
 import { ListHeader, ResortList } from './components/ResortList.jsx'
 import { ResortMap } from './components/ResortMap.jsx'
@@ -16,9 +18,11 @@ import { useReducedMotion } from './lib/useReducedMotion.js'
 import {
   readHidden,
   readNoteHidden,
+  readSnowmanAsked,
   readWidth,
   saveHidden,
   saveNoteHidden,
+  saveSnowmanAsked,
   saveWidth,
 } from './lib/sidebar.js'
 import { useSelectedSlug } from './lib/useSelectedSlug.js'
@@ -56,6 +60,11 @@ export default function App() {
     [sideWidth],
   )
   const [noteHidden, setNoteHidden] = useState(readNoteHidden)
+  const [snowmanAsked, setSnowmanAsked] = useState(readSnowmanAsked)
+  const snowmanDone = useCallback(() => {
+    setSnowmanAsked(true)
+    saveSnowmanAsked()
+  }, [])
   const sideRef = useRef(null)
   const canvasRef = useRef(null)
 
@@ -136,6 +145,17 @@ export default function App() {
     </footer>
   )
 
+  // The snowman asks once, after the fog has lifted. Using the location button counts
+  // as an answer too.
+  const locateFromButton = () => {
+    snowmanDone()
+    locate()
+  }
+  const snowman =
+    !snowmanAsked && intro === 'done' && resorts?.length > 0 ? (
+      <LocationSnowman onLocate={locate} onDone={snowmanDone} />
+    ) : null
+
   const summary = resorts?.find((r) => r.slug === selectedSlug)
 
   return (
@@ -159,9 +179,16 @@ export default function App() {
               phone={phone}
             />
           )}
+          {resorts && <LocateButton status={location.status} onLocate={locateFromButton} />}
+          {!phone && snowman}
         </div>
 
-        <BottomSheet phone={phone} stop={sheetStop} onStop={setSheetStop}>
+        <BottomSheet
+          phone={phone}
+          stop={sheetStop}
+          onStop={setSheetStop}
+          above={sheetStop === 'full' ? null : snowman}
+        >
         <aside className="side" ref={sideRef} data-scroll inert={!phone && sideHidden}>
           {!selectedSlug || (error && !resorts) ? (
             <ListHeader resorts={resorts} onHome={() => choose(null)} />
@@ -195,7 +222,6 @@ export default function App() {
               onSelect={choose}
               distances={location.distances}
               locationStatus={location.status}
-              onLocate={locate}
             />
           )}
           {phone && credit}

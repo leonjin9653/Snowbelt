@@ -34,3 +34,8 @@ export const saveHidden = (hidden) => write(HIDDEN_KEY, hidden ? 'yes' : 'no')
 const NOTE_KEY = 'snowbelt-sources-note-hidden'
 export const readNoteHidden = () => read(NOTE_KEY) === 'yes'
 export const saveNoteHidden = () => write(NOTE_KEY, 'yes')
+
+// The snowman who asks about location: once answered (either way), he doesn't come back
+const SNOWMAN_KEY = 'snowbelt-snowman-asked'
+export const readSnowmanAsked = () => read(SNOWMAN_KEY) === 'yes'
+export const saveSnowmanAsked = () => write(SNOWMAN_KEY, 'yes')

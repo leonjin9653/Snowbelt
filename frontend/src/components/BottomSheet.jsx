@@ -21,7 +21,8 @@ function useScreen() {
 // map, at one of three heights: full, half (where it opens) or down. Drag it by its
 // header or the grab bar; a slow drag settles at the nearest height, a flick goes one
 // height, and under 6px is a tap. On desktop this is just the sidebar's box.
-export function BottomSheet({ phone, stop, onStop, children }) {
+// above: anything that stands on the sheet's top edge (the location snowman)
+export function BottomSheet({ phone, stop, onStop, above = null, children }) {
   const box = useRef(null)
   const drag = useRef(null)
   const [dragTop, setDragTop] = useState(null)
@@ -101,6 +102,7 @@ export function BottomSheet({ phone, stop, onStop, children }) {
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
     >
+      {above && <div className="sheet-above">{above}</div>}
       <button
         type="button"
         className="sheet-grab"
