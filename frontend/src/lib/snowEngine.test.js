@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { makeFlake, patchFade, randomFrom, stepFlake, windAt, wrapFlake } from './snowEngine.js'
+import { makeFlake, PATCH_SOLID, patchFade, patchFlake, randomFrom, stepFlake, windAt, wrapFlake } from './snowEngine.js'
 
 describe('makeFlake', () => {
   it('makes near flakes bigger and faster than far ones', () => {
@@ -62,7 +62,24 @@ describe('patchFade', () => {
     expect(patchFade(0, 100)).toBe(1)
     expect(patchFade(100, 100)).toBe(0)
     expect(patchFade(150, 100)).toBe(0)
-    expect(patchFade(30, 100)).toBeGreaterThan(patchFade(60, 100))
+    expect(patchFade(70, 100)).toBeGreaterThan(patchFade(85, 100))
+  })
+
+  it('stays at full strength across the middle of the patch', () => {
+    expect(patchFade(PATCH_SOLID * 100, 100)).toBe(1)
+    expect(patchFade(PATCH_SOLID * 100 - 10, 100)).toBe(1)
+  })
+})
+
+describe('patchFlake', () => {
+  it('is nearer and faster than the gentle snow, so the patch stands out', () => {
+    const random = randomFrom(5)
+    for (let i = 0; i < 200; i++) {
+      const f = patchFlake(random, 200)
+      expect(f.depth).toBeGreaterThanOrEqual(0.35)
+      expect(f.fall).toBeGreaterThan(18 + 0.35 * 62)
+      expect(f.x).toBeLessThanOrEqual(200)
+    }
   })
 })
 

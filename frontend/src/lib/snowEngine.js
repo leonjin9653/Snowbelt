@@ -63,10 +63,24 @@ export function wrapFlake(f, random, width, height) {
   return f
 }
 
-// How visible a flake is at distance d from a patch's centre: full in the middle,
-// fading smoothly to nothing at the edge, so a patch is never a hard circle
+// A flake in the snow around a resort: nearer (bigger, more crystals) and faster than
+// the gentle snow over the whole map, so the patch stands out from it
+export function patchFlake(random, box) {
+  const f = makeFlake(random, box, box)
+  f.depth = 0.35 + 0.65 * f.depth
+  f.size = 1.2 + f.depth * f.depth * 6.5
+  f.fall = (18 + f.depth * 62) * 1.5
+  f.crystal = f.depth > CRYSTAL_FROM
+  return f
+}
+
+// How far from the centre a patch stays at full strength, as a share of its radius
+export const PATCH_SOLID = 0.6
+
+// How visible a flake is at distance d from a patch's centre: full out to PATCH_SOLID
+// of the radius, then fading smoothly to nothing at the edge, so it's never a hard circle
 export function patchFade(d, radius) {
-  const u = Math.min(1, Math.max(0, d / radius))
+  const u = Math.min(1, Math.max(0, (d / radius - PATCH_SOLID) / (1 - PATCH_SOLID)))
   const v = 1 - u
   return v * v * (3 - 2 * v) // smoothstep: no hard edge
 }
@@ -141,10 +155,12 @@ export function dotSprite(shade) {
 
 // options.shade: a soft edge colour so white flakes show on a pale map
 // options.haze: a misty glow behind each patch, so snow around a resort reads at a glance
+// options.rim: a slightly stronger colour near the glow's edge, so the patch reads as an area
 // options.getPatches: () => [{ key, x, y, radius, count }] in CSS px, read every frame
 export class SnowField {
-  constructor(canvas, { shade = 'rgba(80,96,160,0.55)', haze = null, getPatches = () => [] } = {}) {
+  constructor(canvas, { shade = 'rgba(80,96,160,0.55)', haze = null, rim = null, getPatches = () => [] } = {}) {
     this.haze = haze
+    this.rim = rim
     this.canvas = canvas
     this.g = canvas.getContext('2d')
     this.getPatches = getPatches
@@ -160,8 +176,9 @@ export class SnowField {
     this.t = 0
   }
 
-  setColours(shade, haze) {
+  setColours(shade, haze, rim) {
     this.haze = haze
+    this.rim = rim
     this.setShade(shade)
   }
 
@@ -248,17 +265,15 @@ export class SnowField {
       let flakes = this.patchFlakes.get(p.key)
       if (!flakes || flakes.length !== p.count) {
         const random = randomFrom(p.key.length * 7919 + p.count)
-        flakes = Array.from({ length: p.count }, () => {
-          const f = makeFlake(random, p.radius * 2, p.radius * 2)
-          f.fall *= 1.5 // snowing now: faster and bigger than the gentle snow
-          f.size *= 1.15
-          return f
-        })
+        flakes = Array.from({ length: p.count }, () => patchFlake(random, p.radius * 2))
         this.patchFlakes.set(p.key, flakes)
       }
       if (this.haze) {
         const glow = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius)
+        // A snow cloud: even across the middle, a little brighter towards its rim, then gone
         glow.addColorStop(0, this.haze)
+        glow.addColorStop(0.55, this.haze)
+        glow.addColorStop(0.78, this.rim ?? this.haze)
         glow.addColorStop(1, 'rgba(255,255,255,0)')
         g.globalAlpha = 1
         g.fillStyle = glow

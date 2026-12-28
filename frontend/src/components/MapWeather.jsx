@@ -11,7 +11,7 @@ import { SnowCanvas } from './SnowCanvas.jsx'
 
 // Flakes over the whole map, and around each resort where it's snowing now
 const MAP_FLAKES = { light: 60, moderate: 130, heavy: 230 }
-const PATCH_FLAKES = { light: 22, moderate: 40, heavy: 70 }
+const PATCH_FLAKES = { light: 40, moderate: 75, heavy: 120 }
 const PHONE_SHARE = 0.6 // fewer flakes on small screens
 
 const PANE_EVENTS = 'move zoom zoomend viewreset resize'

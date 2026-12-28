@@ -34,6 +34,9 @@
   --ridge-near: #5f74b6;
   --mist: #f1effb;
   --stars: 0;
+  --bank-top: #ffffff;       /* the snowbank under the trees */
+  --bank-bottom: #e4e6f7;
+  --bank-shadow: rgba(40, 52, 110, 0.18);
 
   /* Name on the sky header, and the snow lying on it */
   --name-open: #1b2450;
@@ -54,7 +57,8 @@
   --fog: #e6e4f8;
   --fog-light: #ffffff;
   --flake-edge: rgba(62, 76, 148, 0.9); /* white flakes' rim, so they show on the pale map */
-  --snow-haze: rgba(150, 160, 225, 0.32); /* the glow behind snow around a resort */
+  --snow-haze: rgba(120, 132, 210, 0.36); /* the glow behind snow around a resort */
+  --snow-haze-rim: rgba(98, 110, 196, 0.48); /* a little stronger near its edge */
   --route: #3a479a; /* the road line from the visitor to a resort */
   --route-edge: #ffffff;
   --glow: 0;                 /* pin glow and aurora: off by day */
@@ -106,6 +110,9 @@
   --ridge-near: #1c2452;
   --mist: #6a6cae;
   --stars: 1;
+  --bank-top: #c4c8f0;
+  --bank-bottom: #8f95cf;
+  --bank-shadow: rgba(5, 8, 30, 0.55);
 
   --name-open: #ffc873;
   --name: #cfd3f0;
@@ -122,7 +129,8 @@
   --fog: #5b61a0;
   --fog-light: #8d90cc;
   --flake-edge: rgba(190, 198, 245, 0.35);
-  --snow-haze: rgba(150, 160, 230, 0.22);
+  --snow-haze: rgba(190, 198, 250, 0.2);
+  --snow-haze-rim: rgba(210, 216, 255, 0.32);
   --route: #e4e7ff;
   --route-edge: #1c2356;
   --glow: 1;

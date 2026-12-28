@@ -9,6 +9,7 @@ const token = (name, fallback) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback
 const edgeColour = () => token('--flake-edge', 'rgba(80,96,160,0.55)')
 const hazeColour = () => token('--snow-haze', 'rgba(230,228,248,0.5)')
+const rimColour = () => token('--snow-haze-rim', 'rgba(230,228,248,0.6)')
 
 // Falling snow that fills its parent. count: flakes in the whole area. getPatches
 // (optional): extra snow in soft patches, read every frame (see snowEngine.js).
@@ -30,6 +31,7 @@ export function SnowCanvas({ count, getPatches, className = 'snow-canvas-fill' }
     const field = new SnowField(canvas, {
       shade: edgeColour(),
       haze: hazeColour(),
+      rim: rimColour(),
       getPatches: () => patchesRef.current?.() ?? [],
     })
     fieldRef.current = field
@@ -54,7 +56,7 @@ export function SnowCanvas({ count, getPatches, className = 'snow-canvas-fill' }
   }, [count, reduced])
 
   useEffect(() => {
-    fieldRef.current?.setColours(edgeColour(), hazeColour())
+    fieldRef.current?.setColours(edgeColour(), hazeColour(), rimColour())
   }, [theme, reduced])
 
   if (reduced) return null
