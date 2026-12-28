@@ -36,11 +36,6 @@ export default defineConfig({
   // production data, also from a phone on the same Wi-Fi (same origin, so no CORS).
   server: {
     proxy: {
-      // /route isn't on production until it's merged: dev sends it to the local API
-      '/live-api/route': {
-        target: 'http://127.0.0.1:8000',
-        rewrite: (path) => path.replace(/^\/live-api/, ''),
-      },
       '/live-api': {
         target: 'https://snowbelt-api.vercel.app',
         changeOrigin: true,
