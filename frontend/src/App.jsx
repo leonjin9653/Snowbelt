@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { fetchResorts } from './api.js'
 import { LoadingScreen } from './components/Loading.jsx'
-import { ResortList } from './components/ResortList.jsx'
+import { ListHeader, ResortList } from './components/ResortList.jsx'
 import { ResortMap } from './components/ResortMap.jsx'
 import { ResortPanel } from './components/ResortPanel.jsx'
-import { ThemeSwitch } from './components/ThemeSwitch.jsx'
 import { DesignSwitcher } from './dev/DesignSwitcher.jsx'
 import { useDistances } from './lib/useDistances.js'
 import { useSelectedSlug } from './lib/useSelectedSlug.js'
@@ -48,14 +47,6 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className="site-header">
-        <a className="site-logo" href="/" onClick={(e) => { e.preventDefault(); select(null) }}>
-          <img className="site-logo__pin" src="/logo.svg" alt="" width="46" height="58" />
-          <span className="wordmark">snowbelt</span>
-        </a>
-        <ThemeSwitch />
-      </header>
-
       <main className="layout">
         <div className="map-area">
           {resorts && (
@@ -64,6 +55,9 @@ export default function App() {
         </div>
 
         <aside className="side">
+          {!selectedSlug || (error && !resorts) ? (
+            <ListHeader resorts={resorts} onHome={() => select(null)} />
+          ) : null}
           {error && !resorts ? (
             <div className="error-note" role="alert">
               <p>Can’t load conditions right now. Check your connection, then try again.</p>
@@ -85,6 +79,7 @@ export default function App() {
               refreshedAt={loadedAt}
               distance={location.distances?.[selectedSlug]}
               onClose={() => select(null)}
+              onHome={() => select(null)}
             />
           ) : (
             <ResortList

@@ -30,6 +30,8 @@ const CHOICES = [
 ]
 
 // Light, dark, or follow the sun (the default). The choice is saved on this device.
+// Icons only, to fit beside the logo; the words are there for screen readers and
+// show as a tooltip on hover.
 export function ThemeSwitch() {
   const preference = useSyncExternalStore(onPreferenceChange, readPreference)
   return (
@@ -46,7 +48,7 @@ export function ThemeSwitch() {
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
             {ICONS[value]}
           </svg>
-          {label}
+          <span className="visually-hidden">{label}</span>
         </button>
       ))}
     </div>

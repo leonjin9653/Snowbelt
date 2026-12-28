@@ -3,6 +3,7 @@ import {
   formatCm,
   formatCount,
   formatTemp,
+  openCountText,
   sortResorts,
   STATUS_LABELS,
   statusOf,
@@ -10,6 +11,9 @@ import {
 } from '../lib/format.js'
 import { formatDistance } from '../lib/distance.js'
 import { StatusDot } from './Sign.jsx'
+import { SiteLogo } from './SiteLogo.jsx'
+import { SkyHeader } from './SkyHeader.jsx'
+import { ThemeSwitch } from './ThemeSwitch.jsx'
 
 // The line under the name: status, runs open, the temperature now, and distance.
 // The snow in 24 h has its own column on the right.
@@ -67,9 +71,23 @@ function LocationControl({ status, onLocate }) {
   )
 }
 
+// The top of the list: sky, logo, light/dark switch and how many hills are open.
+// It replaces the old bar across the top of the page (D23).
+export function ListHeader({ resorts, onHome }) {
+  return (
+    <SkyHeader className="sky--list">
+      <div className="sky__top">
+        <SiteLogo onHome={onHome} />
+        <ThemeSwitch />
+      </div>
+      {resorts?.length > 0 && <p className="sky__count">{openCountText(resorts)}</p>}
+    </SkyHeader>
+  )
+}
+
 export function ResortList({ resorts, onSelect, distances = null, locationStatus = 'idle', onLocate }) {
   if (resorts.length === 0) {
-    return <p className="muted">No resorts to show right now. Check back later.</p>
+    return <p className="muted side__note">No resorts to show right now. Check back later.</p>
   }
   return (
     <nav aria-label="Resorts">

@@ -16,6 +16,9 @@ import {
 import { formatDistance } from '../lib/distance.js'
 import { LoadingInline } from './Loading.jsx'
 import { StatusSign } from './Sign.jsx'
+import { SiteLogo } from './SiteLogo.jsx'
+import { SkyHeader } from './SkyHeader.jsx'
+import { SnowyName } from './SnowyName.jsx'
 
 // One row of a facts list. Missing values say "Not reported", never 0.
 function Fact({ label, value }) {
@@ -85,7 +88,7 @@ function Source({ resort }) {
 
 // refreshedAt changes when App reloads the list; the panel then reloads its detail too,
 // so the forecast and hours don't fall behind the list.
-export function ResortPanel({ slug, summary, refreshedAt, distance, onClose }) {
+export function ResortPanel({ slug, summary, refreshedAt, distance, onClose, onHome }) {
   const [detail, setDetail] = useState(null)
   const [error, setError] = useState(null)
   const [attempt, setAttempt] = useState(0)
@@ -117,18 +120,26 @@ export function ResortPanel({ slug, summary, refreshedAt, distance, onClose }) {
     headingRef.current?.focus()
   }, [slug, notFound])
 
-  const back = (
-    <button type="button" className="back-button" onClick={onClose}>
-      Back to all resorts
-    </button>
+  // The top row of the sky header: back to the list, and the logo
+  const topRow = (
+    <div className="sky__top">
+      <button type="button" className="back-button" onClick={onClose}>
+        All resorts
+      </button>
+      <SiteLogo onHome={onHome ?? onClose} />
+    </div>
   )
 
   if (notFound) {
     return (
       <section className="panel">
-        {back}
-        <h2 ref={headingRef} tabIndex={-1}>Resort not found</h2>
-        <p>snowbelt has no resort called “{slug}”. Pick one from the list or the map.</p>
+        <SkyHeader className="sky--panel">
+          {topRow}
+          <h2 ref={headingRef} tabIndex={-1} className="panel__plain-title">Resort not found</h2>
+        </SkyHeader>
+        <div className="panel__body">
+          <p>snowbelt has no resort called “{slug}”. Pick one from the list or the map.</p>
+        </div>
       </section>
     )
   }
@@ -138,12 +149,10 @@ export function ResortPanel({ slug, summary, refreshedAt, distance, onClose }) {
   if (!resort) {
     return (
       <section className="panel">
-        {back}
-        {error ? (
-          <ErrorNote onRetry={retry} />
-        ) : (
-          <LoadingInline />
-        )}
+        <SkyHeader className="sky--panel">{topRow}</SkyHeader>
+        <div className="panel__body">
+          {error ? <ErrorNote onRetry={retry} /> : <LoadingInline />}
+        </div>
       </section>
     )
   }
@@ -153,92 +162,96 @@ export function ResortPanel({ slug, summary, refreshedAt, distance, onClose }) {
   const snowfall24h = summary?.snowfall_24h_cm
   const stale = report && reportIsStale(report)
   const weatherOld = weather && weatherIsStale(weather)
+  const status = statusOf(resort)
 
   return (
     <section className={stale ? 'panel is-stale' : 'panel'} aria-labelledby="panel-title">
-      {back}
-
-      <header className="panel-header">
+      <SkyHeader className="sky--panel">
+        {topRow}
         <h2 id="panel-title" ref={headingRef} tabIndex={-1}>
-          {resort.name}
+          {/* Snow on the letters from the snow that fell in 24 h; none when not reported */}
+          <SnowyName name={resort.name} cm={snowfall24h} open={status === 'open'} />
         </h2>
-        <StatusSign status={statusOf(resort)} />
-      </header>
-      {formatDistance(distance) && <p className="panel-distance">{formatDistance(distance)} from you</p>}
+        <StatusSign status={status} />
+      </SkyHeader>
 
-      {report ? (
-        <>
-          <dl className="facts">
-            <Fact label="Runs open" value={formatCount(report.runs_open, report.runs_total)} />
-            <Fact label="Lifts open" value={formatCount(report.lifts_open, report.lifts_total)} />
-          </dl>
-          <h3>Snow</h3>
-          <dl className="facts">
-            <Fact label="Base depth" value={formatCm(report.base_depth_cm)} />
-            <Fact label="New snow, 24 h" value={formatCm(report.new_snow_24h_cm)} />
-            <Fact label="New snow, 7 days" value={formatCm(report.new_snow_7d_cm)} />
-            {snowfall24h !== undefined && (
-              <Fact label="Snowfall here, 24 h" value={formatCm(snowfall24h)} />
-            )}
-          </dl>
-        </>
-      ) : (
-        <>
-          <p className="no-report">No snow report yet. Weather is from Open-Meteo.</p>
-          {snowfall24h !== undefined && (
+      <div className="panel__body">
+        {formatDistance(distance) && <p className="panel-distance">{formatDistance(distance)} from you</p>}
+
+        {report ? (
+          <>
             <dl className="facts">
-              <Fact label="Snowfall here, 24 h" value={formatCm(snowfall24h)} />
+              <Fact label="Runs open" value={formatCount(report.runs_open, report.runs_total)} />
+              <Fact label="Lifts open" value={formatCount(report.lifts_open, report.lifts_total)} />
             </dl>
-          )}
-        </>
-      )}
-
-      <h3>{weatherOld ? `Latest weather, ${formatClock(weather.valid_at)}` : 'Weather now'}</h3>
-      {weather ? (
-        <dl className="facts">
-          <Fact label="Temperature" value={formatTemp(weather.temperature_c)} />
-          <Fact label="Wind" value={formatWind(weather.wind_kmh)} />
-          <Fact
-            label={weatherOld ? 'Snowfall that hour' : 'Snowfall this hour'}
-            value={formatCm(weather.snowfall_cm)}
-          />
-        </dl>
-      ) : (
-        <p className="muted">No weather data yet.</p>
-      )}
-
-      <h3>Next 3 days</h3>
-      {detail ? (
-        <Forecast forecast={detail.forecast} />
-      ) : error ? (
-        <ErrorNote onRetry={retry} />
-      ) : (
-        <LoadingInline />
-      )}
-
-      {detail && (
-        <>
-          <h3>Hours and prices</h3>
-          <p className={detail.hours_text ? undefined : 'muted'}>
-            {detail.hours_text ?? 'Hours not listed yet. Check the resort’s website.'}
-          </p>
-          {detail.notes && <p>{detail.notes}</p>}
-          <ul className="panel-links">
-            {detail.website_url && (
-              <li>
-                <a href={detail.website_url}>{detail.name} website</a>
-              </li>
+            <h3>Snow</h3>
+            <dl className="facts">
+              <Fact label="Base depth" value={formatCm(report.base_depth_cm)} />
+              <Fact label="New snow, 24 h" value={formatCm(report.new_snow_24h_cm)} />
+              <Fact label="New snow, 7 days" value={formatCm(report.new_snow_7d_cm)} />
+              {snowfall24h !== undefined && (
+                <Fact label="Snowfall here, 24 h" value={formatCm(snowfall24h)} />
+              )}
+            </dl>
+          </>
+        ) : (
+          <>
+            <p className="no-report">No snow report yet. Weather is from Open-Meteo.</p>
+            {snowfall24h !== undefined && (
+              <dl className="facts">
+                <Fact label="Snowfall here, 24 h" value={formatCm(snowfall24h)} />
+              </dl>
             )}
-            {detail.pricing_url && (
-              <li>
-                <a href={detail.pricing_url}>Lift ticket prices</a>
-              </li>
-            )}
-          </ul>
-        </>
-      )}
+          </>
+        )}
 
-      <Source resort={resort} />
+        <h3>{weatherOld ? `Latest weather, ${formatClock(weather.valid_at)}` : 'Weather now'}</h3>
+        {weather ? (
+          <dl className="facts">
+            <Fact label="Temperature" value={formatTemp(weather.temperature_c)} />
+            <Fact label="Wind" value={formatWind(weather.wind_kmh)} />
+            <Fact
+              label={weatherOld ? 'Snowfall that hour' : 'Snowfall this hour'}
+              value={formatCm(weather.snowfall_cm)}
+            />
+          </dl>
+        ) : (
+          <p className="muted">No weather data yet.</p>
+        )}
+
+        <h3>Next 3 days</h3>
+        {detail ? (
+          <Forecast forecast={detail.forecast} />
+        ) : error ? (
+          <ErrorNote onRetry={retry} />
+        ) : (
+          <LoadingInline />
+        )}
+
+        {detail && (
+          <>
+            <h3>Hours and prices</h3>
+            <p className={detail.hours_text ? undefined : 'muted'}>
+              {detail.hours_text ?? 'Hours not listed yet. Check the resort’s website.'}
+            </p>
+            {detail.notes && <p>{detail.notes}</p>}
+            <ul className="panel-links">
+              {detail.website_url && (
+                <li>
+                  <a href={detail.website_url}>{detail.name} website</a>
+                </li>
+              )}
+              {detail.pricing_url && (
+                <li>
+                  <a href={detail.pricing_url}>Lift ticket prices</a>
+                </li>
+              )}
+            </ul>
+          </>
+        )}
+
+        <Source resort={resort} />
+      </div>
     </section>
   )
 }

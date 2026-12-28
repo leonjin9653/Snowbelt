@@ -1,0 +1,73 @@
+/* The moving and snowy parts (D23, from Leon's handoff). Needs tokens.css.
+   Later design steps add the map snow, aurora, glow and the sidebar change here. */
+
+/* ---------- Snow lying on a resort's name (SnowyName.jsx) ---------- */
+/* Font, weight, spacing, kerning and line height must stay as they are,
+   or the snow no longer sits on the letters. The size can change. */
+.snowy-name {
+  display: block;
+  font: 600 46px / 1 var(--font);
+  font-kerning: none;
+  letter-spacing: -0.01em;
+  color: var(--name);
+}
+.snowy-name--open { color: var(--name-open); }
+.snowy-name__word {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+.snowy-name svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1em;
+  height: 1em;
+  overflow: visible;
+  pointer-events: none;
+}
+.snowy-name__snow { fill: var(--name-snow); }
+.snowy-name__shade { fill: var(--name-snow-shade); }
+
+
+/* ---------- Aurora (Aurora.jsx): night only, through --glow ---------- */
+.aurora {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 54%;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--glow);
+  transition: opacity 1.2s;
+}
+.aurora svg {
+  position: absolute;
+  top: 0;
+  left: -15%;
+  width: 130%;
+  height: 100%;
+}
+.aurora svg:first-child { animation: aurora-1 19s ease-in-out infinite alternate; }
+.aurora svg:last-child { animation: aurora-2 27s ease-in-out infinite alternate; }
+@keyframes aurora-1 {
+  from { transform: translateX(-5%) skewX(-7deg); opacity: 0.42; }
+  50% { opacity: 0.7; }
+  to { transform: translateX(6%) skewX(8deg); opacity: 0.5; }
+}
+@keyframes aurora-2 {
+  from { transform: translateX(6%) skewX(6deg); opacity: 0.5; }
+  40% { opacity: 0.28; }
+  to { transform: translateX(-7%) skewX(-9deg); opacity: 0.52; }
+}
+
+/* In the sky header: behind the text, over the sky, fading out above the ridges */
+.sky__aurora {
+  z-index: -1;
+  height: 74%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora svg { animation: none; }
+}

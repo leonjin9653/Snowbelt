@@ -6,6 +6,7 @@ import '@fontsource-variable/jost'
 import 'leaflet/dist/leaflet.css'
 import './styles/tokens.css'
 import './styles/app.css'
+import './styles/effects.css'
 
 import App from './App.jsx'
 import { ErrorBoundary } from './components/ErrorBoundary.jsx'

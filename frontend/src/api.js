@@ -10,8 +10,13 @@ async function getJson(path) {
   return response.json()
 }
 
-export function fetchResorts() {
-  return getJson('/resorts')
+export async function fetchResorts() {
+  const resorts = await getJson('/resorts')
+  if (import.meta.env.DEV) {
+    const { withSampleSnow } = await import('./dev/sampleSnow.js')
+    return withSampleSnow(resorts)
+  }
+  return resorts
 }
 
 export function fetchResort(slug) {

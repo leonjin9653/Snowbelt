@@ -8,6 +8,7 @@ import {
   formatClock,
   isStale,
   nextDateKey,
+  openCountText,
   reportIsStale,
   snowIntensity,
   sortResorts,
@@ -254,5 +255,26 @@ describe('dailySummaries', () => {
 
   it('returns nothing for an empty forecast', () => {
     expect(dailySummaries([], NOW)).toEqual([])
+  })
+})
+
+describe('openCountText', () => {
+  const fresh = '2026-12-26T12:40:00Z'
+  const old = '2026-12-24T12:40:00Z' // over 36 h before NOW: out of date, not open
+  const resort = (status, scraped_at = fresh) => ({
+    latest_report: status ? { status, scraped_at, reported_at: null } : null,
+  })
+
+  it('counts open hills out of all of them', () => {
+    const resorts = [resort('open'), resort('open'), resort('closed'), resort(null)]
+    expect(openCountText(resorts, NOW)).toBe('2 of 4 hills open today')
+  })
+
+  it("doesn't count an out-of-date open report", () => {
+    expect(openCountText([resort('open', old), resort('open')], NOW)).toBe('1 of 2 hills open today')
+  })
+
+  it('says so when none are open', () => {
+    expect(openCountText([resort('closed'), resort(null)], NOW)).toBe('No hills open today')
   })
 })

@@ -61,19 +61,8 @@ a:hover {
 /* ---------- Page frame ---------- */
 .app {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: 1fr auto;
   height: 100dvh;
-}
-
-.site-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--line);
-  background: var(--panel);
 }
 
 /* The home link: the map pin beside the wordmark */
@@ -86,7 +75,53 @@ a:hover {
 
 .site-logo__pin {
   width: auto;
-  height: 44px;
+  height: 46px;
+}
+
+/* ---------- Sky header (top of the list and the panel) ---------- */
+/* The art stretches behind the content. The bottom padding keeps all text out of
+   the lowest third, where the night text colour is too low in contrast (3.3:1). */
+.sky {
+  position: relative;
+  isolation: isolate;
+  padding: var(--space-4) var(--space-6) 120px;
+}
+
+.sky__art {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+
+.sky__art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sky__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.sky__count {
+  margin: var(--space-4) 0 0;
+  font: 500 1.375rem / 1.3 var(--font);
+}
+
+.sky--panel h2 {
+  margin: var(--space-6) 0 var(--space-3);
+}
+
+.sky--panel .status {
+  color: var(--ink);
+}
+
+.side__note {
+  padding: 0 var(--space-6);
 }
 
 /* The wordmark: lowercase, in Jost */
@@ -112,7 +147,7 @@ a:hover {
   position: relative; /* keeps hidden screen-reader text inside the column */
   grid-area: side;
   overflow-y: auto;
-  padding: var(--space-2) 0 var(--space-6);
+  padding: 0 0 var(--space-6);
   background: var(--panel);
   box-shadow: 0 0 24px var(--shadow);
   z-index: 1;
@@ -272,7 +307,7 @@ a:hover {
 }
 
 /* ---------- Detail panel ---------- */
-.panel {
+.panel__body {
   padding: 0 var(--space-6);
 }
 
@@ -287,16 +322,7 @@ a:hover {
   cursor: pointer;
 }
 
-.panel-header {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-2);
-  margin: var(--space-3) 0 var(--space-4);
-}
-
-.panel h2 {
-  margin: 0;
+.panel h2.panel__plain-title {
   font: 600 2.25rem / 1.05 var(--font);
   letter-spacing: -0.01em;
 }
@@ -743,16 +769,18 @@ a:hover {
   display: inline-flex;
   padding: 3px;
   border-radius: var(--radius-pill);
-  background: var(--hover);
-  box-shadow: inset 0 0 0 1px var(--line);
+  background: color-mix(in srgb, var(--panel) 55%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--panel) 70%, transparent);
 }
 
 .theme-switch__option {
+  position: relative; /* holds its visually hidden label */
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 var(--space-3);
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
   border: 0;
   border-radius: var(--radius-pill);
   background: none;

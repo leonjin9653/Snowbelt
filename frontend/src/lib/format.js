@@ -44,6 +44,13 @@ export function sortResorts(resorts, now = new Date(), distances = null) {
   })
 }
 
+// "5 of 12 hills open today", counted from the live data (the list's sky header)
+export function openCountText(resorts, now = new Date()) {
+  const open = resorts.filter((r) => statusOf(r, now) === 'open').length
+  if (open === 0) return 'No hills open today'
+  return `${open} of ${resorts.length} hills open today`
+}
+
 const clockFormat = new Intl.DateTimeFormat('en-US', {
   timeZone: TIME_ZONE,
   hour: 'numeric',
