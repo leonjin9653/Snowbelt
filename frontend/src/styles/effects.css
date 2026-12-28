@@ -146,3 +146,81 @@
   height: 0;
   pointer-events: none;
 }
+
+/* ---------- First load: the loading screen turns into fog (FogIntro.jsx) ---------- */
+.fog-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+}
+.fog-intro--lifting {
+  pointer-events: none; /* the map can be clicked as soon as it shows */
+}
+.fog-intro--lifting .loading-screen {
+  animation: fog-hide var(--fog-length) ease-in-out both;
+}
+.fog-intro__veil,
+.fog-intro__clouds {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.fog-intro__veil {
+  background: var(--fog);
+  opacity: 0;
+}
+.fog-intro--lifting .fog-intro__veil {
+  animation: fog-veil var(--fog-length) ease-in-out both;
+}
+.fog-cloud {
+  position: absolute;
+  background: radial-gradient(closest-side, var(--fog) 0%, var(--fog) 52%, transparent 100%);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.fog-cloud--light {
+  background: radial-gradient(closest-side, var(--fog-light) 0%, var(--fog-light) 8%, transparent 100%);
+}
+.fog-intro--lifting .fog-cloud {
+  animation: var(--fog-length) ease-in-out both;
+}
+.fog-intro--lifting .fog-cloud--left { animation-name: fog-left; }
+.fog-intro--lifting .fog-cloud--right { animation-name: fog-right; }
+.fog-intro--lifting .fog-cloud--up { animation-name: fog-up; }
+
+@keyframes fog-left {
+  0%, 18% { opacity: 0; transform: translateX(-60%); }
+  42%, 54% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(-85%); }
+}
+@keyframes fog-right {
+  0%, 18% { opacity: 0; transform: translateX(60%); }
+  42%, 54% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(85%); }
+}
+@keyframes fog-up {
+  0%, 24% { opacity: 0; transform: scale(1.1); }
+  44%, 54% { opacity: 1; transform: scale(1.35); }
+  86%, 100% { opacity: 0; transform: scale(1.7); }
+}
+/* An even layer under the clouds, so the swap from loading screen to map is never seen */
+@keyframes fog-veil {
+  0%, 22% { opacity: 0; }
+  40%, 52% { opacity: 1; }
+  88%, 100% { opacity: 0; }
+}
+@keyframes fog-hide {
+  0%, 40% { opacity: 1; }
+  44%, 100% { opacity: 0; }
+}
+
+/* The pins drop in one after another as the fog thins */
+.app--intro .map-marker {
+  animation: pin-drop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--fog-length) * 0.5 + var(--drop, 0) * 70ms);
+}
+@keyframes pin-drop {
+  from { opacity: 0; transform: translateY(-18px); }
+  to { opacity: 1; transform: none; }
+}

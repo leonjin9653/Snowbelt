@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { fetchResorts, prefetchResort } from './api.js'
+import { FogIntro } from './components/FogIntro.jsx'
 import { LoadingScreen } from './components/Loading.jsx'
 import { ListHeader, ResortList } from './components/ResortList.jsx'
 import { ResortMap } from './components/ResortMap.jsx'
 import { ResortPanel } from './components/ResortPanel.jsx'
 import { DesignSwitcher } from './dev/DesignSwitcher.jsx'
+import { useDesignOption } from './dev/designOptions.js'
 import { useDistances } from './lib/useDistances.js'
 import { playSnowTransition } from './lib/snowTransition.js'
+import { useReducedMotion } from './lib/useReducedMotion.js'
 import { useSelectedSlug } from './lib/useSelectedSlug.js'
 
 const REFRESH_AFTER_MS = 15 * 60 * 1000
@@ -19,6 +22,11 @@ export default function App() {
   const [loadedAt, setLoadedAt] = useState(0)
   const [selectedSlug, select] = useSelectedSlug()
   const [location, locate] = useDistances(resorts)
+  // The first-visit loading screen: 'loading', then 'fog' once data arrives, then 'done'
+  const [intro, setIntro] = useState('loading')
+  const reduced = useReducedMotion()
+  const fogLength = useDesignOption('fogLength')
+  const endIntro = useCallback(() => setIntro('done'), [])
   const sideRef = useRef(null)
   const canvasRef = useRef(null)
 
@@ -60,12 +68,22 @@ export default function App() {
     return () => document.removeEventListener('visibilitychange', onVisible)
   }, [load, loadedAt])
 
-  if (!resorts && !error) return <LoadingScreen />
+  // Data (or an error) has arrived: lift the fog, or with less motion just show the page
+  const ready = Boolean(resorts || error)
+  if (ready && intro === 'loading') setIntro(reduced || error ? 'done' : 'fog')
+
+  const loadingScreen =
+    intro === 'done' ? null : (
+      <FogIntro lifting={intro === 'fog'} length={fogLength} onDone={endIntro}>
+        <LoadingScreen />
+      </FogIntro>
+    )
+  if (!ready) return loadingScreen
 
   const summary = resorts?.find((r) => r.slug === selectedSlug)
 
   return (
-    <div className="app">
+    <div className={`app${intro === 'fog' ? ' app--intro' : ''}`} style={{ '--fog-length': fogLength }}>
       <main className="layout">
         <div className="map-area">
           {resorts && (
@@ -123,6 +141,7 @@ export default function App() {
           <a href="https://open-meteo.com/">Open-Meteo</a>.
         </p>
       </footer>
+      {loadingScreen}
     </div>
   )
 }

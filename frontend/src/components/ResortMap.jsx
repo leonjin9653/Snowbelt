@@ -32,7 +32,8 @@ function escapeHtml(text) {
 
 // A status dot at the resort and the name as a pill label on the chosen side (D23).
 // iconSize [0, 0] puts the element exactly on the point; CSS positions the parts.
-function signIcon(resort, side, selected) {
+// order: its place in the list, so the pins can drop in one after another on first load
+function signIcon(resort, side, selected, order) {
   const status = statusOf(resort)
   const classes = ['map-marker', `map-marker--${status}`, `map-marker--${side}`]
   if (selected) classes.push('is-selected')
@@ -40,7 +41,7 @@ function signIcon(resort, side, selected) {
     className: 'map-marker-icon',
     iconSize: [0, 0],
     html:
-      `<span class="${classes.join(' ')}">` +
+      `<span class="${classes.join(' ')}" style="--drop: ${order}">` +
       '<span class="map-marker__dot"></span>' +
       `<span class="map-marker__sign">${escapeHtml(resort.name)}</span>` +
       '</span>',
@@ -84,9 +85,9 @@ function Signs({ resorts, selectedSlug, onSelect }) {
   const icons = useMemo(
     () =>
       Object.fromEntries(
-        resorts.map((r) => [
+        resorts.map((r, i) => [
           r.slug,
-          signIcon(r, sides[r.slug] ?? 'right', r.slug === selectedSlug),
+          signIcon(r, sides[r.slug] ?? 'right', r.slug === selectedSlug, i),
         ]),
       ),
     [resorts, sides, selectedSlug],

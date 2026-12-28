@@ -10,6 +10,13 @@ export const DESIGN_OPTIONS = {
       ['260px', 'Larger'],
     ],
   },
+  fogLength: {
+    label: 'Fog on first load',
+    options: [
+      ['1.6s', '1.6 s'],
+      ['2.2s', '2.2 s'],
+    ],
+  },
 }
 
 const EVENT = 'design-option'
