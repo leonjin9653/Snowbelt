@@ -99,6 +99,16 @@ ORDER BY valid_at
 """
 
 
+# Where every active resort is, for drive times. Ordered so the matrix call and
+# its answer line up the same way every time.
+RESORT_POINTS_SQL = """
+SELECT slug, latitude, longitude
+FROM resorts
+WHERE active
+ORDER BY slug
+"""
+
+
 def list_resorts(conn) -> list[dict]:
     return conn.execute(LIST_SQL).fetchall()
 
@@ -109,3 +119,7 @@ def get_resort(conn, slug: str) -> dict | None:
 
 def get_forecast(conn, resort_id: int) -> list[dict]:
     return conn.execute(FORECAST_SQL, {"resort_id": resort_id}).fetchall()
+
+
+def resort_points(conn) -> list[dict]:
+    return conn.execute(RESORT_POINTS_SQL).fetchall()

@@ -1,12 +1,12 @@
 import os
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from app import queries
+from app import drive_times, queries
 from app.database import get_conn, pool
-from app.models import ResortDetail, ResortListItem
+from app.models import DriveTimes, ResortDetail, ResortListItem
 
 
 @asynccontextmanager
@@ -34,13 +34,22 @@ app.add_middleware(
 # The CORS middleware sends "Vary: Origin", so each site gets its own cached copy.
 # Errors and /health are never cached.
 RESORTS_CACHE_CONTROL = "public, max-age=0, s-maxage=300, stale-while-revalidate=600"
+# Roads don't change hour to hour, and ORS's free plan has a daily limit, so a drive
+# time answer is shared for a day by everyone in the same ~1 km square (the URL
+# carries the rounded location, so it is the cache key).
+DRIVE_TIMES_CACHE_CONTROL = "public, max-age=0, s-maxage=86400"
 
 
 @app.middleware("http")
 async def cache_headers(request: Request, call_next):
     response = await call_next(request)
-    if request.url.path.startswith("/resorts") and response.status_code == 200:
+    path = request.url.path
+    if response.status_code != 200:
+        response.headers["Cache-Control"] = "no-store"
+    elif path.startswith("/resorts"):
         response.headers["Cache-Control"] = RESORTS_CACHE_CONTROL
+    elif path == "/drive-times":
+        response.headers["Cache-Control"] = DRIVE_TIMES_CACHE_CONTROL
     else:
         response.headers["Cache-Control"] = "no-store"
     return response
@@ -66,3 +75,29 @@ def get_resort(slug: str, conn=Depends(get_conn)):
                             detail=f"No active resort with slug '{slug}'")
     forecast = queries.get_forecast(conn, row["id"])
     return ResortDetail.from_row(row, forecast)
+
+
+# A generous box around southern Ontario. Anything outside it is almost certainly a
+# typo or a bot, and would only burn the ORS quota.
+LAT_RANGE = (41.5, 47.0)
+LNG_RANGE = (-84.0, -74.0)
+
+
+@app.get("/drive-times", response_model=DriveTimes)
+def get_drive_times(
+    lat: float = Query(ge=LAT_RANGE[0], le=LAT_RANGE[1], description="Latitude, rounded to 2 decimals"),
+    lng: float = Query(ge=LNG_RANGE[0], le=LNG_RANGE[1], description="Longitude, rounded to 2 decimals"),
+    conn=Depends(get_conn),
+):
+    """Driving time and distance from a point to every active resort (D7).
+
+    The point is rounded to 2 decimals (about 1 km) before anything else sees it,
+    and it isn't stored.
+    """
+    lat, lng = round(lat, 2), round(lng, 2)
+    try:
+        times = drive_times.drive_times(lat, lng, queries.resort_points(conn))
+    except drive_times.DriveTimesUnavailable:
+        # 502: the problem is upstream. The site falls back to straight-line distance.
+        raise HTTPException(status_code=502, detail="Drive times are unavailable right now")
+    return {"latitude": lat, "longitude": lng, "resorts": times}

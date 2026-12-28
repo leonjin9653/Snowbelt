@@ -86,3 +86,16 @@ def _nested_from_row(row: dict) -> dict:
         weather = WeatherHour(**row, valid_at=row["weather_valid_at"])
 
     return {"latest_report": report, "weather": weather}
+
+
+class DriveTime(BaseModel):
+    """Driving time and road distance to one resort. None: ORS found no route."""
+    minutes: int | None
+    km: float | None
+
+
+class DriveTimes(BaseModel):
+    """GET /drive-times: the rounded starting point and a drive time per resort slug."""
+    latitude: float
+    longitude: float
+    resorts: dict[str, DriveTime]
