@@ -5,6 +5,9 @@
 --                 DATABASE_URL), pgAdmin, and migrations.
 -- snowbelt_api  : the API's login (Vercel secret DATABASE_URL). It can only read
 --                 the three tables the API serves, nothing else.
+-- snowbelt_backup : the daily backup's login (secret BACKUP_DATABASE_URL in the
+--                 private repo leonjin9653/snowbelt-backups). Reads every table,
+--                 changes nothing. Added Dec 27, 2026.
 --
 -- To rotate the API password: run the ALTER ROLE ... PASSWORD line with a new
 -- random password as neondb_owner, then update DATABASE_URL in Vercel and redeploy.
@@ -27,3 +30,22 @@ ALTER ROLE snowbelt_api SET default_transaction_read_only = on;
 -- 10 connections.
 ALTER ROLE snowbelt_api SET statement_timeout = '5s';
 ALTER ROLE snowbelt_api CONNECTION LIMIT 10;
+
+-- ---------------------------------------------------------------------------
+-- snowbelt_backup: pg_dump needs to read every table and sequence, including
+-- scrape_runs, so this role gets SELECT on all of them and nothing else.
+
+CREATE ROLE snowbelt_backup LOGIN PASSWORD 'set-a-long-random-password';
+
+GRANT CONNECT ON DATABASE neondb TO snowbelt_backup;
+GRANT USAGE ON SCHEMA public TO snowbelt_backup;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO snowbelt_backup;
+GRANT SELECT ON ALL SEQUENCES IN SCHEMA public TO snowbelt_backup;
+
+-- Tables neondb_owner creates later are readable too, so a backup never quietly
+-- leaves out a new table (the backup job also checks the four tables it expects).
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO snowbelt_backup;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON SEQUENCES TO snowbelt_backup;
+
+ALTER ROLE snowbelt_backup SET default_transaction_read_only = on;
+ALTER ROLE snowbelt_backup CONNECTION LIMIT 2;

@@ -87,6 +87,8 @@ PostgreSQL, hosted on Neon (D13). Snow reports and forecast snapshots are kept, 
 
 **Database roles:** the collectors write as the owner role. The API connects as `snowbelt_api` (`db/roles.sql`), which can only `SELECT` from `resorts`, `snow_reports` and `weather_observations`, runs read-only, and stops any query after 5 s. A bug or injection in the API can't change or delete data, or read `scrape_runs`.
 
+**Backups:** a daily `pg_dump`, made by a workflow in the private repo `leonjin9653/snowbelt-backups` as the read-only `snowbelt_backup` role, is committed there as `dumps/<year>/snowbelt-<date>.dump`. Its README explains how to restore. Neon's own point-in-time restore covers the last few hours to days on top of that (check the window in the Neon console).
+
 ```
 resorts
   id, slug, name, latitude, longitude, website_url, report_url,
