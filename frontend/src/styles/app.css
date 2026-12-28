@@ -13,13 +13,11 @@ body,
   height: 100%;
 }
 
-/* Desktop: the page is locked to the screen (the phone layout scrolls until the
-   bottom sheet arrives in step 7) */
-@media (min-width: 761px) {
-  html,
-  body {
-    overflow: hidden;
-  }
+/* The page never scrolls: on desktop the list or panel scrolls inside its column,
+   on phones inside the bottom sheet */
+html,
+body {
+  overflow: hidden;
 }
 
 body {
@@ -186,28 +184,114 @@ a:hover {
   margin: 0;
 }
 
-/* Phone, for now: map on top, list or panel below. The bottom sheet comes in Week 3. */
+/* ---------- Phone: the map fills the screen, the list or panel is a sheet ---------- */
+/* BottomSheet.jsx sets --sheet-top (where the top edge sits) and --sheet-gap (how
+   much of the sheet is below the screen, so the last rows can still scroll into view) */
 @media (max-width: 760px) {
   .app {
-    height: auto;
-    min-height: 100dvh;
+    height: 100dvh;
+    grid-template-rows: 1fr;
   }
 
   .layout {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'map'
-      'side';
-    /* Spare height goes to the list or panel, not a gap under the map */
-    grid-template-rows: auto 1fr;
+    display: block;
+    position: relative;
+    height: 100dvh;
   }
 
   .map-area {
-    height: 45vh;
+    position: absolute;
+    inset: 0;
   }
 
-  .side {
-    overflow-y: visible;
+  .sheet {
+    position: fixed;
+    z-index: 2;
+    top: 0;
+    right: 0;
+    left: 0;
+    display: grid;
+    height: calc(100dvh - 64px);
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -6px 24px var(--shadow);
+    transform: translateY(var(--sheet-top));
+    transition: transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .sheet--dragging {
+    transition: none;
+  }
+
+  .sheet .side {
+    border-radius: inherit;
+    overscroll-behavior: contain;
+    padding-bottom: calc(var(--sheet-gap) + env(safe-area-inset-bottom));
+    box-shadow: none;
+  }
+
+  /* Dragging the header moves the sheet, not the page */
+  .sheet .sky {
+    touch-action: none;
+  }
+
+  /* Room for the grab bar on top; a shorter sky so half the sheet still shows rows.
+     Text stays in the upper part of the sky, where the contrast is checked. */
+  .sheet .sky {
+    padding-top: 22px;
+    padding-bottom: 76px;
+  }
+
+  .sheet-grab {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 88px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    transform: translateX(-50%);
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .sheet-grab__bar {
+    width: 44px;
+    height: 5px;
+    border-radius: var(--radius-pill);
+    background: var(--grab, rgba(40, 52, 110, 0.35));
+  }
+
+  :root[data-theme='night'] .sheet-grab__bar {
+    background: rgba(255, 255, 255, 0.35);
+  }
+
+  .sheet .site-footer {
+    margin-top: var(--space-4);
+    border-top: 0;
+  }
+
+  /* Map labels: 44px to touch, though they look smaller */
+  .map-marker__sign::after {
+    content: '';
+    position: absolute;
+    inset: -9px -4px;
+  }
+}
+
+.sheet-safe-probe {
+  position: absolute;
+  height: env(safe-area-inset-bottom, 0px);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    transition: none;
   }
 }
 

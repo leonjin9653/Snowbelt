@@ -66,16 +66,25 @@ function useLabelSides(resorts) {
 // When a resort is picked from the list, slide the map to it if it's off screen.
 // Depends on the coordinates, not the resort object: a data refresh makes new objects
 // for the same resort, and that shouldn't pan the map back after the user moved it.
-function FollowSelection({ latitude, longitude }) {
+// On phones the sheet covers the bottom half, so the pin is kept in the top part.
+function FollowSelection({ latitude, longitude, phone }) {
   const map = useMap()
   const reduced = useReducedMotion()
   useEffect(() => {
     if (latitude == null || longitude == null) return
     const point = L.latLng(latitude, longitude)
-    if (!map.getBounds().pad(-0.15).contains(point)) {
+    if (phone) {
+      const size = map.getSize()
+      const visible = size.y * PHONE_MAP_SHOWS
+      const at = map.latLngToContainerPoint(point)
+      const margin = 48
+      const inView =
+        at.x > margin && at.x < size.x - margin && at.y > margin && at.y < visible - margin
+      if (!inView) map.panBy([at.x - size.x / 2, at.y - visible / 2], { animate: !reduced })
+    } else if (!map.getBounds().pad(-0.15).contains(point)) {
       map.panTo(point, { animate: !reduced })
     }
-  }, [latitude, longitude, map, reduced])
+  }, [latitude, longitude, map, reduced, phone])
   return null
 }
 
@@ -109,10 +118,13 @@ function Signs({ resorts, selectedSlug, onSelect }) {
   })
 }
 
+// The share of the screen's height above the half-open sheet (lib/sheet.js)
+const PHONE_MAP_SHOWS = 0.48
+
 // Southern Ontario, for when there are no resorts to fit the map around
 const FALLBACK_VIEW = { center: [44.3, -79.6], zoom: 7 }
 
-export function ResortMap({ resorts, selectedSlug, onSelect }) {
+export function ResortMap({ resorts, selectedSlug, onSelect, phone = false }) {
   // Only the first render's view is used: MapContainer ignores later changes
   const view = useMemo(
     () =>
@@ -132,7 +144,12 @@ export function ResortMap({ resorts, selectedSlug, onSelect }) {
         className="map"
         {...view}
         // Extra room on the right: labels sit right of their dot by default
-        boundsOptions={{ paddingTopLeft: [60, 60], paddingBottomRight: [200, 60] }}
+        // (on phones, the half-open sheet covers the bottom of the map)
+        boundsOptions={
+          phone
+            ? { paddingTopLeft: [30, 50], paddingBottomRight: [30, window.innerHeight * 0.52 + 20] }
+            : { paddingTopLeft: [60, 60], paddingBottomRight: [200, 60] }
+        }
         zoomSnap={0.5}
         minZoom={6}
         maxZoom={13}
@@ -143,7 +160,11 @@ export function ResortMap({ resorts, selectedSlug, onSelect }) {
         <MapWeather intensity={mapSnow(selected)} />
         <SnowLayer resorts={resorts} />
         <Signs resorts={resorts} selectedSlug={selectedSlug} onSelect={onSelect} />
-        <FollowSelection latitude={selected?.latitude} longitude={selected?.longitude} />
+        <FollowSelection
+          latitude={selected?.latitude}
+          longitude={selected?.longitude}
+          phone={phone}
+        />
       </MapContainer>
     </div>
   )

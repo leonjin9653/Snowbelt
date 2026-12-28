@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { fetchResorts, prefetchResort } from './api.js'
+import { BottomSheet, PHONE_QUERY } from './components/BottomSheet.jsx'
 import { FogIntro } from './components/FogIntro.jsx'
 import { LoadingScreen } from './components/Loading.jsx'
 import { ListHeader, ResortList } from './components/ResortList.jsx'
@@ -10,6 +11,7 @@ import { DesignSwitcher } from './dev/DesignSwitcher.jsx'
 import { useDesignOption } from './dev/designOptions.js'
 import { useDistances } from './lib/useDistances.js'
 import { playSnowTransition } from './lib/snowTransition.js'
+import { useMediaQuery } from './lib/useMediaQuery.js'
 import { useReducedMotion } from './lib/useReducedMotion.js'
 import { useSelectedSlug } from './lib/useSelectedSlug.js'
 
@@ -27,6 +29,9 @@ export default function App() {
   const reduced = useReducedMotion()
   const fogLength = useDesignOption('fogLength')
   const endIntro = useCallback(() => setIntro('done'), [])
+  // Phones: the list or panel is a bottom sheet over the map, opening at half height
+  const phone = useMediaQuery(PHONE_QUERY)
+  const [sheetStop, setSheetStop] = useState('half')
   const sideRef = useRef(null)
   const canvasRef = useRef(null)
 
@@ -35,6 +40,7 @@ export default function App() {
   // React draws it while the misty sky hides the panel. The Back button skips this.
   const choose = useCallback(
     (next) => {
+      setSheetStop('half') // choosing a hill (or going back) shows half the sheet
       if ((next ?? null) === selectedSlug) return
       if (next) prefetchResort(next)
       const side = sideRef.current
@@ -80,6 +86,16 @@ export default function App() {
     )
   if (!ready) return loadingScreen
 
+  // Sources: under the page on desktop, at the end of the sheet on phones
+  const credit = (
+    <footer className="site-footer">
+      <p>
+        Snow reports from each resort’s website. Weather from{' '}
+        <a href="https://open-meteo.com/">Open-Meteo</a>.
+      </p>
+    </footer>
+  )
+
   const summary = resorts?.find((r) => r.slug === selectedSlug)
 
   return (
@@ -87,11 +103,16 @@ export default function App() {
       <main className="layout">
         <div className="map-area">
           {resorts && (
-            <ResortMap resorts={resorts} selectedSlug={selectedSlug} onSelect={choose} />
+            <ResortMap
+              resorts={resorts}
+              selectedSlug={selectedSlug}
+              onSelect={choose}
+              phone={phone}
+            />
           )}
         </div>
 
-        <div className="side-box">
+        <BottomSheet phone={phone} stop={sheetStop} onStop={setSheetStop}>
         <aside className="side" ref={sideRef} data-scroll>
           {!selectedSlug || (error && !resorts) ? (
             <ListHeader resorts={resorts} onHome={() => choose(null)} />
@@ -128,19 +149,15 @@ export default function App() {
               onLocate={locate}
             />
           )}
+          {phone && credit}
         </aside>
         <canvas className="snow-canvas" ref={canvasRef} aria-hidden="true" />
-        </div>
+        </BottomSheet>
       </main>
 
       {import.meta.env.DEV && <DesignSwitcher />}
 
-      <footer className="site-footer">
-        <p>
-          Snow reports from each resort’s website. Weather from{' '}
-          <a href="https://open-meteo.com/">Open-Meteo</a>.
-        </p>
-      </footer>
+      {!phone && credit}
       {loadingScreen}
     </div>
   )
