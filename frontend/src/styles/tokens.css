@@ -53,6 +53,8 @@
   --map-text: #525d88;       /* place names on the tinted map */
   --fog: #e6e4f8;
   --fog-light: #ffffff;
+  --flake-edge: rgba(62, 76, 148, 0.9); /* white flakes' rim, so they show on the pale map */
+  --snow-haze: rgba(150, 160, 225, 0.32); /* the glow behind snow around a resort */
   --glow: 0;                 /* pin glow and aurora: off by day */
   --slope: #ffffff;          /* loading screen hill */
 
@@ -117,6 +119,8 @@
   --map-text: #b5bbde;
   --fog: #5b61a0;
   --fog-light: #8d90cc;
+  --flake-edge: rgba(190, 198, 245, 0.35);
+  --snow-haze: rgba(150, 160, 230, 0.22);
   --glow: 1;
   --slope: #c9cdec;
 }

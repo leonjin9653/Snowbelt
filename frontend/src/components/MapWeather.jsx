@@ -1,10 +1,18 @@
 import L from 'leaflet'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Marker, useMap } from 'react-leaflet'
 import { glowSize } from '../lib/glow.js'
 import { statusOf } from '../lib/format.js'
+import { snowingNow } from '../lib/mapSnow.js'
+import { useMediaQuery } from '../lib/useMediaQuery.js'
 import { Aurora } from './Aurora.jsx'
+import { SnowCanvas } from './SnowCanvas.jsx'
+
+// Flakes over the whole map, and around each resort where it's snowing now
+const MAP_FLAKES = { light: 60, moderate: 130, heavy: 230 }
+const PATCH_FLAKES = { light: 22, moderate: 40, heavy: 70 }
+const PHONE_SHARE = 0.6 // fewer flakes on small screens
 
 const PANE_EVENTS = 'move zoom zoomend viewreset resize'
 
@@ -36,18 +44,34 @@ function useFixedPane(name, zIndex) {
 }
 
 // Gentle snow over the whole map, heavier when the selected resort has snow (mapSnow),
-// and the aurora across the top of the map at night. Decoration only: the panel's
-// numbers are what tell people it is snowing.
-export function MapWeather({ intensity }) {
+// extra snow in a soft patch around each resort where it's snowing now, and the aurora
+// across the top of the map at night. Decoration only: the panel's numbers are what
+// tell people it is snowing.
+export function MapWeather({ intensity, resorts, reach }) {
+  const map = useMap()
   const pane = useFixedPane('weather', 450)
+  const phone = useMediaQuery('(max-width: 760px)')
+  const share = phone ? PHONE_SHARE : 1
+  const snowing = useMemo(() => snowingNow(resorts), [resorts])
+  // Where each patch sits on screen right now (the map may have moved)
+  const getPatches = useCallback(
+    () =>
+      snowing.map(({ resort, intensity: patch }) => {
+        const at = map.latLngToContainerPoint([resort.latitude, resort.longitude])
+        return {
+          key: resort.slug,
+          x: at.x,
+          y: at.y,
+          radius: reach / 2,
+          count: Math.round(PATCH_FLAKES[patch] * share),
+        }
+      }),
+    [snowing, map, reach, share],
+  )
   return createPortal(
     <>
       <Aurora className="map-aurora" />
-      <div className={`map-snow map-snow--${intensity}`} aria-hidden="true">
-        <span className="map-snow__sheet map-snow__sheet--far" />
-        <span className="map-snow__sheet map-snow__sheet--middle" />
-        <span className="map-snow__sheet map-snow__sheet--near" />
-      </div>
+      <SnowCanvas count={Math.round(MAP_FLAKES[intensity] * share)} getPatches={getPatches} />
     </>,
     pane,
   )

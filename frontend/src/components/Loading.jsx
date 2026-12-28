@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { flakeVars } from '../lib/flakes.js'
+import { SnowCanvas } from './SnowCanvas.jsx'
 
 // Leon's art goes here: two frames of the same size, toe edge and heel edge.
 // Placeholders are SVGs; swap to '/loading/toe.png' and '/loading/heel.png' when ready.
@@ -20,16 +20,6 @@ function Boarder({ size }) {
   )
 }
 
-function Flakes({ count }) {
-  return (
-    <span className="loading-flakes" aria-hidden="true">
-      {flakeVars(count).map((vars, i) => (
-        <span key={i} className="flake" style={vars} />
-      ))}
-    </span>
-  )
-}
-
 // Full screen, first visit only: covers the page until /resorts arrives
 export function LoadingScreen() {
   const [slow, setSlow] = useState(false)
@@ -42,7 +32,7 @@ export function LoadingScreen() {
   return (
     <div className="loading-screen">
       <div className="loading-scene">
-        <Flakes count={40} />
+        <SnowCanvas count={90} />
         <span className="loading-slope" aria-hidden="true" />
         <Boarder size="large" />
       </div>

@@ -1,5 +1,5 @@
-import { expect, it } from 'vitest'
-import { mapSnow } from './mapSnow.js'
+import { describe, expect, it } from 'vitest'
+import { mapSnow, snowingNow } from './mapSnow.js'
 
 const now = new Date('2026-12-28T20:00:00Z')
 const resort = (hourCm, dayCm, validAt = '2026-12-28T19:00:00Z') => ({
@@ -19,4 +19,18 @@ it.each([
   ['old weather does not count as snowing now', resort(1.6, 0, '2026-12-28T10:00:00Z'), 'light'],
 ])('%s', (_, selected, expected) => {
   expect(mapSnow(selected, now)).toBe(expected)
+})
+
+describe('snowingNow', () => {
+  const now = new Date('2026-12-28T15:30:00Z')
+  const at = (iso, cm) => ({ valid_at: iso, snowfall_cm: cm })
+  it('lists only resorts with snow in a recent hour', () => {
+    const resorts = [
+      { slug: 'a', weather: at('2026-12-28T15:00:00Z', 1) },
+      { slug: 'b', weather: at('2026-12-28T15:00:00Z', 0) },
+      { slug: 'c', weather: at('2026-12-27T09:00:00Z', 3) }, // old reading
+      { slug: 'd', weather: null },
+    ]
+    expect(snowingNow(resorts, now).map((s) => [s.resort.slug, s.intensity])).toEqual([['a', 'moderate']])
+  })
 })

@@ -44,30 +44,13 @@ function Snow24h({ cm }) {
   )
 }
 
-// What the line under the location button says for each step of useDistances
-const LOCATION_NOTES = {
-  locating: 'Finding you…',
-  loading: 'Straight-line distances for now. Drive times are on the way…',
-  drive: 'Nearest first, by drive time from you.',
-  straight: 'Drive times aren’t available right now, so these are straight-line distances.',
-  denied: 'Location is off, so resorts are sorted A–Z. You can allow it in your browser settings.',
-  unavailable: 'Couldn’t get your location, so resorts are sorted A–Z.',
-}
-
-// Deliberately plain for now: the design session redoes this (D22)
-function LocationControl({ status, onLocate }) {
-  const busy = status === 'locating' || status === 'loading'
+// Once distances are on, one line says how the list is sorted
+function SortNote({ status }) {
+  if (status !== 'drive' && status !== 'straight' && status !== 'loading') return null
   return (
-    <div className="locate">
-      {status !== 'drive' && (
-        <button type="button" className="locate__button" onClick={onLocate} disabled={busy}>
-          Use my location
-        </button>
-      )}
-      <p className="locate__note muted" role="status">
-        {LOCATION_NOTES[status] ?? 'Sort by drive time. Your location is rounded to about 1 km and isn’t stored.'}
-      </p>
-    </div>
+    <p className="resort-list__sort muted">
+      {status === 'drive' ? 'Nearest first, by drive time.' : 'Nearest first, straight-line distance.'}
+    </p>
   )
 }
 
@@ -85,13 +68,13 @@ export function ListHeader({ resorts, onHome }) {
   )
 }
 
-export function ResortList({ resorts, onSelect, distances = null, locationStatus = 'idle', onLocate }) {
+export function ResortList({ resorts, onSelect, distances = null, locationStatus = 'idle' }) {
   if (resorts.length === 0) {
     return <p className="muted side__note">No resorts to show right now. Check back later.</p>
   }
   return (
     <nav aria-label="Resorts">
-      {onLocate && <LocationControl status={locationStatus} onLocate={onLocate} />}
+      <SortNote status={locationStatus} />
       {/* Screen readers hear "new snow in 24 hours" on each row instead */}
       <p className="resort-list__caption" aria-hidden="true">24 h snow</p>
       <ul className="resort-list">
