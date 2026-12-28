@@ -180,8 +180,107 @@ a:hover {
   font-size: var(--size-small);
 }
 
+.site-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 .site-footer p {
+  flex: 1;
   margin: 0;
+}
+
+.site-footer__close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -6px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.site-footer__close:hover {
+  background: var(--line);
+  color: var(--ink);
+}
+
+/* ---------- Desktop sidebar: resize by its edge, or hide it ---------- */
+.layout {
+  transition: grid-template-columns 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.layout--resizing {
+  transition: none;
+  cursor: col-resize;
+  user-select: none;
+}
+
+.layout--side-hidden .side {
+  visibility: hidden;
+  transition: visibility 0s 0.32s; /* stays visible while the column closes */
+}
+
+.side-resize {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  right: -5px;
+  bottom: 0;
+  width: 10px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.side-resize::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 2px;
+  background: transparent;
+  transition: background 0.15s;
+}
+
+.side-resize:hover::after,
+.side-resize:focus-visible::after,
+.layout--resizing .side-resize::after {
+  background: var(--selected);
+}
+
+.side-toggle {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: 100%;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 0 12px 12px 0;
+  background: var(--panel);
+  box-shadow: 4px 0 12px var(--shadow);
+  color: var(--ink);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.side-toggle:hover {
+  color: var(--selected);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layout {
+    transition: none;
+  }
 }
 
 /* ---------- Phone: the map fills the screen, the list or panel is a sheet ---------- */

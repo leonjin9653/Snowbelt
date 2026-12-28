@@ -1,6 +1,6 @@
 import L from 'leaflet'
 import { useEffect, useMemo, useState } from 'react'
-import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet'
+import { AttributionControl, MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import { statusOf } from '../lib/format.js'
 import { estimateSignWidth, placeLabels } from '../lib/mapLabels.js'
 import { useReducedMotion } from '../lib/useReducedMotion.js'
@@ -19,7 +19,8 @@ const CARTO_KEY = import.meta.env.VITE_CARTO_KEY ?? ''
 const TILES = `https://{s}.basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=${encodeURIComponent(CARTO_KEY)}`
 const ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, ' +
-  '&copy; <a href="https://carto.com/attribution/">CARTO</a>'
+  '&copy; <a href="https://carto.com/attribution/">CARTO</a>, ' +
+  'weather <a href="https://open-meteo.com/">Open-Meteo</a>'
 
 if (!CARTO_KEY) console.warn('VITE_CARTO_KEY is not set, so map tiles will be watermarked.')
 
@@ -120,6 +121,17 @@ function Signs({ resorts, selectedSlug, onSelect }) {
 // The share of the screen's height above the half-open sheet (lib/sheet.js)
 const PHONE_MAP_SHOWS = 0.48
 
+// Leaflet only notices the window resizing; this also catches the sidebar changing width
+function KeepSize() {
+  const map = useMap()
+  useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize({ debounceMoveend: true }))
+    observer.observe(map.getContainer())
+    return () => observer.disconnect()
+  }, [map])
+  return null
+}
+
 // Southern Ontario, for when there are no resorts to fit the map around
 const FALLBACK_VIEW = { center: [44.3, -79.6], zoom: 7 }
 
@@ -153,7 +165,11 @@ export function ResortMap({ resorts, selectedSlug, onSelect, phone = false }) {
         minZoom={6}
         maxZoom={13}
         scrollWheelZoom
+        attributionControl={false}
       >
+        {/* On phones the sheet covers the bottom, so the credits go top right */}
+        <AttributionControl key={phone ? 'top' : 'bottom'} position={phone ? 'topright' : 'bottomright'} />
+        <KeepSize />
         <TileLayer url={TILES} attribution={ATTRIBUTION} subdomains="abcd" />
         <PinGlows resorts={resorts} />
         <MapWeather intensity={mapSnow(selected)} resorts={resorts} reach={parseFloat(snowReach)} />

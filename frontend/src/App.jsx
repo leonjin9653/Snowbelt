@@ -4,6 +4,7 @@ import { fetchResorts, prefetchResort } from './api.js'
 import { BottomSheet, PHONE_QUERY } from './components/BottomSheet.jsx'
 import { FogIntro } from './components/FogIntro.jsx'
 import { LoadingScreen } from './components/Loading.jsx'
+import { SidebarControls } from './components/SidebarControls.jsx'
 import { ListHeader, ResortList } from './components/ResortList.jsx'
 import { ResortMap } from './components/ResortMap.jsx'
 import { ResortPanel } from './components/ResortPanel.jsx'
@@ -12,6 +13,14 @@ import { useDistances } from './lib/useDistances.js'
 import { playSnowTransition } from './lib/snowTransition.js'
 import { useMediaQuery } from './lib/useMediaQuery.js'
 import { useReducedMotion } from './lib/useReducedMotion.js'
+import {
+  readHidden,
+  readNoteHidden,
+  readWidth,
+  saveHidden,
+  saveNoteHidden,
+  saveWidth,
+} from './lib/sidebar.js'
 import { useSelectedSlug } from './lib/useSelectedSlug.js'
 
 const REFRESH_AFTER_MS = 15 * 60 * 1000
@@ -31,6 +40,22 @@ export default function App() {
   // Phones: the list or panel is a bottom sheet over the map, opening at half height
   const phone = useMediaQuery(PHONE_QUERY)
   const [sheetStop, setSheetStop] = useState('half')
+  // Desktop: the sidebar can be made wider or narrower, or hidden (remembered)
+  const [sideWidth, setSideWidth] = useState(readWidth)
+  const [sideHidden, setSideHidden] = useState(readHidden)
+  const [resizing, setResizing] = useState(false)
+  const hideSide = useCallback((hidden) => {
+    setSideHidden(hidden)
+    saveHidden(hidden)
+  }, [])
+  const endResize = useCallback(
+    (active) => {
+      setResizing(active)
+      if (!active) saveWidth(sideWidth)
+    },
+    [sideWidth],
+  )
+  const [noteHidden, setNoteHidden] = useState(readNoteHidden)
   const sideRef = useRef(null)
   const canvasRef = useRef(null)
 
@@ -40,14 +65,15 @@ export default function App() {
   const choose = useCallback(
     (next) => {
       setSheetStop('half') // choosing a hill (or going back) shows half the sheet
+      if (next && sideHidden) hideSide(false) // and a hidden sidebar opens to show it
       if ((next ?? null) === selectedSlug) return
       if (next) prefetchResort(next)
       const side = sideRef.current
       const canvas = canvasRef.current
-      if (!side || !canvas) return select(next)
+      if (!side || !canvas || (sideHidden && !phone)) return select(next)
       playSnowTransition(side, canvas, () => flushSync(() => select(next)))
     },
-    [select, selectedSlug],
+    [select, selectedSlug, sideHidden, hideSide, phone],
   )
 
   const load = useCallback(() => {
@@ -86,12 +112,27 @@ export default function App() {
   if (!ready) return loadingScreen
 
   // Sources: under the page on desktop, at the end of the sheet on phones
-  const credit = (
+  // Closing it is remembered; the credits stay in the map's corner and each resort's panel
+  const credit = noteHidden ? null : (
     <footer className="site-footer">
       <p>
         Snow reports from each resort’s website. Weather from{' '}
         <a href="https://open-meteo.com/">Open-Meteo</a>.
       </p>
+      <button
+        type="button"
+        className="site-footer__close"
+        aria-label="Close this note"
+        title="Close this note"
+        onClick={() => {
+          setNoteHidden(true)
+          saveNoteHidden()
+        }}
+      >
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      </button>
     </footer>
   )
 
@@ -99,7 +140,16 @@ export default function App() {
 
   return (
     <div className={`app${intro === 'fog' ? ' app--intro' : ''}`} style={{ '--fog-length': FOG_LENGTH }}>
-      <main className="layout">
+      <main
+        className={[
+          'layout',
+          !phone && sideHidden && 'layout--side-hidden',
+          resizing && 'layout--resizing',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        style={phone ? undefined : { '--list-width': sideHidden ? '0px' : `${sideWidth}px` }}
+      >
         <div className="map-area">
           {resorts && (
             <ResortMap
@@ -112,7 +162,7 @@ export default function App() {
         </div>
 
         <BottomSheet phone={phone} stop={sheetStop} onStop={setSheetStop}>
-        <aside className="side" ref={sideRef} data-scroll>
+        <aside className="side" ref={sideRef} data-scroll inert={!phone && sideHidden}>
           {!selectedSlug || (error && !resorts) ? (
             <ListHeader resorts={resorts} onHome={() => choose(null)} />
           ) : null}
@@ -151,6 +201,15 @@ export default function App() {
           {phone && credit}
         </aside>
         <canvas className="snow-canvas" ref={canvasRef} aria-hidden="true" />
+        {!phone && (
+          <SidebarControls
+            width={sideWidth}
+            hidden={sideHidden}
+            onWidth={setSideWidth}
+            onResizing={endResize}
+            onHidden={hideSide}
+          />
+        )}
         </BottomSheet>
       </main>
 
