@@ -9,7 +9,6 @@ import { useDesignOption } from '../dev/designOptions.js'
 import { mapSnow } from '../lib/mapSnow.js'
 import { MapTintFilter } from './MapTint.jsx'
 import { MapWeather, PinGlows } from './MapWeather.jsx'
-import { SnowLayer } from './SnowLayer.jsx'
 
 // CARTO's Positron tiles (light_all), recoloured to our day or night palette by
 // MapTint.jsx (D23). Since Sept 2026 they need a free key
@@ -138,7 +137,7 @@ export function ResortMap({ resorts, selectedSlug, onSelect, phone = false }) {
   const snowReach = useDesignOption('snowReach')
 
   return (
-    <div className="map-frame" style={{ '--snow-reach': snowReach }}>
+    <div className="map-frame">
       <MapTintFilter key={theme} />
       <MapContainer
         className="map"
@@ -157,8 +156,7 @@ export function ResortMap({ resorts, selectedSlug, onSelect, phone = false }) {
       >
         <TileLayer url={TILES} attribution={ATTRIBUTION} subdomains="abcd" />
         <PinGlows resorts={resorts} />
-        <MapWeather intensity={mapSnow(selected)} />
-        <SnowLayer resorts={resorts} />
+        <MapWeather intensity={mapSnow(selected)} resorts={resorts} reach={parseFloat(snowReach)} />
         <Signs resorts={resorts} selectedSlug={selectedSlug} onSelect={onSelect} />
         <FollowSelection
           latitude={selected?.latitude}

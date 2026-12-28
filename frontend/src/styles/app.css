@@ -657,56 +657,6 @@ a:hover {
   outline-offset: 2px;
 }
 
-/* ---------- Falling snow (map and loading screen) ---------- */
-.snow-icon {
-  pointer-events: none;
-}
-
-/* Extra snow around a resort where it is snowing now (SnowLayer.jsx). Bigger, faster
-   flakes than the gentle snow over the map, in a soft-edged patch (the mask fades the
-   edge, so it's never a hard circle). The size is set on .map-frame (--snow-reach). */
-.snowfall {
-  --w: var(--snow-reach, 180px);
-  --fall: calc(var(--w) * 0.75);
-  position: absolute;
-  top: calc(var(--w) * -0.375);
-  left: calc(var(--w) * -0.5);
-  width: var(--w);
-  height: calc(var(--w) * 0.75);
-  overflow: hidden;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--fog) 70%, transparent), transparent);
-  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent);
-  mask-image: radial-gradient(closest-side, #000 55%, transparent);
-}
-
-/* Same look as the flakes in the gentle snow tiles: white with a blue-grey edge */
-.flake {
-  position: absolute;
-  top: -6px;
-  left: var(--x);
-  width: var(--size);
-  height: var(--size);
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 0.8px rgb(90 109 184 / 0.6);
-  animation: fall var(--duration) linear var(--delay) infinite;
-}
-
-@keyframes fall {
-  0% {
-    transform: translate(0, 0);
-    opacity: 0;
-  }
-  15%,
-  80% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate(var(--drift), var(--fall));
-    opacity: 0;
-  }
-}
-
 /* ---------- Loading ---------- */
 /* Sky above, a white slope across the whole screen below, the rider on its edge */
 .loading-screen {
@@ -718,12 +668,6 @@ a:hover {
 }
 
 .loading-scene {
-  position: absolute;
-  inset: 0;
-}
-
-.loading-flakes {
-  --fall: 100vh;
   position: absolute;
   inset: 0;
 }
@@ -797,13 +741,8 @@ a:hover {
   padding: var(--space-3) 0;
 }
 
-/* ---------- Less motion: flakes rest in place, the rider holds one edge ---------- */
+/* ---------- Less motion: no falling snow (SnowCanvas draws none), the rider holds one edge */
 @media (prefers-reduced-motion: reduce) {
-  .flake {
-    top: var(--y);
-    animation: none;
-  }
-
   .boarder__alt {
     animation: none;
     opacity: 0;

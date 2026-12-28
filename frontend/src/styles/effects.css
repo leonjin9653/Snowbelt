@@ -30,35 +30,12 @@
 .snowy-name__shade { fill: var(--name-snow-shade); }
 
 
-/* ---------- Snow over the map: three sheets, switched on by intensity ---------- */
-/* MapWeather.jsx; mapSnow() picks the intensity. light = far; moderate = far + middle;
-   heavy = all three. Each sheet moves by exactly one tile, so the loop has no jump. */
-.map-snow {
+/* ---------- Falling snow (SnowCanvas.jsx, lib/snowEngine.js) ---------- */
+.snow-canvas-fill {
   position: absolute;
   inset: 0;
-  overflow: hidden;
   pointer-events: none;
 }
-.map-snow__sheet {
-  position: absolute;
-  right: -60px;
-  bottom: 0;
-  left: -60px;
-  opacity: 0;
-  transition: opacity 1.4s;
-}
-.map-snow__sheet--far { background: url('../assets/snow-far.svg'); top: -360px; animation: snow-far 15s linear infinite; }
-.map-snow__sheet--middle { background: url('../assets/snow-middle.svg'); top: -420px; animation: snow-middle 9s linear infinite; }
-.map-snow__sheet--near { background: url('../assets/snow-near.svg'); top: -480px; animation: snow-near 5.5s linear infinite; }
-.map-snow--light .map-snow__sheet--far,
-.map-snow--moderate .map-snow__sheet--far,
-.map-snow--heavy .map-snow__sheet--far { opacity: 0.9; }
-.map-snow--moderate .map-snow__sheet--middle,
-.map-snow--heavy .map-snow__sheet--middle { opacity: 0.95; }
-.map-snow--heavy .map-snow__sheet--near { opacity: 1; }
-@keyframes snow-far { to { transform: translate(0, 360px); } }
-@keyframes snow-middle { to { transform: translate(0, 420px); } }
-@keyframes snow-near { to { transform: translate(0, 480px); } }
 
 /* ---------- Aurora (Aurora.jsx): night only, through --glow ---------- */
 .aurora {
@@ -117,14 +94,12 @@
 
 /* Less motion: snow and aurora hold still */
 @media (prefers-reduced-motion: reduce) {
-  .map-snow__sheet,
   .aurora svg { animation: none; }
 }
 
-/* A hidden tab: stop the moving parts (main.jsx sets data-tab-hidden) */
-:root[data-tab-hidden] .map-snow__sheet,
-:root[data-tab-hidden] .aurora svg,
-:root[data-tab-hidden] .flake {
+/* A hidden tab: stop the moving parts (main.jsx sets data-tab-hidden). The canvas
+   snow stops by itself: browsers pause animation frames in hidden tabs. */
+:root[data-tab-hidden] .aurora svg {
   animation-play-state: paused;
 }
 

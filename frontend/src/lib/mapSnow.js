@@ -14,3 +14,12 @@ export function mapSnow(resort, now = new Date()) {
   if (hour === 'light' || day > 0) return 'moderate'
   return 'light'
 }
+
+// The resorts where it's snowing now, with how hard: these get extra snow around them.
+// Only recent observations count (an old reading isn't "snowing now").
+export function snowingNow(resorts, now = new Date()) {
+  return resorts
+    .filter((r) => r.weather && !weatherIsStale(r.weather, now))
+    .map((r) => ({ resort: r, intensity: snowIntensity(r.weather.snowfall_cm) }))
+    .filter((s) => s.intensity)
+}
