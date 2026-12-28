@@ -127,3 +127,22 @@
 :root[data-tab-hidden] .flake {
   animation-play-state: paused;
 }
+
+/* ---------- Sidebar change (lib/snowTransition.js) ---------- */
+.snow-sky {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  left: 0;
+  pointer-events: none;
+  background: linear-gradient(var(--gust-top), var(--gust-middle) 62%, var(--gust-bottom));
+}
+.snow-canvas {
+  position: absolute;
+  z-index: 6;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}

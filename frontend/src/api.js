@@ -19,7 +19,22 @@ export async function fetchResorts() {
   return resorts
 }
 
+// A resort's details, started the moment it's clicked so the sidebar change never
+// adds waiting. The panel then reuses that request if it's under 10 seconds old.
+const EARLY_MS = 10 * 1000
+const early = new Map()
+
+export function prefetchResort(slug) {
+  const hit = early.get(slug)
+  if (hit && Date.now() - hit.at < EARLY_MS) return
+  const promise = getJson(`/resorts/${encodeURIComponent(slug)}`)
+  promise.catch(() => {}) // the panel reports errors when it reads this
+  early.set(slug, { promise, at: Date.now() })
+}
+
 export function fetchResort(slug) {
+  const hit = early.get(slug)
+  if (hit && Date.now() - hit.at < EARLY_MS) return hit.promise
   return getJson(`/resorts/${encodeURIComponent(slug)}`)
 }
 

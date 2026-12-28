@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useState } from 'react'
-import { fetchResorts } from './api.js'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { fetchResorts, prefetchResort } from './api.js'
 import { LoadingScreen } from './components/Loading.jsx'
 import { ListHeader, ResortList } from './components/ResortList.jsx'
 import { ResortMap } from './components/ResortMap.jsx'
 import { ResortPanel } from './components/ResortPanel.jsx'
 import { DesignSwitcher } from './dev/DesignSwitcher.jsx'
 import { useDistances } from './lib/useDistances.js'
+import { playSnowTransition } from './lib/snowTransition.js'
 import { useSelectedSlug } from './lib/useSelectedSlug.js'
 
 const REFRESH_AFTER_MS = 15 * 60 * 1000
@@ -17,6 +19,23 @@ export default function App() {
   const [loadedAt, setLoadedAt] = useState(0)
   const [selectedSlug, select] = useSelectedSlug()
   const [location, locate] = useDistances(resorts)
+  const sideRef = useRef(null)
+  const canvasRef = useRef(null)
+
+  // Picking a resort (or going back to the list) plays the words-to-snow change.
+  // The details start loading now; the content swaps halfway, inside flushSync so
+  // React draws it while the misty sky hides the panel. The Back button skips this.
+  const choose = useCallback(
+    (next) => {
+      if ((next ?? null) === selectedSlug) return
+      if (next) prefetchResort(next)
+      const side = sideRef.current
+      const canvas = canvasRef.current
+      if (!side || !canvas) return select(next)
+      playSnowTransition(side, canvas, () => flushSync(() => select(next)))
+    },
+    [select, selectedSlug],
+  )
 
   const load = useCallback(() => {
     return fetchResorts()
@@ -50,13 +69,14 @@ export default function App() {
       <main className="layout">
         <div className="map-area">
           {resorts && (
-            <ResortMap resorts={resorts} selectedSlug={selectedSlug} onSelect={select} />
+            <ResortMap resorts={resorts} selectedSlug={selectedSlug} onSelect={choose} />
           )}
         </div>
 
-        <aside className="side">
+        <div className="side-box">
+        <aside className="side" ref={sideRef} data-scroll>
           {!selectedSlug || (error && !resorts) ? (
-            <ListHeader resorts={resorts} onHome={() => select(null)} />
+            <ListHeader resorts={resorts} onHome={() => choose(null)} />
           ) : null}
           {error && !resorts ? (
             <div className="error-note" role="alert">
@@ -78,19 +98,21 @@ export default function App() {
               summary={summary}
               refreshedAt={loadedAt}
               distance={location.distances?.[selectedSlug]}
-              onClose={() => select(null)}
-              onHome={() => select(null)}
+              onClose={() => choose(null)}
+              onHome={() => choose(null)}
             />
           ) : (
             <ResortList
               resorts={resorts}
-              onSelect={select}
+              onSelect={choose}
               distances={location.distances}
               locationStatus={location.status}
               onLocate={locate}
             />
           )}
         </aside>
+        <canvas className="snow-canvas" ref={canvasRef} aria-hidden="true" />
+        </div>
       </main>
 
       {import.meta.env.DEV && <DesignSwitcher />}
