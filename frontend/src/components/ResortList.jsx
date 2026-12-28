@@ -4,33 +4,40 @@ import {
   formatCount,
   formatTemp,
   sortResorts,
+  STATUS_LABELS,
   statusOf,
   weatherIsStale,
 } from '../lib/format.js'
 import { formatDistance } from '../lib/distance.js'
-import { StatusSign } from './Sign.jsx'
+import { StatusDot } from './Sign.jsx'
 
-// What a row says under the name: runs open, the temperature now, and snow in 24 h.
-// "No report yet" is already on the sign, so it isn't repeated here.
-function rowFacts(resort, distance) {
-  const facts = []
-  const away = formatDistance(distance)
-  if (away) facts.push(away)
+// The line under the name: status, runs open, the temperature now, and distance.
+// The snow in 24 h has its own column on the right.
+function rowFacts(resort, status, distance) {
+  const facts = [STATUS_LABELS[status]]
   const report = resort.latest_report
   const runs = report && formatCount(report.runs_open, report.runs_total)
   if (runs) facts.push(`${runs} runs`)
 
   const weather = resort.weather
   const temp = formatTemp(weather?.temperature_c)
-  if (temp) {
-    facts.push(weatherIsStale(weather) ? `${temp} at ${formatClock(weather.valid_at)}` : `${temp} now`)
-  }
+  if (temp) facts.push(weatherIsStale(weather) ? `${temp} at ${formatClock(weather.valid_at)}` : temp)
 
-  // snowfall_24h_cm comes from our weather data (Open-Meteo), for every resort
-  const fell = resort.snowfall_24h_cm
-  if (fell === 0) facts.push('No snow in 24 h')
-  else if (fell != null) facts.push(`${formatCm(fell)} fell in 24 h`)
-  return facts
+  const away = formatDistance(distance)
+  if (away) facts.push(away)
+  return facts.join(', ')
+}
+
+// snowfall_24h_cm comes from our weather data (Open-Meteo), for every resort.
+// 0 is a real reading (no snow fell); null means we have no reading.
+function Snow24h({ cm }) {
+  const text = formatCm(cm)
+  return (
+    <span className={text ? 'resort-row__snow' : 'resort-row__snow is-missing'}>
+      {text ?? 'Not reported'}
+      <span className="visually-hidden"> new snow in 24 hours</span>
+    </span>
+  )
 }
 
 // What the line under the location button says for each step of useDistances
@@ -67,24 +74,28 @@ export function ResortList({ resorts, onSelect, distances = null, locationStatus
   return (
     <nav aria-label="Resorts">
       {onLocate && <LocationControl status={locationStatus} onLocate={onLocate} />}
+      {/* Screen readers hear "new snow in 24 hours" on each row instead */}
+      <p className="resort-list__caption" aria-hidden="true">24 h snow</p>
       <ul className="resort-list">
-        {sortResorts(resorts, undefined, distances).map((resort) => (
-          <li key={resort.slug}>
-            <button
-              type="button"
-              className="resort-row"
-              onClick={() => onSelect(resort.slug)}
-            >
-              <span className="resort-row__name">{resort.name}</span>
-              <StatusSign status={statusOf(resort)} />
-              <span className="resort-row__facts">
-                {rowFacts(resort, distances?.[resort.slug]).map((fact) => (
-                  <span key={fact}>{fact}</span>
-                ))}
-              </span>
-            </button>
-          </li>
-        ))}
+        {sortResorts(resorts, undefined, distances).map((resort) => {
+          const status = statusOf(resort)
+          return (
+            <li key={resort.slug}>
+              <button
+                type="button"
+                className="resort-row"
+                onClick={() => onSelect(resort.slug)}
+              >
+                <StatusDot status={status} />
+                <span className="resort-row__name">{resort.name}</span>
+                <span className="resort-row__facts">
+                  {rowFacts(resort, status, distances?.[resort.slug])}
+                </span>
+                <Snow24h cm={resort.snowfall_24h_cm} />
+              </button>
+            </li>
+          )
+        })}
       </ul>
     </nav>
   )

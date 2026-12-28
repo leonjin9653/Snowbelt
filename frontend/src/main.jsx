@@ -2,16 +2,16 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
 // Fonts are bundled with the app (no request to Google)
-import '@fontsource/barlow/400.css'
-import '@fontsource/barlow/500.css'
-import '@fontsource/barlow-condensed/600.css'
-import '@fontsource/barlow-condensed/700.css'
+import '@fontsource-variable/jost'
 import 'leaflet/dist/leaflet.css'
 import './styles/tokens.css'
 import './styles/app.css'
 
 import App from './App.jsx'
 import { ErrorBoundary } from './components/ErrorBoundary.jsx'
+import { startThemeClock } from './lib/theme.js'
+
+startThemeClock()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

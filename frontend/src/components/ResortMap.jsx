@@ -23,7 +23,7 @@ function escapeHtml(text) {
   return span.innerHTML
 }
 
-// A dot at the resort, a short post, and the name sign on the chosen side.
+// A status dot at the resort and the name as a pill label on the chosen side (D23).
 // iconSize [0, 0] puts the element exactly on the point; CSS positions the parts.
 function signIcon(resort, side, selected) {
   const status = statusOf(resort)
@@ -35,7 +35,6 @@ function signIcon(resort, side, selected) {
     html:
       `<span class="${classes.join(' ')}">` +
       '<span class="map-marker__dot"></span>' +
-      '<span class="map-marker__post"></span>' +
       `<span class="map-marker__sign">${escapeHtml(resort.name)}</span>` +
       '</span>',
   })

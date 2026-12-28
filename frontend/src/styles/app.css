@@ -1,4 +1,4 @@
-/* Layout and components. Colours and sizes come from tokens.css. */
+/* Layout and components. Colours and sizes come from tokens.css (D23). */
 
 /* ---------- Base ---------- */
 *,
@@ -13,26 +13,40 @@ body,
   height: 100%;
 }
 
+/* Desktop: the page is locked to the screen (the phone layout scrolls until the
+   bottom sheet arrives in step 7) */
+@media (min-width: 761px) {
+  html,
+  body {
+    overflow: hidden;
+  }
+}
+
 body {
   margin: 0;
-  background: var(--snowpack);
-  color: var(--lift-hut);
-  font: 400 var(--size-body) / 1.5 var(--font-body);
+  background: var(--panel);
+  color: var(--ink);
+  font: 400 var(--size-body) / 1.5 var(--font);
   -webkit-font-smoothing: antialiased;
 }
 
 a {
-  color: var(--signpost-blue);
+  color: var(--ink);
+  text-decoration-color: var(--muted);
   text-underline-offset: 3px;
 }
 
+a:hover {
+  text-decoration-color: currentColor;
+}
+
 :focus-visible {
-  outline: 3px solid var(--signpost-blue);
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 
 .muted {
-  color: var(--slate);
+  color: var(--muted);
 }
 
 .visually-hidden {
@@ -53,7 +67,8 @@ a {
 
 .site-header {
   padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--glacier-deep);
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
 }
 
 /* The home link: the map pin beside the wordmark */
@@ -69,32 +84,33 @@ a {
   height: 44px;
 }
 
-/* The wordmark is a sign plate: blue enamel with a white keyline */
+/* The wordmark: lowercase, in Jost */
 .wordmark {
-  display: inline-block;
-  padding: 5px 14px 7px;
-  border-radius: var(--sign-radius);
-  background: var(--signpost-blue);
-  box-shadow:
-    inset 0 0 0 3px var(--signpost-blue),
-    inset 0 0 0 4.5px var(--white);
-  color: var(--white);
-  font: 700 var(--size-display) / 1 var(--font-sign);
-  letter-spacing: 0.01em;
+  color: var(--ink);
+  font: 600 var(--size-display) / 1 var(--font);
+  letter-spacing: -0.01em;
 }
 
+/* The page itself never scrolls on desktop: the map stays put and only the list
+   or panel scrolls inside its column. minmax(0, 1fr) stops a long list from
+   stretching the row (and the page) past the screen. */
 .layout {
   display: grid;
   grid-template-columns: var(--list-width) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   grid-template-areas: 'side map';
   min-height: 0;
+  overflow: hidden;
 }
 
 .side {
+  position: relative; /* keeps hidden screen-reader text inside the column */
   grid-area: side;
   overflow-y: auto;
-  padding: var(--space-2) var(--space-4) var(--space-6);
-  background: var(--glacier);
+  padding: var(--space-2) 0 var(--space-6);
+  background: var(--panel);
+  box-shadow: 0 0 24px var(--shadow);
+  z-index: 1;
 }
 
 .map-area {
@@ -106,13 +122,13 @@ a {
 .map {
   width: 100%;
   height: 100%;
-  background: var(--snowpack);
+  background: var(--map-land);
 }
 
 .site-footer {
   padding: var(--space-2) var(--space-4);
-  border-top: 1px solid var(--glacier-deep);
-  color: var(--slate);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
   font-size: var(--size-small);
 }
 
@@ -145,38 +161,35 @@ a {
   }
 }
 
-/* ---------- Status signs (list and panel) ---------- */
-.sign {
+/* ---------- Status (list, panel and map) ---------- */
+/* Gold means open and nothing else. Closed is solid grey-blue; no report,
+   out of date and unknown are hollow. The words always say it too. */
+.status-dot {
   display: inline-block;
-  align-self: center;
-  padding: 4px 8px 5px;
-  border-radius: var(--sign-radius);
-  font: 600 0.9375rem / 1 var(--font-sign);
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: inset 0 0 0 2.5px var(--closed);
+}
+
+.status-dot--open {
+  background: var(--open);
+  box-shadow: inset 0 0 0 1.5px var(--open-ring);
+}
+
+.status-dot--closed {
+  background: var(--closed);
+  box-shadow: none;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: 500 var(--size-title) / 1.2 var(--font);
   white-space: nowrap;
-}
-
-.sign--open {
-  background: var(--open-green);
-  box-shadow:
-    inset 0 0 0 2px var(--open-green),
-    inset 0 0 0 3px rgb(255 255 255 / 0.85);
-  color: var(--white);
-}
-
-.sign--closed {
-  background: var(--lift-hut);
-  box-shadow:
-    inset 0 0 0 2px var(--lift-hut),
-    inset 0 0 0 3px rgb(255 255 255 / 0.85);
-  color: var(--white);
-}
-
-.sign--unknown,
-.sign--stale,
-.sign--none {
-  background: var(--white);
-  box-shadow: inset 0 0 0 1.5px var(--lift-hut);
-  color: var(--lift-hut);
 }
 
 /* ---------- Resort list ---------- */
@@ -186,14 +199,30 @@ a {
   list-style: none;
 }
 
+/* Names the right-hand column, lined up with the numbers in the rows */
+.resort-list__caption {
+  margin: 0;
+  padding: var(--space-3) var(--space-6) var(--space-1);
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--size-small);
+  text-align: right;
+}
+
+/* Dot, name and facts, and the snow in 24 h on the right */
 .resort-row {
+  position: relative;
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 2px var(--space-3);
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'dot name snow'
+    '. facts snow';
+  align-items: center;
+  gap: 0 var(--space-4);
   width: 100%;
-  padding: var(--space-3) var(--space-2);
+  padding: var(--space-2) var(--space-6);
   border: 0;
-  border-bottom: 1px solid var(--glacier-deep);
+  border-bottom: 1px solid var(--line);
   background: none;
   color: inherit;
   font: inherit;
@@ -202,34 +231,52 @@ a {
 }
 
 .resort-row:hover {
-  background: var(--glacier-deep);
+  background: var(--hover);
 }
 
 .resort-row:focus-visible {
   outline-offset: -3px;
 }
 
+.resort-row .status-dot {
+  grid-area: dot;
+}
+
 .resort-row__name {
-  font: 600 var(--size-title) / 1.2 var(--font-sign);
+  grid-area: name;
+  font: 500 1.375rem / 1.2 var(--font);
 }
 
 .resort-row__facts {
-  display: flex;
-  flex-wrap: wrap;
-  grid-column: 1 / -1;
-  gap: 0 var(--space-4);
-  color: var(--slate);
+  grid-area: facts;
+  color: var(--muted);
   font-size: var(--size-small);
   font-variant-numeric: tabular-nums;
 }
 
+.resort-row__snow {
+  grid-area: snow;
+  font: 600 1.375rem / 1 var(--font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.resort-row__snow.is-missing {
+  color: var(--muted);
+  font: 400 var(--size-small) / 1.2 var(--font);
+}
+
 /* ---------- Detail panel ---------- */
+.panel {
+  padding: 0 var(--space-6);
+}
+
 .back-button {
   padding: var(--space-2) 0;
   border: 0;
   background: none;
-  color: var(--signpost-blue);
-  font: 500 var(--size-small) / 1.2 var(--font-body);
+  color: var(--ink);
+  font: 500 var(--size-body) / 1.2 var(--font);
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -237,15 +284,16 @@ a {
 
 .panel-header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin: var(--space-2) 0 var(--space-3);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 var(--space-4);
 }
 
 .panel h2 {
   margin: 0;
-  font: 700 var(--size-display) / 1.1 var(--font-sign);
+  font: 600 2.25rem / 1.05 var(--font);
+  letter-spacing: -0.01em;
 }
 
 .panel h2:focus {
@@ -254,7 +302,7 @@ a {
 
 .panel h3 {
   margin: var(--space-6) 0 var(--space-1);
-  font: 600 var(--size-title) / 1.2 var(--font-sign);
+  font: 600 var(--size-title) / 1.2 var(--font);
 }
 
 .facts {
@@ -266,23 +314,23 @@ a {
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: 6px 0;
-  border-bottom: 1px solid var(--glacier-deep);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
 }
 
 .fact dt {
-  color: var(--slate);
+  color: var(--muted);
 }
 
 .fact dd {
   margin: 0;
-  font: 600 1.0625rem / 1.3 var(--font-sign);
+  font: 600 1.25rem / 1.3 var(--font);
   font-variant-numeric: tabular-nums;
 }
 
 .fact dd.is-missing {
-  color: var(--slate);
-  font: 400 var(--size-small) / 1.3 var(--font-body);
+  color: var(--muted);
+  font: 400 var(--size-small) / 1.3 var(--font);
 }
 
 /* An out-of-date report: numbers fade, the source line says why */
@@ -291,7 +339,7 @@ a {
 }
 
 .panel-source .is-stale {
-  color: var(--lift-hut);
+  color: var(--ink);
   font-weight: 500;
 }
 
@@ -307,18 +355,18 @@ a {
 
 .forecast th,
 .forecast td {
-  padding: 6px 4px 6px 0;
-  border-bottom: 1px solid var(--glacier-deep);
+  padding: var(--space-2) 4px var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
   text-align: left;
 }
 
 .forecast thead th {
-  color: var(--slate);
-  font: 500 var(--size-small) / 1.2 var(--font-body);
+  color: var(--muted);
+  font: 500 var(--size-small) / 1.2 var(--font);
 }
 
 .forecast tbody th {
-  font: 600 1.0625rem / 1.3 var(--font-sign);
+  font: 600 var(--size-body) / 1.3 var(--font);
 }
 
 .panel-links {
@@ -334,8 +382,8 @@ a {
 .panel-source {
   margin-top: var(--space-6);
   padding-top: var(--space-3);
-  border-top: 2px solid var(--glacier-deep);
-  color: var(--slate);
+  border-top: 2px solid var(--line);
+  color: var(--muted);
   font-size: var(--size-small);
 }
 
@@ -347,18 +395,25 @@ a {
   margin: var(--space-2) 0;
 }
 
-.error-note button {
-  padding: 6px 14px;
+/* Buttons that do something (not links): ink pills */
+.error-note button,
+.locate__button {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-6);
   border: 0;
-  border-radius: var(--sign-radius);
-  background: var(--signpost-blue);
-  color: var(--white);
-  font: 600 var(--size-body) / 1.2 var(--font-sign);
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--panel);
+  font: 500 var(--size-body) / 1.2 var(--font);
   cursor: pointer;
 }
 
-/* ---------- Map signs ---------- */
-/* Leaflet places a 0x0 box on the resort; the dot, post and sign hang off it */
+.side .error-note {
+  padding: 0 var(--space-6);
+}
+
+/* ---------- Map labels ---------- */
+/* Leaflet places a 0x0 box on the resort; the dot and the name pill hang off it */
 .map-marker-icon {
   overflow: visible;
 }
@@ -368,70 +423,64 @@ a {
 }
 
 .map-marker {
-  --sign-bg: var(--lift-hut);
-  --sign-fg: var(--white);
-  --sign-edge: inset 0 0 0 2px var(--sign-bg), inset 0 0 0 3px rgb(255 255 255 / 0.85);
+  --pill-bg: var(--label);
+  --pill-fg: var(--label-ink);
+  --pill-edge: var(--label-edge);
   position: absolute;
   top: 0;
   left: 0;
 }
 
 .map-marker--open {
-  --sign-bg: var(--open-green);
-}
-
-.map-marker--unknown,
-.map-marker--stale,
-.map-marker--none {
-  --sign-bg: var(--white);
-  --sign-fg: var(--lift-hut);
-  --sign-edge: inset 0 0 0 1.5px var(--lift-hut);
+  --pill-bg: var(--label-open);
+  --pill-fg: var(--label-open-ink);
+  --pill-edge: var(--label-open);
 }
 
 .map-marker__dot {
   position: absolute;
-  top: -5px;
-  left: -5px;
-  width: 10px;
-  height: 10px;
+  top: -7px;
+  left: -7px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  background: var(--sign-bg);
-  box-shadow:
-    0 0 0 1.5px var(--lift-hut),
-    0 0 0 3px var(--white);
+  background: var(--map-land);
+  box-shadow: inset 0 0 0 2.5px var(--closed);
 }
 
-.map-marker__post {
-  position: absolute;
-  background: var(--lift-hut);
+.map-marker--open .map-marker__dot {
+  background: var(--open);
+  box-shadow: inset 0 0 0 1.5px var(--open-ring);
+}
+
+.map-marker--closed .map-marker__dot {
+  background: var(--closed);
+  box-shadow: none;
 }
 
 .map-marker__sign {
   position: absolute;
-  height: 24px;
-  padding: 0 8px;
-  border-radius: var(--sign-radius);
-  background: var(--sign-bg);
-  box-shadow: var(--sign-edge);
-  color: var(--sign-fg);
-  font: 600 0.9375rem / 24px var(--font-sign);
+  height: 26px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--pill-bg);
+  box-shadow:
+    inset 0 0 0 1px var(--pill-edge),
+    0 2px 8px var(--shadow);
+  color: var(--pill-fg);
+  font: 600 0.9375rem / 26px var(--font);
   white-space: nowrap;
   cursor: pointer;
 }
 
-.map-marker--right .map-marker__sign { top: -12px; left: 12px; }
-.map-marker--left .map-marker__sign { top: -12px; right: 12px; }
+.map-marker--right .map-marker__sign { top: -13px; left: 12px; }
+.map-marker--left .map-marker__sign { top: -13px; right: 12px; }
 .map-marker--above .map-marker__sign { bottom: 12px; left: 0; transform: translateX(-50%); }
 .map-marker--below .map-marker__sign { top: 12px; left: 0; transform: translateX(-50%); }
 
-.map-marker--right .map-marker__post { top: -1px; left: 5px; width: 7px; height: 2px; }
-.map-marker--left .map-marker__post { top: -1px; right: 5px; width: 7px; height: 2px; }
-.map-marker--above .map-marker__post { bottom: 5px; left: -1px; width: 2px; height: 7px; }
-.map-marker--below .map-marker__post { top: 5px; left: -1px; width: 2px; height: 7px; }
-
 .map-marker.is-selected .map-marker__sign,
 .map-marker-icon:focus-visible .map-marker__sign {
-  outline: 3px solid var(--signpost-blue);
+  outline: 3px solid var(--selected);
   outline-offset: 2px;
 }
 
@@ -449,7 +498,7 @@ a {
   width: 128px;
   height: 96px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(197 220 239 / 0.9), rgb(197 220 239 / 0));
+  background: radial-gradient(closest-side, var(--fog), transparent);
   overflow: hidden;
 }
 
@@ -460,8 +509,8 @@ a {
   width: var(--size);
   height: var(--size);
   border-radius: 50%;
-  background: var(--white);
-  box-shadow: 0 0 1.5px 0.5px rgb(31 95 168 / 0.55);
+  background: #fff;
+  box-shadow: 0 0 1.5px 0.5px var(--shadow);
   animation: fall var(--duration) linear var(--delay) infinite;
 }
 
@@ -487,7 +536,7 @@ a {
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background: var(--glacier);
+  background: linear-gradient(var(--sky-top), var(--sky-middle) 60%, var(--sky-bottom));
 }
 
 .loading-scene {
@@ -508,7 +557,7 @@ a {
   bottom: 0;
   left: 0;
   height: var(--slope-height);
-  background: var(--white);
+  background: var(--slope);
   clip-path: polygon(0 16%, 100% 0, 100% 100%, 0 100%);
 }
 
@@ -519,7 +568,8 @@ a {
   left: var(--space-4);
   max-width: 34ch;
   margin: 0 auto;
-  font: 500 var(--size-title) / 1.4 var(--font-body);
+  color: var(--ink);
+  font: 500 var(--size-title) / 1.4 var(--font);
   text-align: center;
 }
 
@@ -589,20 +639,9 @@ a {
   padding: 0 var(--space-3);
 }
 
-/* ---------- Location (plain on purpose; redone in the design session, D22) ---------- */
+/* ---------- Location ---------- */
 .locate {
-  padding: var(--space-2) var(--space-2) var(--space-3);
-  border-bottom: 1px solid var(--glacier-deep);
-}
-
-.locate__button {
-  padding: 6px 14px;
-  border: 0;
-  border-radius: var(--sign-radius);
-  background: var(--signpost-blue);
-  color: var(--white);
-  font: 600 var(--size-body) / 1.2 var(--font-sign);
-  cursor: pointer;
+  padding: var(--space-2) var(--space-6) 0;
 }
 
 .locate__button:disabled {
@@ -617,5 +656,5 @@ a {
 
 .panel-distance {
   margin: calc(-1 * var(--space-2)) 0 var(--space-3);
-  color: var(--slate);
+  color: var(--muted);
 }

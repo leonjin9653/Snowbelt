@@ -1,29 +1,118 @@
-/* The design system: every colour and type size the app uses. Change them here. */
+/* The design system: every colour and size the app uses. Change them here.
+   Colours are "Lake Bled mist" (D23). Day is the default; night starts at sunset
+   (lib/daylight.js sets data-theme="night" on <html>). */
 :root {
-  /* Colour */
-  --snowpack: #fafcfe;         /* page, map surround */
-  --glacier: #dcebf7;          /* list and panel background */
-  --glacier-deep: #c5dcef;     /* hover and dividers on glacier */
-  --signpost-blue: #1f5fa8;    /* wordmark, links, selection, focus. Never a status. */
-  --open-green: #1e7a46;       /* open */
-  --lift-hut: #2b3138;         /* text, closed */
-  --slate: #4f5a66;            /* secondary text */
-  --white: #ffffff;
+  color-scheme: light;
 
-  /* Type */
-  --font-sign: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --font-body: 'Barlow', system-ui, sans-serif;
+  /* Panel, sheet and text */
+  --panel: #f7f6fd;
+  --ink: #1d2752;            /* main text, resort name, focus ring */
+  --muted: #525d88;          /* secondary text */
+  --line: #dcdff2;           /* dividers */
+  --hover: #ebe9f8;
+  --shadow: rgba(40, 52, 110, 0.22);
+
+  /* Gold means open, and nothing else */
+  --open: #ffb54d;           /* dot */
+  --open-ring: #1d2752;
+  --closed: #8b95bd;         /* solid dot; also the ring of the hollow "no report" dot */
+
+  /* Map labels */
+  --label-open: #ffc164;
+  --label-open-ink: #1d2752;
+  --label: #ffffff;
+  --label-ink: #3c4775;
+  --label-edge: #b9c1e2;
+  --selected: #1d2752;       /* outline round the selected label */
+
+  /* Sky header (sky-header.svg) */
+  --sky-top: #6f93e6;
+  --sky-middle: #b9b6ea;
+  --sky-bottom: #efd9e6;
+  --ridge-far: #c3c2ea;
+  --ridge-middle: #98a6dc;
+  --ridge-near: #5f74b6;
+  --mist: #f1effb;
+  --stars: 0;
+
+  /* Name on the sky header, and the snow lying on it */
+  --name-open: #1b2450;
+  --name: #1b2450;
+  --name-snow: #ffffff;
+  --name-snow-shade: #c6cbee;
+
+  /* The sky behind the words-to-snow change: darker, so white flakes show up */
+  --gust-top: #5a80da;
+  --gust-middle: #7f92de;
+  --gust-bottom: #a99cd6;
+
+  /* Map weather */
+  --map-land: #e3e7f8;       /* target colours for the tinted CARTO map */
+  --map-water: #a4b8ec;
+  --fog: #e6e4f8;
+  --fog-light: #ffffff;
+  --glow: 0;                 /* pin glow and aurora: off by day */
+  --slope: #ffffff;          /* loading screen hill */
+
+  /* Type: Jost, in sentence case */
+  --font: 'Jost Variable', 'Jost', 'Century Gothic', system-ui, sans-serif;
   --size-small: 0.875rem;  /* 14px */
   --size-body: 1rem;       /* 16px */
   --size-title: 1.25rem;   /* 20px */
   --size-display: 1.75rem; /* 28px */
 
   /* Shape and space */
-  --sign-radius: 3px;
+  --radius-pill: 999px;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
   --space-6: 1.5rem;
   --list-width: 380px;
+}
+
+:root[data-theme='night'] {
+  color-scheme: dark;
+
+  --panel: #171d42;
+  --ink: #f3f1fc;
+  --muted: #b5bbde;
+  --line: #2b3365;
+  --hover: #222a56;
+  --shadow: rgba(5, 8, 28, 0.5);
+
+  --open: #ffc164;
+  --open-ring: #ffc164;
+  --closed: #8f99c9;
+
+  --label-open: #171d42;
+  --label-open-ink: #ffd596;
+  --label: #171d42;
+  --label-ink: #cdd2ee;
+  --label-edge: #3b4579;
+  --selected: #ffffff;
+
+  --sky-top: #10163a;
+  --sky-middle: #343c7c;
+  --sky-bottom: #8a7db8;
+  --ridge-far: #4c5290;
+  --ridge-middle: #2f3870;
+  --ridge-near: #1c2452;
+  --mist: #6a6cae;
+  --stars: 1;
+
+  --name-open: #ffc873;
+  --name: #cfd3f0;
+  --name-snow-shade: #a9b0de;
+
+  --gust-top: #10163a;
+  --gust-middle: #343c7c;
+  --gust-bottom: #6d64a8;
+
+  --map-land: #27305c;
+  --map-water: #141b40;
+  --fog: #5b61a0;
+  --fog-light: #8d90cc;
+  --glow: 1;
+  --slope: #c9cdec;
 }
