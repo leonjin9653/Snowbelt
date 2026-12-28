@@ -15,6 +15,7 @@ import { useDistances } from './lib/useDistances.js'
 import { playSnowTransition } from './lib/snowTransition.js'
 import { useMediaQuery } from './lib/useMediaQuery.js'
 import { useReducedMotion } from './lib/useReducedMotion.js'
+import { useRoute } from './lib/useRoute.js'
 import {
   readHidden,
   readNoteHidden,
@@ -37,6 +38,7 @@ export default function App() {
   const [loadedAt, setLoadedAt] = useState(0)
   const [selectedSlug, select] = useSelectedSlug()
   const [location, locate] = useDistances(resorts)
+  const { route } = useRoute(location.origin, selectedSlug)
   // The first-visit loading screen: 'loading', then 'fog' once data arrives, then 'done'
   const [intro, setIntro] = useState('loading')
   const reduced = useReducedMotion()
@@ -177,6 +179,8 @@ export default function App() {
               selectedSlug={selectedSlug}
               onSelect={choose}
               phone={phone}
+              origin={location.origin}
+              route={route}
             />
           )}
           {resorts && <LocateButton status={location.status} onLocate={locateFromButton} />}
@@ -208,6 +212,7 @@ export default function App() {
               summary={summary}
               refreshedAt={loadedAt}
               distance={location.distances?.[selectedSlug]}
+              route={route}
               onClose={() => choose(null)}
               onHome={() => choose(null)}
             />

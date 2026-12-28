@@ -1272,7 +1272,43 @@ a:hover {
   }
 }
 
-.panel-distance {
-  margin: calc(-1 * var(--space-2)) 0 var(--space-3);
+/* Getting there: drive time and distance, and that traffic isn't counted */
+.trip {
+  margin: 0 0 var(--space-4);
+}
+
+.trip__main {
+  margin: 0;
+  font-weight: 600;
+}
+
+.trip__note {
+  margin: 2px 0 0;
   color: var(--muted);
+  font-size: var(--size-small);
+}
+
+/* The road line draws itself from the visitor towards the resort */
+.route-draw {
+  stroke-dasharray: 1;
+  animation: route-draw 0.9s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes route-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+.leaflet-tooltip.about-here {
+  padding: 2px 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--panel);
+  box-shadow: 0 2px 8px var(--shadow);
+  color: var(--ink);
+  font: 500 0.8125rem / 1.6 var(--font);
+}
+
+.leaflet-tooltip.about-here::before {
+  display: none;
 }

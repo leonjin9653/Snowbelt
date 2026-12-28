@@ -322,3 +322,12 @@ With two weeks to Jan 11 and classes starting the week of Jan 5, Leon set the re
 - **Design:** a back-and-forth design session with the Impeccable plugin, after drive times, until the site looks good to Leon's standards, not plain or boring. Impeccable then reviews every frontend branch.
 
 **Why:** The deadline is fixed, and the holiday week has the most time, so the heavy work goes there. Drive times come before the design session, so the redesign can include their UI instead of building it twice. The design work is protected because Leon wants the site to look good, not just work. The resort pages can ship right after Jan 11, and Blue Mountain is the riskiest adapter (D10), so those two go first if time runs short.
+
+### D25. Road route to the open resort ✅ (Dec 28, 2026)
+
+- **What:** once a visitor has turned location on, opening a resort draws the road route on the map from a soft "You're about here" circle to the resort. The panel says the drive time and road distance, and "Estimated drive time. Traffic isn't counted."
+- **How:** a new `GET /route?lat=&lng=&resort=slug` asks OpenRouteService's directions service for the driving route. It uses the same key and service as drive times (D7). The point is rounded to 2 decimals (about 1 km) before use and never stored, and the same southern Ontario box applies. The line is thinned with Douglas–Peucker (about 30 m) to a few hundred points. The CDN shares each answer for a day per rounded point and resort, which keeps us well inside ORS's free limit (about 2,000 routes a day). If ORS fails, the panel falls back to the drive time from `/drive-times` and no line is drawn.
+- **Map view:** the map doesn't zoom or pan to fit the route (Leon's choice). It only follows the resort as before.
+- **Options considered:** a straight dashed line (no new endpoint, but it doesn't follow roads), and calling ORS from the browser (it would expose the key). Leon chose the backend route.
+
+**Why:** "How far, and how long to drive?" is the day-tripper's real question, and the road line answers it at a glance. Traffic isn't modelled by ORS's free service, so the note says so plainly.

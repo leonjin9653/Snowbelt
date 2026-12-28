@@ -4,9 +4,9 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from app import drive_times, queries
+from app import driving_route, drive_times, queries
 from app.database import get_conn, pool
-from app.models import DriveTimes, ResortDetail, ResortListItem
+from app.models import DriveTimes, DrivingRoute, ResortDetail, ResortListItem
 
 
 @asynccontextmanager
@@ -48,7 +48,7 @@ async def cache_headers(request: Request, call_next):
         response.headers["Cache-Control"] = "no-store"
     elif path.startswith("/resorts"):
         response.headers["Cache-Control"] = RESORTS_CACHE_CONTROL
-    elif path == "/drive-times":
+    elif path in ("/drive-times", "/route"):
         response.headers["Cache-Control"] = DRIVE_TIMES_CACHE_CONTROL
     else:
         response.headers["Cache-Control"] = "no-store"
@@ -101,3 +101,27 @@ def get_drive_times(
         # 502: the problem is upstream. The site falls back to straight-line distance.
         raise HTTPException(status_code=502, detail="Drive times are unavailable right now")
     return {"latitude": lat, "longitude": lng, "resorts": times}
+
+
+@app.get("/route", response_model=DrivingRoute)
+def get_route(
+    lat: float = Query(ge=LAT_RANGE[0], le=LAT_RANGE[1], description="Latitude, rounded to 2 decimals"),
+    lng: float = Query(ge=LNG_RANGE[0], le=LNG_RANGE[1], description="Longitude, rounded to 2 decimals"),
+    resort: str = Query(description="The resort's slug"),
+    conn=Depends(get_conn),
+):
+    """The road route by car from a point to one resort, with its time and distance (D25).
+
+    Rounded to 2 decimals (about 1 km) first, like /drive-times, and never stored.
+    Traffic isn't considered: ORS times assume normal road speeds.
+    """
+    lat, lng = round(lat, 2), round(lng, 2)
+    point = next((r for r in queries.resort_points(conn) if r["slug"] == resort), None)
+    if point is None:
+        raise HTTPException(status_code=404, detail=f"No active resort with slug '{resort}'")
+    try:
+        route = driving_route.driving_route(lat, lng, point)
+    except driving_route.RouteUnavailable:
+        # 502: the problem is upstream. The site still shows the drive time it has.
+        raise HTTPException(status_code=502, detail="The route is unavailable right now")
+    return {"latitude": lat, "longitude": lng, "slug": resort, **route}

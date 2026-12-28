@@ -42,3 +42,16 @@ export function fetchResort(slug) {
 export function fetchDriveTimes(lat, lng) {
   return getJson(`/drive-times?lat=${lat}&lng=${lng}`)
 }
+
+// The road route from a rounded point to one resort (D25). Kept for the visit, so
+// clicking back and forth between resorts doesn't ask again.
+const routes = new Map()
+export function fetchRoute(lat, lng, slug) {
+  const key = `${lat},${lng},${slug}`
+  if (!routes.has(key)) {
+    const promise = getJson(`/route?lat=${lat}&lng=${lng}&resort=${encodeURIComponent(slug)}`)
+    promise.catch(() => routes.delete(key)) // a failure can be tried again later
+    routes.set(key, promise)
+  }
+  return routes.get(key)
+}

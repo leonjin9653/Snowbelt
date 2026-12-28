@@ -54,3 +54,15 @@ export function distanceRank(distance) {
   if (distance.km != null) return distance.km
   return Infinity
 }
+
+// The panel's trip line: "1 h 34 min drive, 199 km by road", or the straight-line
+// fallback "About 95 km away in a straight line". null when there's nothing to say.
+export function tripText(trip) {
+  if (!trip) return null
+  if (trip.minutes != null) {
+    const km = trip.km == null ? '' : `, ${Math.round(trip.km)} km by road`
+    return `${formatDrive(trip.minutes)}${km}`
+  }
+  if (trip.km != null) return `About ${Math.round(trip.km)} km away in a straight line`
+  return null
+}

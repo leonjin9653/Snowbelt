@@ -99,3 +99,13 @@ class DriveTimes(BaseModel):
     latitude: float
     longitude: float
     resorts: dict[str, DriveTime]
+
+
+class DrivingRoute(BaseModel):
+    """GET /route: the road route by car from the rounded starting point to one resort."""
+    latitude: float
+    longitude: float
+    slug: str
+    minutes: int
+    km: float
+    line: list[tuple[float, float]]  # [latitude, longitude] points along the road
