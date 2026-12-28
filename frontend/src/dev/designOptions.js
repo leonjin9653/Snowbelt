@@ -2,7 +2,15 @@
 // The first option of each is what a production build would use.
 import { useSyncExternalStore } from 'react'
 
-export const DESIGN_OPTIONS = {}
+export const DESIGN_OPTIONS = {
+  snowReach: {
+    label: 'Snow around resorts',
+    options: [
+      ['180px', 'Small'],
+      ['260px', 'Larger'],
+    ],
+  },
+}
 
 const EVENT = 'design-option'
 const storageKey = (name) => `snowbelt-design:${name}`

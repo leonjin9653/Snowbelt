@@ -568,19 +568,24 @@ a:hover {
   pointer-events: none;
 }
 
-/* A soft patch of falling snow centred on the resort */
+/* Extra snow around a resort where it is snowing now (SnowLayer.jsx). Bigger, faster
+   flakes than the gentle snow over the map, in a soft-edged patch (the mask fades the
+   edge, so it's never a hard circle). The size is set on .map-frame (--snow-reach). */
 .snowfall {
-  --fall: 96px;
+  --w: var(--snow-reach, 180px);
+  --fall: calc(var(--w) * 0.75);
   position: absolute;
-  top: -48px;
-  left: -64px;
-  width: 128px;
-  height: 96px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--fog), transparent);
+  top: calc(var(--w) * -0.375);
+  left: calc(var(--w) * -0.5);
+  width: var(--w);
+  height: calc(var(--w) * 0.75);
   overflow: hidden;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--fog) 70%, transparent), transparent);
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent);
 }
 
+/* Same look as the flakes in the gentle snow tiles: white with a blue-grey edge */
 .flake {
   position: absolute;
   top: -6px;
@@ -589,7 +594,7 @@ a:hover {
   height: var(--size);
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 0 1.5px 0.5px var(--shadow);
+  box-shadow: 0 0 0 0.8px rgb(90 109 184 / 0.6);
   animation: fall var(--duration) linear var(--delay) infinite;
 }
 

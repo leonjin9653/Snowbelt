@@ -14,6 +14,11 @@ import { startThemeClock } from './lib/theme.js'
 
 startThemeClock()
 
+// Pause the falling snow and the aurora while the tab is hidden (effects.css)
+document.addEventListener('visibilitychange', () => {
+  document.documentElement.toggleAttribute('data-tab-hidden', document.hidden)
+})
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ErrorBoundary>

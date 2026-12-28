@@ -4,7 +4,7 @@ import { Marker } from 'react-leaflet'
 import { flakesHtml } from '../lib/flakes.js'
 import { snowIntensity, weatherIsStale } from '../lib/format.js'
 
-const FLAKES = { light: 8, moderate: 16, heavy: 30 }
+const FLAKES = { light: 14, moderate: 26, heavy: 44 }
 
 function snowIcon(intensity) {
   return L.divIcon({
@@ -14,7 +14,8 @@ function snowIcon(intensity) {
   })
 }
 
-// Falling snow around every resort where the latest hour of weather has snowfall.
+// Extra falling snow around every resort where the latest hour of weather has snowfall,
+// on top of the gentle snow over the whole map (MapWeather.jsx).
 // Only shows snow we have data for: our own Open-Meteo observations, and only
 // while that hour is recent (an old reading isn't "snowing now").
 export function SnowLayer({ resorts }) {
