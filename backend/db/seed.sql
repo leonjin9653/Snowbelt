@@ -37,8 +37,8 @@ VALUES
      NULL, 'https://www.chicopee.ca/plan-a-day'),
     -- Boler: centroid of the 21 OSM lifts and pistes (the OSM resort polygon centroid is about 330 m south, over parking and fields).
     ('boler', 'Boler Mountain', 42.9431484, -81.3400044,
-     'https://www.bolermountain.com/', NULL,
-     NULL, 'https://www.bolermountain.com/day-tickets/'),
+     'https://www.bolermountain.com/', 'https://www.bolermountain.com/trailmap/',
+     'boler', 'https://www.bolermountain.com/day-tickets/'),
     -- Glen Eden: centroid of the OSM landuse=winter_sports polygon (way 1254861406).
     ('glen-eden', 'Glen Eden', 43.5040492, -79.9442483,
      'https://gleneden.on.ca/', 'https://gleneden.on.ca/at-glen-eden/slope-conditions/',
