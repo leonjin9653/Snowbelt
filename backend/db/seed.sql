@@ -46,7 +46,7 @@ VALUES
     -- Lakeridge: centroid of the OSM landuse=winter_sports polygon (way 1266092792).
     ('lakeridge', 'Ski Lakeridge', 44.0299160, -79.0600163,
      'https://ski-lakeridge.com/', 'https://ski-lakeridge.com/skiing-snowboarding/trail-status/',
-     NULL, 'https://ski-lakeridge.com/skiing-snowboarding/hours-ticket-prices/'),
+     'lakeridge', 'https://ski-lakeridge.com/skiing-snowboarding/hours-ticket-prices/'),
     -- Dagmar: centroid of the 26 OSM lifts and pistes; OSM resort node 2633885388 is 170 m away.
     ('dagmar', 'Dagmar Ski Resort', 44.0102663, -79.0583747,
      'https://www.skidagmar.com/', 'https://www.skidagmar.com/trailmap/',
