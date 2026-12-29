@@ -8,12 +8,11 @@ const DOWN_SHOWS = 118 // the header's height when the sheet is down
 const TAP_PX = 6
 const FLICK = 0.5 // px per ms; faster than this, a drag counts as a flick
 
+// Always in order (full <= half <= down), even on a very short screen
 export function stopTops(screenHeight, safeBottom = 0) {
-  return {
-    full: FULL_TOP,
-    half: Math.round(screenHeight * HALF_SHARE),
-    down: screenHeight - DOWN_SHOWS - safeBottom,
-  }
+  const down = Math.max(FULL_TOP, screenHeight - DOWN_SHOWS - safeBottom)
+  const half = Math.min(down, Math.max(FULL_TOP, Math.round(screenHeight * HALF_SHARE)))
+  return { full: FULL_TOP, half, down }
 }
 
 export function clampTop(top, tops) {

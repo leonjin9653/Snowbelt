@@ -88,6 +88,14 @@ export function BottomSheet({ phone, stop, onStop, children }) {
     setTimeout(() => window.removeEventListener('click', guard, { capture: true }), 0)
   }
 
+  // The browser took the gesture over (or the pointer vanished). Its position then is
+  // often 0, so don't settle from it: go back to where the sheet was.
+  const onPointerCancel = (event) => {
+    if (drag.current?.id !== event.pointerId) return
+    drag.current = null
+    setDragTop(null)
+  }
+
   const top = dragTop ?? tops[stop]
   const expanded = stop === 'full'
 
@@ -99,7 +107,7 @@ export function BottomSheet({ phone, stop, onStop, children }) {
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
+      onPointerCancel={onPointerCancel}
     >
       <button
         type="button"
