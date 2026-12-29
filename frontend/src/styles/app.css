@@ -159,7 +159,8 @@ a:hover {
    stretching the row (and the page) past the screen. */
 .layout {
   display: grid;
-  grid-template-columns: var(--list-width) minmax(0, 1fr);
+  /* A wide sidebar never squeezes the map below 360px on a narrow desktop window */
+  grid-template-columns: min(var(--list-width), calc(100vw - 360px)) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
   grid-template-areas: 'side map';
   min-height: 0;

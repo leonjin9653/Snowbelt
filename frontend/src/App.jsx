@@ -52,13 +52,10 @@ export default function App() {
     setSideHidden(hidden)
     saveHidden(hidden)
   }, [])
-  const endResize = useCallback(
-    (active) => {
-      setResizing(active)
-      if (!active) saveWidth(sideWidth)
-    },
-    [sideWidth],
-  )
+  // Remembered once it settles: after a drag ends, or after each arrow-key step
+  useEffect(() => {
+    if (!resizing) saveWidth(sideWidth)
+  }, [sideWidth, resizing])
   const [noteHidden, setNoteHidden] = useState(readNoteHidden)
   // The snowman asks on every visit: the location itself is never saved either
   const [snowmanAsked, setSnowmanAsked] = useState(false)
@@ -228,7 +225,7 @@ export default function App() {
             width={sideWidth}
             hidden={sideHidden}
             onWidth={setSideWidth}
-            onResizing={endResize}
+            onResizing={setResizing}
             onHidden={hideSide}
           />
         )}
