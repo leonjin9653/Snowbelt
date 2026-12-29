@@ -28,9 +28,16 @@ export function straightLineDistances(resorts, lat, lng) {
   )
 }
 
+// "12 km", or "under 1 km" rather than "0 km" when you're nearly there
+function kmText(km) {
+  return km < 0.5 ? 'under 1 km' : `${Math.round(km)} km`
+}
+
 // "50 min drive", "1 h 25 min drive", "2 h drive"; null when unknown
 export function formatDrive(minutes) {
-  if (minutes == null) return null
+  if (minutes == null || !Number.isFinite(minutes)) return null
+  minutes = Math.round(minutes)
+  if (minutes < 1) return 'Under 1 min drive'
   if (minutes < 60) return `${minutes} min drive`
   const h = Math.floor(minutes / 60)
   const m = minutes % 60
@@ -41,7 +48,7 @@ export function formatDrive(minutes) {
 export function formatDistance(distance) {
   if (!distance) return null
   if (distance.minutes != null) return formatDrive(distance.minutes)
-  if (distance.km != null) return `${Math.round(distance.km)} km away`
+  if (distance.km != null) return `${kmText(distance.km)} away`
   return null
 }
 
@@ -60,9 +67,10 @@ export function distanceRank(distance) {
 export function tripText(trip) {
   if (!trip) return null
   if (trip.minutes != null) {
-    const km = trip.km == null ? '' : `, ${Math.round(trip.km)} km by road`
+    const km = trip.km == null ? '' : `, ${kmText(trip.km)} by road`
     return `${formatDrive(trip.minutes)}${km}`
   }
-  if (trip.km != null) return `About ${Math.round(trip.km)} km away in a straight line`
+  if (trip.km != null && trip.km < 0.5) return 'Under 1 km away in a straight line'
+  if (trip.km != null) return `About ${kmText(trip.km)} away in a straight line`
   return null
 }

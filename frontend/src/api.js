@@ -28,7 +28,11 @@ export function prefetchResort(slug) {
   const hit = early.get(slug)
   if (hit && Date.now() - hit.at < EARLY_MS) return
   const promise = getJson(`/resorts/${encodeURIComponent(slug)}`)
-  promise.catch(() => {}) // the panel reports errors when it reads this
+  // The panel reports the error when it reads this; forget a failed request, so the
+  // panel's "Try again" really asks again instead of getting the same failure back
+  promise.catch(() => {
+    if (early.get(slug)?.promise === promise) early.delete(slug)
+  })
   early.set(slug, { promise, at: Date.now() })
 }
 
