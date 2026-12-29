@@ -123,3 +123,20 @@ def get_forecast(conn, resort_id: int) -> list[dict]:
 
 def resort_points(conn) -> list[dict]:
     return conn.execute(RESORT_POINTS_SQL).fetchall()
+
+
+# When did each scheduled job last save something? (GET /health/freshness, D21)
+# Each sub-SELECT returns one value, so the query returns one row. max() over zero
+# rows gives NULL, which the endpoint treats as "never ran". The hourly weather job
+# upserts, and the upsert rewrites fetched_at, so even a run that only refreshed
+# existing hours moves max(fetched_at) forward.
+FRESHNESS_SQL = """
+SELECT
+    (SELECT max(fetched_at) FROM weather_observations WHERE NOT is_forecast) AS observations,
+    (SELECT max(fetched_at) FROM weather_observations WHERE is_forecast)     AS forecast,
+    (SELECT max(scraped_at) FROM snow_reports)                               AS snow_reports
+"""
+
+
+def latest_runs(conn) -> dict:
+    return conn.execute(FRESHNESS_SQL).fetchone()

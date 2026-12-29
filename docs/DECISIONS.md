@@ -352,3 +352,14 @@ A one-request-per-page check on Dec 29 showed the October audit was out of date:
 - **Order change versus D22 (Leon):** these adapters came right after Glen Eden and Dagmar, then the missed-run alert, then Blue Mountain, then resort pages.
 
 **Why:** more hills with real data on the map is worth more than any other remaining feature, and the plain-HTML ones cost about an hour each. Every adapter has fixture-only tests, and a test checks that each one has a `seed.sql` row naming it.
+
+### D21. Missed-run alert ✅ (Dec 29, 2026)
+
+*Referenced on the roadmap since Dec 28 but never written down; recorded here with what was built.*
+
+- **What:** `GET /health/freshness` reports, for each scheduled job, when it last saved a row: hourly weather observations (`max(fetched_at)`), the 6-hourly forecast, and snow reports (`max(scraped_at)`). It returns 200 when each is within its limit and 503 when one isn't, naming it. A fourth cron-job.org job calls it hourly and emails Leon on a failure.
+- **Limits (Leon):** observations 3 h, forecast 13 h (added on Dec 29; the roadmap had only the other two), snow reports 24 h. Scrapes run 3 times a day with a 15-hour overnight gap, so 24 h never fires for one skipped run. A tighter 18 h was considered and turned down.
+- **Scope:** the newest row across all hills, so it answers "did the job run?". A single hill failing already turns its run red and emails Leon (D15), so the alert doesn't repeat that.
+- **How:** one read-only query with three `max()` lookups, run as the existing read-only API role, so no new grants are needed. The answer is never cached, so an alert never sees an old "ok". A query error answers 503; if the database can't be reached at all, the API answers 500, which also counts as a failure at cron-job.org.
+
+**Why:** a scheduler outage (cron-job.org down, an expired token, a workflow GitHub turned off) makes no red run and no email; the map just goes stale. Checking the data itself catches every cause at once, for one endpoint and a free cron job.

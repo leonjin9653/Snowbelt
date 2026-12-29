@@ -1,12 +1,13 @@
 import os
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from urllib.parse import urlencode
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 
-from app import driving_route, drive_times, queries
+from app import driving_route, drive_times, freshness, queries
 from app.database import get_conn, pool
 from app.models import DriveTimes, DrivingRoute, ResortDetail, ResortListItem
 
@@ -60,6 +61,23 @@ async def cache_headers(request: Request, call_next):
 @app.api_route("/health", methods=["GET", "HEAD"])  # some uptime monitors send HEAD
 def health():
     return {"status": "ok"}
+
+
+@app.api_route("/health/freshness", methods=["GET", "HEAD"])
+def health_freshness(conn=Depends(get_conn)):
+    """200 when every scheduled job saved data recently, 503 when one has stopped (D21).
+
+    A cron-job.org job calls this hourly and emails Leon on any non-2xx answer.
+    Never cached (see cache_headers): an alert must not see an old "ok".
+    """
+    try:
+        newest = queries.latest_runs(conn)
+    except Exception as e:  # the database answered badly: also worth an email
+        return JSONResponse(status_code=503,
+                            content={"status": "error", "detail": type(e).__name__})
+    ok, checks = freshness.freshness(dict(newest), datetime.now(timezone.utc))
+    return JSONResponse(status_code=200 if ok else 503,
+                        content={"status": "ok" if ok else "stale", "checks": checks})
 
 
 @app.get("/resorts", response_model=list[ResortListItem])

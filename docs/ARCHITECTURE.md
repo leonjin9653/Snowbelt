@@ -79,6 +79,8 @@ Neither writes a snow report, so bad data never replaces good data. If any resor
 
 **Scheduler:** cron-job.org (since Dec 27, 2026) calls each workflow's `workflow_dispatch` API on schedule, with a fine-grained GitHub token that can only run Actions on this repo; the jobs themselves run in GitHub Actions (D14, D15). GitHub's own cron is best-effort and dropped many runs, so the repository variable `EXTERNAL_SCHEDULER` is `true` and the workflows skip their own cron runs. Setting it back to `false` (or deleting it) makes GitHub's cron the fallback again. A workflow never runs twice at once (a `concurrency` group), and the workflows can only read the repo.
 
+**Missed-run alert (D21):** a failing hill turns its run red, and GitHub emails Leon (D15). A run that never starts can't turn red, so a fourth cron-job.org job calls `GET https://snowbelt-api.vercel.app/health/freshness` every hour at :17 and emails on any non-2xx answer. Setup at cron-job.org: Create cronjob → that URL, method GET, every hour at minute 17 → Notifications: "on failure" on, and "after N failures" at 1 or 2 → Save, then "Test run" and check it shows 200. The answer names the job that stopped, for example `"snow_reports": {"age_minutes": 1800, "limit_minutes": 1440, "ok": false}`.
+
 ## 2. Storage
 
 PostgreSQL, hosted on Neon (D13). Snow reports and forecast snapshots are kept, never overwritten. Weather observations have one row per resort per hour, refreshed if fetched again. History is the long-term asset.
@@ -127,6 +129,7 @@ scrape_runs                 -- one row per attempt, success or failure
 | Endpoint | Returns | Status |
 |---|---|---|
 | `GET /health` | `{"status": "ok"}` | Built |
+| `GET /health/freshness` | The missed-run alert (D21). For each scheduled job, the newest saved row's time, its age and its limit (observations 3 h, forecast 13 h, snow reports 24 h). 200 when all are within their limits; 503 with `"status": "stale"` when one isn't, or has no rows at all, and 503 `"error"` when the query fails. GET and HEAD, never cached | Built |
 | `GET /resorts` | All active resorts, each with `latest_report` and `weather` (the newest past hour), or `null` if there's none yet, plus `snowfall_24h_cm` (the sum of the past 24 hourly observations; `null` with no observations, `0` when none fell); for the map and list | Built |
 | `GET /resorts/{slug}` | Everything above, plus links, hours, notes and `forecast` (the newest forecast run's next 72 h); 404 for an unknown or inactive slug | Built |
 | `GET /drive-times?lat=&lng=` | Driving time and road distance from a point to every active resort, from OpenRouteService's matrix API at `api.heigit.org` (D7). The point is rounded to 2 decimals (~1 km) and never stored; points outside a southern Ontario box get 422; an ORS failure is 502, and the site falls back to straight-line km. Cached on the CDN for a day per rounded point, because the free plan allows 500 matrix requests | Built |
@@ -148,7 +151,7 @@ The `/resorts` responses carry `Cache-Control: public, max-age=0, s-maxage=300, 
 | Part | Choice | Note |
 |---|---|---|
 | Database | Neon (D13) | Running |
-| Scheduled jobs | GitHub Actions, triggered by cron-job.org (D14) | Running: three jobs at cron-job.org (scrape, observations, forecast), times in UTC. The token expires in May 2027; renew it before then |
+| Scheduled jobs | GitHub Actions, triggered by cron-job.org (D14) | Running: three jobs at cron-job.org (scrape, observations, forecast), times in UTC. A fourth job calls `/health/freshness` every hour and emails Leon when it fails. The token expires in May 2027; renew it before then |
 | Backend | Vercel function, Hobby plan, region `cle1` (D14) | Live at https://snowbelt-api.vercel.app (project `snowbelt-api`, root `backend/`). Every push to `main` redeploys. `DATABASE_URL` is a Vercel secret; `CORS_ORIGINS` lists snowbeltski.com, www, snowbelt.pages.dev and localhost |
 | Frontend | Cloudflare Pages (D14) | Live at https://snowbelt.pages.dev (project `snowbelt`, root `frontend/`, Node 22 from `.nvmrc`). `VITE_API_URL` and the production `VITE_CARTO_KEY` are set in Pages. snowbeltski.com and www are attached; DNS is on Cloudflare (registration stays at Namecheap) |
 
