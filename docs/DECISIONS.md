@@ -163,12 +163,6 @@ Blue Mountain's report is loaded from a third-party JSON feed (MTNPowder) using 
 - Keep this logic inside the Blue Mountain adapter only, so swapping to another approach later touches one file.
 - Revisit this decision if the site's terms say otherwise, or if Blue Mountain asks.
 
-**Update (Dec 29, 2026), when the adapter was built:** the token is no longer in Blue Mountain's page. The page's widget now loads a public config from `v4.mtnfeed.com` that holds it, so the adapter reads it from there at scrape time. The ground rules stay the same. The token travels in the feed URL, and this repo, its Actions logs and its raw-payload artifacts are public, so the adapter also:
-
-- replaces any feed error with a message that has no URL in it (an HTTP error's message includes the URL);
-- saves only the feed's reply as the raw payload, never the config, and strips the token if the reply ever echoes it;
-- keeps the token out of code, tests and fixtures, with a test that no fixture holds one.
-
 ### D9. Webcam terms of use 🟡
 
 Check each resort's terms before processing its feeds. Never store or publish identifiable images of people. Only publish counts.
