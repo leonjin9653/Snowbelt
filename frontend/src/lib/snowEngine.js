@@ -266,7 +266,17 @@ export class SnowField {
       if (!flakes || flakes.length !== p.count) {
         const random = randomFrom(p.key.length * 7919 + p.count)
         flakes = Array.from({ length: p.count }, () => patchFlake(random, p.radius * 2))
+        flakes.radius = p.radius
         this.patchFlakes.set(p.key, flakes)
+      }
+      if (flakes.radius !== p.radius) {
+        // The map zoomed: spread the same flakes over the patch's new size
+        const scale = p.radius / flakes.radius
+        for (const f of flakes) {
+          f.x *= scale
+          f.y *= scale
+        }
+        flakes.radius = p.radius
       }
       if (this.haze) {
         const glow = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius)

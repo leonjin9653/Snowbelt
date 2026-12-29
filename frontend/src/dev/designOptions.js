@@ -4,10 +4,11 @@ import { useSyncExternalStore } from 'react'
 
 export const DESIGN_OPTIONS = {
   snowReach: {
-    label: 'Snow around resorts',
+    label: 'Snow around resorts (radius)',
     options: [
-      ['180px', 'Small'],
-      ['260px', 'Larger'],
+      ['30', '30 km'],
+      ['20', '20 km'],
+      ['40', '40 km'],
     ],
   },
 }

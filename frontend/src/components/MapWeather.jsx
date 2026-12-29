@@ -13,6 +13,9 @@ import { SnowCanvas } from './SnowCanvas.jsx'
 const MAP_FLAKES = { light: 60, moderate: 130, heavy: 230 }
 const PATCH_FLAKES = { light: 40, moderate: 75, heavy: 120 }
 const PHONE_SHARE = 0.6 // fewer flakes on small screens
+// PATCH_FLAKES fill a patch this many px across its radius; smaller patches get fewer
+const PATCH_FULL_PX = 90
+const KM_PER_DEGREE_LAT = 111.32
 
 const PANE_EVENTS = 'move zoom zoomend viewreset resize'
 
@@ -54,16 +57,21 @@ export function MapWeather({ intensity, resorts, reach }) {
   const share = phone ? PHONE_SHARE : 1
   const snowing = useMemo(() => snowingNow(resorts), [resorts])
   // Where each patch sits on screen right now (the map may have moved)
+  // reach is a distance on the ground (km), so a patch grows and shrinks with the zoom
+  // like the map does; its flakes thin out with its area so a small patch isn't crammed
   const getPatches = useCallback(
     () =>
       snowing.map(({ resort, intensity: patch }) => {
         const at = map.latLngToContainerPoint([resort.latitude, resort.longitude])
+        const edge = map.latLngToContainerPoint([resort.latitude + reach / KM_PER_DEGREE_LAT, resort.longitude])
+        const radius = Math.max(4, at.y - edge.y)
+        const area = Math.min(1, (radius / PATCH_FULL_PX) ** 2)
         return {
           key: resort.slug,
           x: at.x,
           y: at.y,
-          radius: reach / 2,
-          count: Math.round(PATCH_FLAKES[patch] * share),
+          radius,
+          count: Math.max(3, Math.round(PATCH_FLAKES[patch] * share * area)),
         }
       }),
     [snowing, map, reach, share],
