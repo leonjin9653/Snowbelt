@@ -194,9 +194,17 @@ export class SnowField {
     this.canvas.style.width = `${width}px`
     this.canvas.style.height = `${height}px`
     this.g.setTransform(ratio, 0, 0, ratio, 0, 0)
+    // Keep each flake where it was, in proportion. From a 0 x 0 area (a parent that was
+    // hidden or not laid out yet) there's no proportion to keep: scatter them afresh.
+    // Without this, 0 / 0 turns every position into NaN and that snow never comes back.
     for (const f of this.flakes) {
-      f.x = (f.x / (this.width || width)) * width
-      f.y = (f.y / (this.height || height)) * height
+      if (this.width > 0 && this.height > 0) {
+        f.x = (f.x / this.width) * width
+        f.y = (f.y / this.height) * height
+      } else {
+        f.x = this.random() * width
+        f.y = this.random() * height
+      }
     }
     this.width = width
     this.height = height

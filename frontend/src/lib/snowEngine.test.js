@@ -88,3 +88,139 @@ describe('windAt', () => {
     for (let t = 0; t < 600; t += 0.5) expect(Math.abs(windAt(t))).toBeLessThan(30)
   })
 })
+
+// ---------- The whole field, with a stand-in canvas (Dec 28 review) ----------
+// Tests run without a browser, so a fake 2D canvas records nothing and draws nothing.
+
+import { afterEach, beforeEach, vi } from 'vitest'
+import { SnowField } from './snowEngine.js'
+
+function fakeContext() {
+  const calls = { drawImage: 0, createRadialGradient: 0 }
+  const gradient = { addColorStop: () => {} }
+  return new Proxy(
+    { calls },
+    {
+      get(target, name) {
+        if (name in target) return target[name]
+        if (name === 'createRadialGradient') return () => (calls.createRadialGradient++, gradient)
+        if (name === 'drawImage') return () => calls.drawImage++
+        return () => {}
+      },
+      set: () => true,
+    },
+  )
+}
+
+function fakeCanvas() {
+  const context = fakeContext()
+  return { style: {}, width: 0, height: 0, getContext: () => context }
+}
+
+describe('SnowField', () => {
+  beforeEach(() => {
+    vi.stubGlobal('document', { createElement: () => fakeCanvas() })
+    vi.stubGlobal('window', { devicePixelRatio: 3 })
+    vi.stubGlobal('requestAnimationFrame', () => 1)
+    vi.stubGlobal('cancelAnimationFrame', () => {})
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  const finite = (f) => Number.isFinite(f.x) && Number.isFinite(f.y)
+
+  it('survives being measured at 0 x 0 (a hidden or not-yet-laid-out parent)', () => {
+    const field = new SnowField(fakeCanvas())
+    field.resize(0, 0)
+    field.setCount(50)
+    field.resize(0, 0) // ResizeObserver often reports the same size again
+    field.resize(800, 600)
+    expect(field.flakes.every(finite)).toBe(true)
+    field.draw(1 / 60)
+    expect(field.flakes.every(finite)).toBe(true)
+  })
+
+  it('keeps flakes where they were, in proportion, when the area resizes', () => {
+    const field = new SnowField(fakeCanvas())
+    field.resize(400, 300)
+    field.setCount(30)
+    const before = field.flakes.map((f) => [f.x / 400, f.y / 300])
+    field.resize(800, 600)
+    field.flakes.forEach((f, i) => {
+      expect(f.x / 800).toBeCloseTo(before[i][0], 6)
+      expect(f.y / 600).toBeCloseTo(before[i][1], 6)
+    })
+  })
+
+  it('caps the pixel ratio at 2, so 3x phones do not draw 9x the pixels', () => {
+    const canvas = fakeCanvas()
+    const field = new SnowField(canvas)
+    field.resize(400, 300)
+    expect(canvas.width).toBe(800)
+    expect(canvas.height).toBe(600)
+  })
+
+  it('never lets a flake escape after a long run with gusts', () => {
+    const field = new SnowField(fakeCanvas())
+    field.resize(500, 400)
+    field.setCount(120)
+    for (let i = 0; i < 20000; i++) {
+      field.t += 1 / 30
+      field.draw(1 / 30)
+    }
+    for (const f of field.flakes) {
+      const edge = f.size * 2 + 4 + 40 // one frame of travel past the wrap line at most
+      expect(f.x).toBeGreaterThan(-edge)
+      expect(f.x).toBeLessThan(500 + edge)
+      expect(f.y).toBeGreaterThan(-edge)
+      expect(f.y).toBeLessThan(400 + edge)
+    }
+  })
+
+  it('can drop to no flakes and grow back', () => {
+    const field = new SnowField(fakeCanvas())
+    field.resize(500, 400)
+    field.setCount(40)
+    field.setCount(0)
+    expect(field.flakes).toHaveLength(0)
+    field.draw(1 / 60)
+    field.setCount(10)
+    expect(field.flakes).toHaveLength(10)
+  })
+
+  it('makes, rescales and forgets the snow around resorts as patches come and go', () => {
+    let patches = [{ key: 'boler', x: 100, y: 100, radius: 50, count: 20 }]
+    const field = new SnowField(fakeCanvas(), { haze: 'rgba(0,0,0,0.2)', getPatches: () => patches })
+    field.resize(500, 400)
+    field.draw(1 / 60)
+    expect(field.patchFlakes.get('boler')).toHaveLength(20)
+    // Zoomed in: the same flakes spread over the bigger patch
+    patches = [{ key: 'boler', x: 100, y: 100, radius: 100, count: 20 }]
+    field.draw(1 / 60)
+    const flakes = field.patchFlakes.get('boler')
+    expect(flakes.radius).toBe(100)
+    expect(flakes.every(finite)).toBe(true)
+    // It stopped snowing there
+    patches = []
+    field.draw(1 / 60)
+    expect(field.patchFlakes.has('boler')).toBe(false)
+  })
+
+  it('handles a patch shrunk to almost nothing (zoomed far out)', () => {
+    const patches = [{ key: 'a', x: 10, y: 10, radius: 4, count: 3 }]
+    const field = new SnowField(fakeCanvas(), { getPatches: () => patches })
+    field.resize(500, 400)
+    for (let i = 0; i < 300; i++) field.draw(1 / 60)
+    expect(field.patchFlakes.get('a').every(finite)).toBe(true)
+  })
+
+  it('stops cleanly and can start again', () => {
+    const field = new SnowField(fakeCanvas())
+    field.resize(500, 400)
+    field.start()
+    expect(field.frame).toBeTruthy()
+    field.stop()
+    expect(field.frame).toBeNull()
+    field.start()
+    expect(field.frame).toBeTruthy()
+  })
+})
