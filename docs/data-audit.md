@@ -2,7 +2,7 @@
 
 *Done October 29, 2026, off-season. Every resort was closed, so most pages showed "closed" states or values left over from last season. Fields and page structure were checked; real in-season values were not.*
 
-*Updated December 24, 2026 with what building the Moonstone, Horseshoe and Snow Valley adapters showed, and **December 29, 2026** with an in-season check of the other 9 (one request per page) and six more adapters (D26). Blue Mountain's notes are still from October.*
+*Updated December 24, 2026 with what building the Moonstone, Horseshoe and Snow Valley adapters showed, and **December 29, 2026** with an in-season check of the other 9 (one request per page) and six more adapters (D26), plus a fresh look at Blue Mountain's feed for its adapter (D10).*
 
 **How it was checked:** each report page was loaded in a browser, and its visible content was compared with the raw HTML the server sends (before JavaScript runs). If the numbers are in the raw HTML, the page is **static**: a plain HTTP request plus an HTML parser is enough. If they only appear after JavaScript runs, the page is **JS-loaded**, and the data comes from a separate request (often a JSON feed).
 
@@ -25,14 +25,18 @@
 | Sir Sam's | [winter/conditions](https://www.sirsams.ca/winter/conditions) | Wix (JS-loaded, nothing in the HTML) | Unknown | None found | — | Allowed |
 | Brimacombe | [snow-conditions-and-trails](https://brimacombe.ca/at-the-brim/snow-conditions-and-trails/) | Static | **No** (snow type only) | None found | — | Allowed |
 
-**Totals (Dec 29):** 9 static pages (all with adapters), 1 JSON feed (Blue Mountain), 2 without usable data (Batawa, Sir Sam's). 9 of 12 show a snow depth. 6 resorts have webcams, and 3–4 have a camera likely aimed at a lift.
+**Totals (Dec 29):** 9 static pages (all with adapters), 1 JSON feed (Blue Mountain, with an adapter), 2 without usable data (Batawa, Sir Sam's). 9 of 12 show a snow depth. 6 resorts have webcams, and 3–4 have a camera likely aimed at a lift.
 
 ---
 
 ## Per-resort notes
 
 ### Blue Mountain
-- **Data source:** the page loads its data from a JSON feed run by a third party (MTNPowder / MTNfeed), not from the HTML. The feed request includes an access token embedded in Blue Mountain's page. **Using that feed directly is a terms-of-use question:** it's not a published public API. Decided in D10: use the feed directly for now, under the ground rules listed there.
+- **Adapter built** (`blue_mountain.py`, Dec 29), under D10's ground rules.
+- **Data source:** the page loads its data from a JSON feed run by a third party (MTNPowder / MTNfeed), not from the HTML. **Using that feed directly is a terms-of-use question:** it's not a published public API. Decided in D10.
+- **How the feed is reached (checked Dec 29):** the page sets `liftsAndTrailsConfig` with `resortPath: "blue-mountain"`. The widget loads the public config `https://v4.mtnfeed.com/resorts/blue-mountain.json` (it holds `bearerToken` and `resortIds: [3]`), then calls `https://mtnpowder.com/feed/v3.json?bearer_token=…&resortId[]=3`. The token is no longer in Blue Mountain's own page, as it was in October. The feed's reply doesn't contain the token.
+- **robots.txt (Dec 29):** bluemountain.ca blocks only `/sitecore`, v4.mtnfeed.com blocks nothing, mtnpowder.com blocks only summer pages.
+- **Fields the adapter reads:** `SnowReport.TotalOpenTrails/TotalTrails` minus the park trails (`TotalOpenParkTrails/TotalParkTrails`), `TotalOpenLifts/TotalLifts`, `BaseArea.BaseCm`, `AllMountain.Last24HoursCm` and `Last7DaysCm`, and the date of `SnowReport.LastUpdate`. Missing values come as `"--"`. `OperatingStatus` already said "Open" on Dec 29, three days before opening day, so status comes from the trail list instead.
 - **Fields in the feed** (richest of all 12): base depth by area (base / mid-mountain), new snow over 24h / 48h / 72h / 7 days, season total, storm total, trails and lifts open vs. total, trails by difficulty, trails making snow, groomed trails, terrain acres open, night trails, parks. Every snow value is given in **both cm and inches**.
 - **Webcams:** 8 embedded YouTube streams (true video) plus 2 Skaping cams (village, mountain top), which are periodic panoramic stills. Camera names weren't readable from the embeds: check them by eye.
 

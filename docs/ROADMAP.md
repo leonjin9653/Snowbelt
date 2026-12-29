@@ -82,7 +82,7 @@ Hills are open, so scheduled collection moves up from the last phase to this wee
 - [x] Missed-run alert (D21): `GET /health/freshness` returns 503 when observations are over 3 h old, the forecast over 13 h or scrapes over 24 h; a 4th cron-job.org job checks it hourly (Leon sets up the job)
 - [ ] README with screenshots, architecture diagram and live link
 - [ ] Resume bullet
-- [ ] Blue Mountain adapter (D10 rules; first to cut)
+- [x] Blue Mountain adapter (D10): reads the MTNpowder feed, with the token read at scrape time and kept out of logs, raw payloads and the repo (Dec 29)
 
 **Exit:** public URL live with all 12 resorts on the map, scheduled jobs running, README done. **This is the January deliverable.**
 

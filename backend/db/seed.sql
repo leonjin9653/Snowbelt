@@ -30,7 +30,7 @@ VALUES
     -- Blue Mountain: OSM node "Blue Mountain Resort, Lift Plaza" (node 2634102207), at the village base area.
     ('blue-mountain', 'Blue Mountain Resort', 44.5025586, -80.3127754,
      'https://www.bluemountain.ca/', 'https://www.bluemountain.ca/mountain/mountain-report',
-     NULL, 'https://www.bluemountain.ca/plan-your-trip/day-tickets/winter-lift-tickets'),
+     'blue_mountain', 'https://www.bluemountain.ca/plan-your-trip/day-tickets/winter-lift-tickets'),
     -- Chicopee: centroid of the 22 OSM lifts and pistes; agrees with the OSM resort polygon (way 68309088) within 35 m.
     ('chicopee', 'Chicopee', 43.4339204, -80.4201711,
      'https://www.chicopee.ca/', 'https://www.chicopee.ca/activity-report',

@@ -27,7 +27,7 @@ def fake_db(monkeypatch, fake_conn):
     monkeypatch.setattr(run_scrape.db, "get_latest_base_depth",
                         lambda conn, resort_id, since: None)
     monkeypatch.setattr(run_scrape.raw_store, "save_raw",
-                        lambda slug, fetched_at, content: f"{slug}/raw.html")
+                        lambda slug, fetched_at, content, extension="html": f"{slug}/raw.{extension}")
     monkeypatch.setattr(run_scrape.validate, "validate", lambda report, previous: [])
     return calls
 
@@ -76,7 +76,8 @@ def test_error_without_a_message_still_names_its_type(fake_db):
 def test_http_error_keeps_error_page_and_headers(fake_db, monkeypatch):
     saved = []
     monkeypatch.setattr(run_scrape.raw_store, "save_raw",
-                        lambda slug, fetched_at, content: saved.append(content) or "test/403.html")
+                        lambda slug, fetched_at, content, extension="html":
+                        saved.append(content) or "test/403.html")
 
     def blocked_fetch():
         request = httpx.Request("GET", "https://example.com/report")
@@ -214,7 +215,7 @@ def test_every_adapter_has_a_seed_row_naming_it():
 
 
 def test_raw_save_error_does_not_stop_scrape(fake_db, monkeypatch):
-    def disk_full(slug, fetched_at, content):
+    def disk_full(slug, fetched_at, content, extension="html"):
         raise OSError("disk full")
 
     monkeypatch.setattr(run_scrape.raw_store, "save_raw", disk_full)
@@ -222,3 +223,12 @@ def test_raw_save_error_does_not_stop_scrape(fake_db, monkeypatch):
 
     assert fake_db.runs == [{"status": "success", "error": None, "raw": None}]
     assert fake_db.reports == ["REPORT"]
+
+
+def test_an_adapter_can_name_its_raw_file_type(fake_db):
+    adapter = make_adapter(lambda: "{}", lambda text, scraped_at: "REPORT")
+    adapter.RAW_EXTENSION = "json"
+
+    run_scrape.scrape(adapter)
+
+    assert fake_db.runs == [{"status": "success", "error": None, "raw": "test/raw.json"}]

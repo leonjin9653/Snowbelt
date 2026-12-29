@@ -6,13 +6,13 @@ import httpx
 
 from collectors import db, raw_store, validate
 from collectors.adapters import (
-    boler, brimacombe, chicopee, dagmar, glen_eden, horseshoe, lakeridge, moonstone,
-    snow_valley,
+    blue_mountain, boler, brimacombe, chicopee, dagmar, glen_eden, horseshoe, lakeridge,
+    moonstone, snow_valley,
 )
 
 ADAPTERS = [
     moonstone, horseshoe, snow_valley, glen_eden, dagmar, boler, lakeridge, chicopee,
-    brimacombe,
+    brimacombe, blue_mountain,
 ]
 DELAY_BETWEEN_RESORTS_S = 10  # politeness: some resorts ask for a 10 s crawl delay
 # Response headers worth keeping when a site refuses a request (cf-* come from Cloudflare)
@@ -53,7 +53,8 @@ def scrape(adapter) -> str:
 
         try:
             html = adapter.fetch()
-            raw_path = _save_raw(adapter.SLUG, started_at, html)
+            raw_path = _save_raw(adapter.SLUG, started_at, html,
+                                 getattr(adapter, "RAW_EXTENSION", "html"))
             report = adapter.parse(html, scraped_at=started_at)
         except Exception as e:
             if isinstance(e, httpx.HTTPStatusError):
@@ -109,10 +110,10 @@ def _describe_error(e: Exception) -> str:
     return message
 
 
-def _save_raw(slug, fetched_at, content):
+def _save_raw(slug, fetched_at, content, extension="html"):
     """Saving the raw page is a nice-to-have: if it fails, log it and keep scraping."""
     try:
-        return raw_store.save_raw(slug, fetched_at, content)
+        return raw_store.save_raw(slug, fetched_at, content, extension)
     except OSError as e:
         print(f"{slug}: could not save raw payload - {e}")
         return None
