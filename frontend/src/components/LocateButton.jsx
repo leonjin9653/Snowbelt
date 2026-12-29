@@ -20,8 +20,9 @@ export function LocateButton({ status, onLocate }) {
       <button
         type="button"
         className={`locate-control__button${busy ? ' is-busy' : ''}${on ? ' is-on' : ''}`}
-        onClick={onLocate}
-        disabled={busy}
+        // aria-disabled, not disabled: a disabled button drops keyboard focus to the page
+        onClick={busy ? undefined : onLocate}
+        aria-disabled={busy}
         aria-label="Sort hills by distance from me"
         title="Sort hills by distance from me"
       >
