@@ -34,7 +34,7 @@ VALUES
     -- Chicopee: centroid of the 22 OSM lifts and pistes; agrees with the OSM resort polygon (way 68309088) within 35 m.
     ('chicopee', 'Chicopee', 43.4339204, -80.4201711,
      'https://www.chicopee.ca/', 'https://www.chicopee.ca/activity-report',
-     NULL, 'https://www.chicopee.ca/plan-a-day'),
+     'chicopee', 'https://www.chicopee.ca/plan-a-day'),
     -- Boler: centroid of the 21 OSM lifts and pistes (the OSM resort polygon centroid is about 330 m south, over parking and fields).
     ('boler', 'Boler Mountain', 42.9431484, -81.3400044,
      'https://www.bolermountain.com/', 'https://www.bolermountain.com/trailmap/',
