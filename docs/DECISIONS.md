@@ -143,7 +143,7 @@ Straight-line distance is free and instant. Driving time needs a routing service
 
 A is the chosen approach, run on short clips as in C; B and D are fallbacks.
 
-### D10. Blue Mountain's JSON feed ✅ Use the feed directly for now (Oct 29, 2026)
+### D10. Blue Mountain's JSON feed ⛔ Don't scrape; ask for permission (Oct 29, 2026; reversed Dec 29, 2026)
 
 Blue Mountain's report is loaded from a third-party JSON feed (MTNPowder) using an access token embedded in its public page. The feed is the richest data source of all 12 resorts, but it isn't a published public API. See `data-audit.md`.
 
@@ -162,6 +162,14 @@ Blue Mountain's report is loaded from a third-party JSON feed (MTNPowder) using 
 - Keep the request rate the same as every other resort (a few times a day).
 - Keep this logic inside the Blue Mountain adapter only, so swapping to another approach later touches one file.
 - Revisit this decision if the site's terms say otherwise, or if Blue Mountain asks.
+
+**Reversed (Dec 29, 2026):** the terms do say otherwise. Leon read Blue Mountain's terms of use (Alterra Mtn. Co.), which say: *"Website access by means of bots, spiders, and similar tools is expressly prohibited, as is accessing the website for purposes of scraping or aggregating information."*
+
+- **Decision:** don't collect Blue Mountain's report, by the feed or by any other automated means. The headless-browser option above is ruled out by the same sentence.
+- **Why:** reading the feed from its own domain might dodge the wording, but not its intent, and the project shouldn't rely on that.
+- **What was done:** the adapter was built and merged on Dec 29 (`b4fab7a`), then reverted (`9bbb48c`) before any scheduled scrape ran it. The work stays in git history.
+- **On the map:** Blue Mountain stays, shown as "not reported", with a link to the resort's own report.
+- **Next step:** Leon asks Blue Mountain for written permission. If they say yes, revert the revert (`git revert 9bbb48c`), check the feed still works, and record the permission here.
 
 ### D9. Webcam terms of use 🟡
 

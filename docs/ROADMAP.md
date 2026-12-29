@@ -27,7 +27,7 @@
 
 **Cut order if behind (D22):** Blue Mountain adapter → resort pages (they can ship right after Jan 11). **Never cut:** scheduled collection, open-day fixtures, drive times, the design session and its build (including the phone bottom sheet), the missed-run alert, README and resume bullet.
 
-**Order from Dec 29 (D22, changed by D26):** open-day fixtures → drive times (simple UI first) → frontend design session and redesign build → Glen Eden, Dagmar, Boler, Lakeridge, Chicopee and Brimacombe adapters → missed-run alert → Blue Mountain → resort pages → design follow-ups → README.
+**Order from Dec 29 (D22, changed by D26):** open-day fixtures → drive times (simple UI first) → frontend design session and redesign build → Glen Eden, Dagmar, Boler, Lakeridge, Chicopee and Brimacombe adapters → missed-run alert → ~~Blue Mountain~~ (blocked by its terms, D10) → resort pages → design follow-ups → README.
 
 ## Week 1: Collection running in production (Dec 22 – Dec 28)
 
@@ -82,7 +82,7 @@ Hills are open, so scheduled collection moves up from the last phase to this wee
 - [x] Missed-run alert (D21): `GET /health/freshness` returns 503 when observations are over 3 h old, the forecast over 13 h or scrapes over 24 h; a 4th cron-job.org job checks it hourly (Leon sets up the job)
 - [ ] README with screenshots, architecture diagram and live link
 - [ ] Resume bullet
-- [ ] Blue Mountain adapter (D10 rules; first to cut)
+- [ ] Blue Mountain adapter: **blocked**, because its terms forbid bots and scraping (D10, Dec 29). Built and reverted; waiting on Leon's permission request
 
 **Exit:** public URL live with all 12 resorts on the map, scheduled jobs running, README done. **This is the January deliverable.**
 

@@ -32,6 +32,7 @@
 ## Per-resort notes
 
 ### Blue Mountain
+- **Not collected (Dec 29, D10):** Blue Mountain's terms of use forbid access by bots and scraping or aggregating information. An adapter was built and then reverted. The notes below describe the site only.
 - **Data source:** the page loads its data from a JSON feed run by a third party (MTNPowder / MTNfeed), not from the HTML. The feed request includes an access token embedded in Blue Mountain's page. **Using that feed directly is a terms-of-use question:** it's not a published public API. Decided in D10: use the feed directly for now, under the ground rules listed there.
 - **Fields in the feed** (richest of all 12): base depth by area (base / mid-mountain), new snow over 24h / 48h / 72h / 7 days, season total, storm total, trails and lifts open vs. total, trails by difficulty, trails making snow, groomed trails, terrain acres open, night trails, parks. Every snow value is given in **both cm and inches**.
 - **Webcams:** 8 embedded YouTube streams (true video) plus 2 Skaping cams (village, mountain top), which are periodic panoramic stills. Camera names weren't readable from the embeds: check them by eye.
