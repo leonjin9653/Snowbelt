@@ -1,0 +1,110 @@
+# Plan: resort pages at `/resorts/<slug>` (approved Dec 29, 2026)
+
+## Context
+Leon's brief (`BRIEF.md`, Dec 28) asks for one page per resort, so each hill can be found through Google. The side panel on the map stays the quick view.
+
+The page must not repeat the panel:
+- **The panel answers "what's it like today?"**
+- **The page answers "should I plan a trip here, and how?"** It does that with things only snowbelt has: our collected history, the full forecast, how to get there, what the hill offers, and the hills nearby.
+
+Everything has to be legally clean: facts in our own words, links to the resort's material instead of copies, credit for every data licence, and no claim to be official.
+
+Leon's answers (Dec 29):
+- **Build:** a script after `vite build`. No new library.
+- **Facts:** stored in `frontend/src/data/resortFacts.js`. The panel reads the same file. This changes D5.
+- **Cities:** Toronto, Mississauga, Hamilton, Kitchener-Waterloo, London, Barrie and Oshawa. Only those within about 2.5 h of a hill show on its page.
+- **What the page adds beyond the panel:** a season-so-far chart, an open-day record, an hour-by-hour forecast with a facts-only note, a side-by-side comparison of nearby hills, "what changed since yesterday", and a surface guess (freeze-thaw).
+- **The forecast note states facts only**, such as "8 cm expected overnight, then clearing". It never says "best", because ranking is Leon's to write.
+
+**Timing:** after Blue Mountain (see the order above). One branch per step. Check the current branch before each commit.
+
+## How the pages work
+- **The template:** `frontend/resort.html` is a second Vite entry. It gets its own small bundle with no Leaflet. The `themeBeforePaint` plugin in `vite.config.js` already runs on every HTML entry, so the day and night themes work with no flash.
+- **The pre-render:** `vite build --ssr src/pages/render.jsx` builds a node module that uses `react-dom/server`. Then `scripts/build-pages.mjs` (about 100 lines) runs. For each resort in `resortFacts.js` it:
+  - renders the lasting parts to HTML
+  - writes `dist/resorts/<slug>.html` with its own title, description, canonical link, link preview text and breadcrumb JSON-LD
+  - also writes `sitemap.xml` and `404.html`
+- **Live data in the browser:** `hydrateRoot` takes over the page and loads today's conditions, the forecast, the history and the nearby hills' conditions. The live sections keep their space while loading. If loading fails, "Try again" shows. Today's conditions are never built into the page.
+- **Build command:** `npm run build` becomes `vite build && vite build --ssr … && node scripts/build-pages.mjs`. Cloudflare Pages serves `resorts/horseshoe.html` at `/resorts/horseshoe`.
+- **Keeping the facts and the database in step:** `resortFacts.js` holds slug, name, area, coordinates and the typed-in facts. A test checks its slugs, names and coordinates against `backend/db/seed.sql`.
+
+## Page layout, top to bottom
+1. **Sky header** using `SkyHeader` and `SnowyName`:
+   - breadcrumb: Home › Resorts › Name
+   - buttons: "See it on the map" (`/?resort=slug`) and the light/dark switch
+   - no fog, no aurora, no words-to-snow change
+2. **Today:**
+   - status, new snow, base, runs and lifts, with the source and update time
+   - **since yesterday**
+   - **surface guess**, labelled "Our estimate from the weather", with its reason
+3. **Weather:**
+   - now, and the next 3 days
+   - **hour by hour** for 72 h
+   - the facts-only note
+4. **Getting there:**
+   - the city table, built into the page
+   - replaced by the visitor's own drive time after "Use my location" (never asked on load)
+   - a directions link with no visitor location in it
+   - "Estimates without traffic", plus the OSM and ORS credits
+5. **Hours and good to know:**
+   - hours with "Checked on <date>"
+   - night skiing, terrain park, tubing, rentals and lessons
+   - prices are a link only
+6. **Season so far:**
+   - a plain SVG chart (depth only on open days, gaps and partial days marked), plus a table
+   - "Since <date>"
+   - the **open-day record**
+   - hidden until there are 7 days of data
+7. **Nearby hills:** the 3 nearest, side by side with today's status, new snow, base and distance, each linked.
+8. **Official links:** website, snow report, tickets, trail map, webcams. Links only.
+9. **Footer:** "snowbelt isn't affiliated with <resort>. Conditions change, so check with the resort before you drive.", the data credits, and a link to all resort pages.
+
+Leon's own review of each hill comes later, and there's no placeholder for it.
+
+## How the page fits with the sidebar
+- **Panel:** a "Full page" link under the name ("Season, hour-by-hour forecast, getting there"). Its hours come from `resortFacts.js`.
+- **List:** an "All resort pages" link at the bottom of the sidebar list, to an anchored list in the site footer.
+- **Page:** "See it on the map" opens the map with that panel open. The logo goes home.
+- **Phone:** the page is ordinary scrolling. The map's sheet keeps the "Full page" link.
+
+## Legal and policy rules
+- **Copyright:**
+  - facts written in our own words, each checked against its source so no wording is copied
+  - no trail map images, photos, webcam pictures or logos, and no redrawn run maps; link to them instead
+- **Trademarks:** names are used only to identify the hill. No logos, no "official". The non-affiliation line is on every page.
+- **Data licences:**
+  - Open-Meteo CC BY 4.0 credit wherever weather shows
+  - "© OpenStreetMap contributors" beside drive times and routes
+  - OpenRouteService credit
+- **Saved city drive times:** read the ORS terms before step 4, and ask Leon if they're unclear.
+- **Resort website terms:** Leon reads each one before launch (launch gate).
+- **Google:**
+  - `noindex` and out of the sitemap until a hill's section 5 is checked
+  - breadcrumb structured data only
+  - cities only if within 2.5 h
+- **Accuracy:** source and update time on live data, "Checked on" dates, and the estimates labelled as ours.
+- **Privacy:** location only on a button press, rounded to about 1 km and never stored. Nothing personal goes in links. No analytics.
+
+## Build order (one branch per step)
+1. **Pages with live data** (sections 1–3 without since-yesterday and surface, plus 7–9, and the sidebar links):
+   - move `Fact`, `Forecast`, `Source`, `ErrorNote` and `Trip` from `components/ResortPanel.jsx` to `components/resort/`
+   - move `LOCATION_NOTES` into `lib/locationNotes.js`
+   - new: `pages/ResortPage.jsx`, `pages/render.jsx`, `pages/resortPage.jsx`, `scripts/build-pages.mjs`, `lib/nearby.js`, `lib/forecastNote.js`
+2. **Being found:** titles, descriptions, canonical links, link previews, `sitemap.xml`, `public/robots.txt`, `404.html`, breadcrumb JSON-LD, `noindex` until checked.
+3. **Hours and good to know:** Claude drafts the facts with sources, Leon checks them all, the panel reads the file, and D5 is updated.
+4. **Getting there:** check the ORS terms first. `scripts/city-drive-times.py` is run by Leon, by hand. The swap to the visitor's own time doesn't make the page jump, and screen readers are told (`aria-live`).
+5. **History:**
+   - `GET /resorts/{slug}/history`: one row per Toronto day (last status, base, runs, lifts, snowfall total, partial flag), plus the last 48 h of hourly observations
+   - read-only SQL that Claude writes and explains
+   - cached like `/resorts`, with tests
+   - frontend `lib/history.js` (open-day record, since yesterday, chart scaling with gaps, surface rule), with tests
+6. **Record it:** a new decision, D5 updated, ROADMAP, ARCHITECTURE. D23 (the redesign) is still missing from DECISIONS; add it during design step 8.
+
+## Verification (every step)
+- `npm test`, `npm run lint` and `npm run build`. Backend `uv run pytest` and a real call for step 5.
+- **JavaScript off:** `curl` a built page and check the lasting content is in the HTML.
+- **Real 404:** `/resorts/nope` on the Cloudflare preview returns a 404. `sitemap.xml` and the JSON-LD parse.
+- **Two kinds of hill:** Horseshoe and a hill with no report, by day and night, at 390 px and 1280 px.
+- **The map still works:** `/?resort=horseshoe`, and the "Full page" round trip.
+- **Browser checks** with `cdp_check.mjs` scenarios: no console errors, a stable layout, "Try again" when the API is down, and the city table kept when location is denied.
+- **Copy check:** compare each fact's wording with its source before Leon's review.
