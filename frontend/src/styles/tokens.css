@@ -35,8 +35,9 @@
   --mist: #f1effb;
   --stars: 0;
   --bank-top: #ffffff;       /* the snowbank under the trees */
-  --bank-bottom: #e4e6f7;
-  --bank-shadow: rgba(40, 52, 110, 0.18);
+  --bank-bottom: #dfe3f7;
+  --bank-shadow: rgba(40, 52, 110, 0.14);
+  --icicle: rgba(140, 154, 222, 0.85); /* icicle tips, see-through */
 
   /* Name on the sky header, and the snow lying on it */
   --name-open: #1b2450;
@@ -112,7 +113,8 @@
   --stars: 1;
   --bank-top: #c4c8f0;
   --bank-bottom: #8f95cf;
-  --bank-shadow: rgba(5, 8, 30, 0.55);
+  --bank-shadow: rgba(5, 8, 30, 0.45);
+  --icicle: rgba(160, 168, 226, 0.7);
 
   --name-open: #ffc873;
   --name: #cfd3f0;

@@ -102,15 +102,18 @@ a:hover {
   pointer-events: none;
 }
 
-/* The snowbank at the foot of the trees, with a soft shadow on the panel below it */
+/* The snowbank at the foot of the trees, with icicles hanging over the top of the panel
+   below, so the edge is soft on both sides. The bank's lower edge (y 20 of 40 in the SVG)
+   lines up with the bottom of the sky. */
 .sky__bank {
   position: absolute;
-  z-index: -1;
+  z-index: 1;
   right: 0;
-  bottom: -1px;
+  bottom: -19px;
   left: 0;
-  height: 22px;
-  filter: drop-shadow(0 3px 4px var(--bank-shadow));
+  height: 40px;
+  filter: drop-shadow(0 2px 3px var(--bank-shadow));
+  pointer-events: none;
 }
 
 .sky__bank svg {
