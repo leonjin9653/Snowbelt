@@ -101,3 +101,95 @@ describe('placeLabels', () => {
     expect(sides.a).not.toBe('right')
   })
 })
+
+// ---------- Every real resort, every zoom (Dec 28 review) ----------
+
+const REAL = [
+  ['batawa', 'Batawa Ski Hill', 44.1655117, -77.5959706],
+  ['blue-mountain', 'Blue Mountain Resort', 44.5025586, -80.3127754],
+  ['boler', 'Boler Mountain', 42.9431484, -81.3400044],
+  ['brimacombe', 'Brimacombe', 44.0245037, -78.5780446],
+  ['chicopee', 'Chicopee', 43.4339204, -80.4201711],
+  ['dagmar', 'Dagmar Ski Resort', 44.0102663, -79.0583747],
+  ['glen-eden', 'Glen Eden', 43.5040492, -79.9442483],
+  ['horseshoe', 'Horseshoe Resort', 44.5489673, -79.67367],
+  ['moonstone', 'Mount St. Louis Moonstone', 44.6249198, -79.6725548],
+  ['sir-sams', "Sir Sam's Ski & Ride", 45.1277187, -78.4847944],
+  ['lakeridge', 'Ski Lakeridge', 44.029916, -79.0600163],
+  ['snow-valley', 'Snow Valley', 44.4100736, -79.7915655],
+]
+
+// What Leaflet's map.project does (Web Mercator, 256 px tiles)
+function project(lat, lng, zoom) {
+  const size = 256 * 2 ** zoom
+  const phi = (lat * Math.PI) / 180
+  return {
+    x: ((lng + 180) / 360) * size,
+    y: ((1 - Math.log(Math.tan(phi) + 1 / Math.cos(phi)) / Math.PI) / 2) * size,
+  }
+}
+
+function itemsAt(zoom, selected, origin) {
+  const items = REAL.map(([slug, name, lat, lng], i) => ({
+    slug,
+    ...project(lat, lng, zoom),
+    width: estimateSignWidth(name),
+    priority: slug === selected ? 0 : i < 2 ? 2 : 3,
+    mustShow: slug === selected,
+  }))
+  if (origin) {
+    items.push({ slug: 'here', ...project(...origin, zoom), width: 143, priority: 1, mustShow: true, dot: false })
+  }
+  return items
+}
+
+const DOT = 7
+
+describe('placeLabels with the real resorts', () => {
+  const zooms = [6, 6.5, 7, 7.5, 8, 8.5, 9, 10, 11, 12, 13]
+  const origins = [null, [43.47, -80.54], [44.01, -79.06]] // Waterloo; right on Dagmar
+
+  it.each(zooms)('never overlaps two shown labels or covers a dot, at zoom %s', (zoom) => {
+    for (const selected of [null, ...REAL.map((r) => r[0])]) {
+      for (const origin of origins) {
+        const items = itemsAt(zoom, selected, origin)
+        const sides = placeLabels(items)
+        const shown = items.filter((it) => sides[it.slug] !== HIDDEN)
+        const boxes = shown.map((it) => ({ it, box: boxFor(it, sides[it.slug]) }))
+        // The selected resort and "You're about here" always show
+        if (selected) expect(sides[selected]).not.toBe(HIDDEN)
+        if (origin) expect(sides.here).not.toBe(HIDDEN)
+        for (let i = 0; i < boxes.length; i++) {
+          for (let j = i + 1; j < boxes.length; j++) {
+            // Two must-show labels may be forced together only if nothing else fits
+            const forced = boxes[i].it.mustShow && boxes[j].it.mustShow
+            if (!forced) expect(overlaps(boxes[i].box, boxes[j].box, 0)).toBe(false)
+          }
+        }
+        for (const { it, box } of boxes) {
+          if (it.mustShow) continue
+          for (const other of items) {
+            if (other === it || other.dot === false) continue
+            const dot = { left: other.x - DOT, right: other.x + DOT, top: other.y - DOT, bottom: other.y + DOT }
+            expect(overlaps(box, dot, 0)).toBe(false)
+          }
+        }
+      }
+    }
+  })
+
+  it('shows every label once zoomed in to 9', () => {
+    const sides = placeLabels(itemsAt(9, null, null))
+    expect(Object.values(sides)).not.toContain(HIDDEN)
+  })
+
+  it('gives the same answer every time for the same input', () => {
+    const items = itemsAt(7, 'dagmar', [43.47, -80.54])
+    expect(placeLabels(items)).toEqual(placeLabels(items))
+  })
+
+  it('copes with nothing to place, and with one label wider than the screen', () => {
+    expect(placeLabels([])).toEqual({})
+    expect(placeLabels([{ slug: 'a', x: 0, y: 0, width: 5000 }])).toEqual({ a: 'right' })
+  })
+})
