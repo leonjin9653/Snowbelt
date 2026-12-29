@@ -49,7 +49,9 @@ function SortNote({ status }) {
   if (status !== 'drive' && status !== 'straight' && status !== 'loading') return null
   return (
     <p className="resort-list__sort muted">
-      {status === 'drive' ? 'Nearest first, by drive time.' : 'Nearest first, straight-line distance.'}
+      {status === 'drive'
+        ? 'Open hills first, then nearest by drive time.'
+        : 'Open hills first, then nearest in a straight line.'}
     </p>
   )
 }

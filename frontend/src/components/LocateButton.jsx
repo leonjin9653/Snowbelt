@@ -2,10 +2,10 @@
 const LOCATION_NOTES = {
   locating: 'Finding you…',
   loading: 'Straight-line distances for now. Drive times are on the way…',
-  drive: 'Nearest first, by drive time from you.',
+  drive: 'Open hills first, then nearest by drive time from you.',
   straight: 'Drive times aren’t available right now, so these are straight-line distances.',
-  denied: 'Location is off, so resorts are sorted A–Z. You can allow it in your browser settings.',
-  unavailable: 'Couldn’t get your location, so resorts are sorted A–Z.',
+  denied: 'Location is off, so hills are listed open first, then A–Z. You can allow it in your browser settings.',
+  unavailable: 'Couldn’t get your location, so hills are listed open first, then A–Z.',
 }
 const LINGERS = new Set(['denied', 'unavailable']) // problems stay until the next try
 
