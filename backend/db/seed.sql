@@ -62,5 +62,5 @@ VALUES
     -- Brimacombe: centroid of the 34 OSM lifts and pistes; OSM resort node 2633908112 is 210 m away.
     ('brimacombe', 'Brimacombe', 44.0245037, -78.5780446,
      'https://brimacombe.ca/', 'https://brimacombe.ca/at-the-brim/snow-conditions-and-trails/',
-     NULL, 'https://brimacombe.ca/plan-your-visit/lift-tickets/')
+     'brimacombe', 'https://brimacombe.ca/plan-your-visit/lift-tickets/')
 ON CONFLICT (slug) DO NOTHING;
