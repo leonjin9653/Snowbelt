@@ -5,7 +5,6 @@ import { statusOf } from '../lib/format.js'
 import { estimateNoteWidth, estimateSignWidth, placeLabels } from '../lib/mapLabels.js'
 import { useReducedMotion } from '../lib/useReducedMotion.js'
 import { useTheme } from '../lib/useTheme.js'
-import { useDesignOption } from '../dev/designOptions.js'
 import { mapSnow } from '../lib/mapSnow.js'
 import { MapTintFilter } from './MapTint.jsx'
 import { MapWeather, PinGlows } from './MapWeather.jsx'
@@ -200,7 +199,6 @@ export function ResortMap({ resorts, selectedSlug, onSelect, phone = false, orig
   )
   const selected = resorts.find((r) => r.slug === selectedSlug)
   const theme = useTheme()
-  const snowReach = useDesignOption('snowReach')
 
   return (
     <div className="map-frame">
@@ -227,7 +225,7 @@ export function ResortMap({ resorts, selectedSlug, onSelect, phone = false, orig
         <TileLayer url={TILES} attribution={ATTRIBUTION} subdomains="abcd" />
         <RouteLayer origin={origin} route={route?.slug === selectedSlug ? route : null} />
         <PinGlows resorts={resorts} />
-        <MapWeather intensity={mapSnow(selected)} resorts={resorts} reach={parseFloat(snowReach)} />
+        <MapWeather intensity={mapSnow(selected)} resorts={resorts} />
         <Labels resorts={resorts} selectedSlug={selectedSlug} onSelect={onSelect} origin={origin} />
         <FollowSelection
           latitude={selected?.latitude}

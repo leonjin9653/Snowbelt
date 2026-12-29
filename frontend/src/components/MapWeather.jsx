@@ -16,6 +16,7 @@ const PHONE_SHARE = 0.6 // fewer flakes on small screens
 // PATCH_FLAKES fill a patch this many px across its radius; smaller patches get fewer
 const PATCH_FULL_PX = 90
 const KM_PER_DEGREE_LAT = 111.32
+const SNOW_REACH_KM = 20 // the radius of the snow around a resort (Leon, Dec 28)
 
 const PANE_EVENTS = 'move zoom zoomend viewreset resize'
 
@@ -50,20 +51,20 @@ function useFixedPane(name, zIndex) {
 // extra snow in a soft patch around each resort where it's snowing now, and the aurora
 // across the top of the map at night. Decoration only: the panel's numbers are what
 // tell people it is snowing.
-export function MapWeather({ intensity, resorts, reach }) {
+export function MapWeather({ intensity, resorts }) {
   const map = useMap()
   const pane = useFixedPane('weather', 450)
   const phone = useMediaQuery('(max-width: 760px)')
   const share = phone ? PHONE_SHARE : 1
   const snowing = useMemo(() => snowingNow(resorts), [resorts])
   // Where each patch sits on screen right now (the map may have moved)
-  // reach is a distance on the ground (km), so a patch grows and shrinks with the zoom
+  // The radius is a distance on the ground, so a patch grows and shrinks with the zoom
   // like the map does; its flakes thin out with its area so a small patch isn't crammed
   const getPatches = useCallback(
     () =>
       snowing.map(({ resort, intensity: patch }) => {
         const at = map.latLngToContainerPoint([resort.latitude, resort.longitude])
-        const edge = map.latLngToContainerPoint([resort.latitude + reach / KM_PER_DEGREE_LAT, resort.longitude])
+        const edge = map.latLngToContainerPoint([resort.latitude + SNOW_REACH_KM / KM_PER_DEGREE_LAT, resort.longitude])
         const radius = Math.max(4, at.y - edge.y)
         const area = Math.min(1, (radius / PATCH_FULL_PX) ** 2)
         return {
@@ -74,7 +75,7 @@ export function MapWeather({ intensity, resorts, reach }) {
           count: Math.max(3, Math.round(PATCH_FLAKES[patch] * share * area)),
         }
       }),
-    [snowing, map, reach, share],
+    [snowing, map, share],
   )
   return createPortal(
     <>

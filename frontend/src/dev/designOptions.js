@@ -2,16 +2,8 @@
 // The first option of each is what a production build would use.
 import { useSyncExternalStore } from 'react'
 
-export const DESIGN_OPTIONS = {
-  snowReach: {
-    label: 'Snow around resorts (radius)',
-    options: [
-      ['30', '30 km'],
-      ['20', '20 km'],
-      ['40', '40 km'],
-    ],
-  },
-}
+// Empty when nothing is open: the switcher then doesn't show
+export const DESIGN_OPTIONS = {}
 
 const EVENT = 'design-option'
 const storageKey = (name) => `snowbelt-design:${name}`
