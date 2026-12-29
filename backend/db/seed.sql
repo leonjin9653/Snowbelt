@@ -23,7 +23,7 @@ VALUES
      'snow_valley', 'https://skisnowvalley.resortstore.net/en/catalogue/categories/daily-lift-tickets_255/')
 ON CONFLICT (slug) DO NOTHING;
 
--- D17: the other 9 resorts (no adapter yet, so adapter_name is NULL).
+-- D17: the other 9 resorts (adapter_name is NULL until a hill gets an adapter, D26).
 -- Coordinates from OpenStreetMap, pulled Dec 25, 2026. Check each one on the map before running this.
 INSERT INTO resorts (slug, name, latitude, longitude, website_url, report_url, adapter_name, pricing_url)
 VALUES
@@ -42,7 +42,7 @@ VALUES
     -- Glen Eden: centroid of the OSM landuse=winter_sports polygon (way 1254861406).
     ('glen-eden', 'Glen Eden', 43.5040492, -79.9442483,
      'https://gleneden.on.ca/', 'https://gleneden.on.ca/at-glen-eden/slope-conditions/',
-     NULL, 'https://gleneden.on.ca/plan-your-visit/'),
+     'glen_eden', 'https://gleneden.on.ca/plan-your-visit/'),
     -- Lakeridge: centroid of the OSM landuse=winter_sports polygon (way 1266092792).
     ('lakeridge', 'Ski Lakeridge', 44.0299160, -79.0600163,
      'https://ski-lakeridge.com/', 'https://ski-lakeridge.com/skiing-snowboarding/trail-status/',

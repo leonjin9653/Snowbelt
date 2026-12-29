@@ -196,6 +196,23 @@ def test_every_adapter_has_a_unique_slug():
     assert len(slugs) == len(set(slugs))
 
 
+def test_every_adapter_has_a_seed_row_naming_it():
+    """seed.sql row for each adapter: ('<slug>', ... '<module name>', '<pricing>')."""
+    import re
+    from pathlib import Path
+
+    seed = (Path(__file__).parents[1] / "db" / "seed.sql").read_text(encoding="utf-8")
+    # Each row: slug first, then name, lat, lng, website, report url, adapter_name, pricing
+    rows = re.findall(r"\(\s*'([a-z-]+)',(.*?)\)\s*(?:,|ON CONFLICT)", seed, re.S)
+    adapter_names = {}
+    for slug, rest in rows:
+        values = [v.strip() for v in re.split(r",(?=(?:[^']*'[^']*')*[^']*$)", rest)]
+        adapter_names[slug] = values[-2].strip("'")
+    for adapter in run_scrape.ADAPTERS:
+        module = adapter.__name__.rsplit(".", 1)[-1]
+        assert adapter_names.get(adapter.SLUG) == module, adapter.SLUG
+
+
 def test_raw_save_error_does_not_stop_scrape(fake_db, monkeypatch):
     def disk_full(slug, fetched_at, content):
         raise OSError("disk full")

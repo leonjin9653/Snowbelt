@@ -5,9 +5,9 @@ from datetime import datetime, timezone
 import httpx
 
 from collectors import db, raw_store, validate
-from collectors.adapters import horseshoe, moonstone, snow_valley
+from collectors.adapters import glen_eden, horseshoe, moonstone, snow_valley
 
-ADAPTERS = [moonstone, horseshoe, snow_valley]
+ADAPTERS = [moonstone, horseshoe, snow_valley, glen_eden]
 DELAY_BETWEEN_RESORTS_S = 10  # politeness: some resorts ask for a 10 s crawl delay
 # Response headers worth keeping when a site refuses a request (cf-* come from Cloudflare)
 EVIDENCE_HEADERS = ("server", "cf-ray", "cf-mitigated")
