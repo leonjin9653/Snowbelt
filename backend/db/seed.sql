@@ -50,7 +50,7 @@ VALUES
     -- Dagmar: centroid of the 26 OSM lifts and pistes; OSM resort node 2633885388 is 170 m away.
     ('dagmar', 'Dagmar Ski Resort', 44.0102663, -79.0583747,
      'https://www.skidagmar.com/', 'https://www.skidagmar.com/trailmap/',
-     NULL, 'https://www.skidagmar.com/alpine-rates/'),
+     'dagmar', 'https://www.skidagmar.com/alpine-rates/'),
     -- Batawa: centroid of the 21 OSM lifts and pistes; OSM resort node 2633950934 is 140 m away.
     ('batawa', 'Batawa Ski Hill', 44.1655117, -77.5959706,
      'https://www.batawaskihill.com/', 'https://www.batawaskihill.com/',
