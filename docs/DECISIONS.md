@@ -339,3 +339,16 @@ With two weeks to Jan 11 and classes starting the week of Jan 5, Leon set the re
 - **Options considered:** a straight dashed line (no new endpoint, but it doesn't follow roads), and calling ORS from the browser (it would expose the key). Leon chose the backend route.
 
 **Why:** "How far, and how long to drive?" is the day-tripper's real question, and the road line answers it at a glance. Traffic isn't modelled by ORS's free service, so the note says so plainly.
+
+### D26. Adapters for the remaining hills ✅ (Dec 29, 2026)
+
+A one-request-per-page check on Dec 29 showed the October audit was out of date: Lakeridge now posts a depth, Chicopee's numbers are in the plain HTML, and Boler's report is on its `/trailmap/` page.
+
+- **Built (Dec 29):** Glen Eden, Dagmar, Boler, Lakeridge, Chicopee, Brimacombe. All are plain HTML, read with `httpx` + BeautifulSoup, with no new library. Blue Mountain follows under D10.
+- **Skipped for now:** Batawa (prose "operations update" posts and a status image, no numbers) and Sir Sam's (Wix, nothing in the HTML; it would need a headless browser). Re-check both in mid-January.
+- **A depth posted while a hill is closed is saved as reported** (Leon). A closed hill can have real man-made snow, and the panel already shows "Closed", the source and the update time beside it.
+- **Old reports are kept with their own date.** Chicopee's page still carried last season's report (Apr 6, 2026). The adapter keeps that date, so the map shows "Report out of date" instead of passing it off as today's.
+- **Counting rules, the same everywhere:** use the resort's own "X / Y" when the page gives one (Glen Eden's open counts, Boler, Lakeridge, Chicopee). Otherwise count the listed items, open in either the day or night session, leaving terrain parks out where the page marks them (Dagmar, Brimacombe). A hill counts as closed only when every run is marked closed; anything else with 0 runs open is "unknown".
+- **Order change versus D22 (Leon):** these adapters came right after Glen Eden and Dagmar, then the missed-run alert, then Blue Mountain, then resort pages.
+
+**Why:** more hills with real data on the map is worth more than any other remaining feature, and the plain-HTML ones cost about an hour each. Every adapter has fixture-only tests, and a test checks that each one has a `seed.sql` row naming it.

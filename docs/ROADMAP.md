@@ -1,6 +1,6 @@
 # Roadmap
 
-*Last updated: December 28, 2026. The original target (Nov 30, 2026) was missed. New target: a deployed public MVP by **January 11, 2027** (see D12 in `DECISIONS.md`).*
+*Last updated: December 29, 2026. The original target (Nov 30, 2026) was missed. New target: a deployed public MVP by **January 11, 2027** (see D12 in `DECISIONS.md`).*
 
 ## Guiding rules
 
@@ -27,7 +27,7 @@
 
 **Cut order if behind (D22):** Blue Mountain adapter → resort pages (they can ship right after Jan 11). **Never cut:** scheduled collection, open-day fixtures, drive times, the design session and its build (including the phone bottom sheet), the missed-run alert, README and resume bullet.
 
-**Order from Dec 28 (D22):** open-day fixtures → drive times (simple UI first) → frontend design session and redesign build, with Glen Eden and Dagmar alongside → missed-run alert → Blue Mountain → resort pages → design follow-ups → README.
+**Order from Dec 29 (D22, changed by D26):** open-day fixtures → drive times (simple UI first) → frontend design session and redesign build → Glen Eden, Dagmar, Boler, Lakeridge, Chicopee and Brimacombe adapters → missed-run alert → Blue Mountain → resort pages → design follow-ups → README.
 
 ## Week 1: Collection running in production (Dec 22 – Dec 28)
 
@@ -65,7 +65,7 @@ Hills are open, so scheduled collection moves up from the last phase to this wee
 - [ ] Leon: the two snowboarder PNGs in `frontend/public/loading/` (deferred; the placeholder art ships until then)
 - [x] Drive times (D7): `GET /drive-times` via OpenRouteService (`ORS_API_KEY`), a "Use my location" button, straight-line km fallback, list sorted by drive time. Simple UI first; the design session redoes it
 - [ ] Frontend design session with Impeccable (D22): rounds of options until Leon is happy, then the redesign build across the site, including the phone bottom sheet. Recorded in D19 or a new D23
-- [ ] Glen Eden and Dagmar adapters (in scope, D22)
+- [x] Glen Eden and Dagmar adapters (D22), plus Boler, Lakeridge, Chicopee and Brimacombe (D26, Dec 29). Batawa and Sir Sam's skipped: re-check mid-January
 
 **Exit:** both endpoints return real joined data; the map shows markers locally.
 
@@ -82,7 +82,7 @@ Hills are open, so scheduled collection moves up from the last phase to this wee
 - [ ] Missed-run alert (D21): `GET /health/freshness` returns 503 when observations are over 3 h old or scrapes over 24 h old; a 4th cron-job.org job checks it hourly
 - [ ] README with screenshots, architecture diagram and live link
 - [ ] Resume bullet
-- [ ] Blue Mountain adapter (D10 rules; first to cut). Lakeridge and Brimacombe stay out: neither shows a snow depth
+- [ ] Blue Mountain adapter (D10 rules; first to cut)
 
 **Exit:** public URL live with all 12 resorts on the map, scheduled jobs running, README done. **This is the January deliverable.**
 
