@@ -597,6 +597,23 @@ a:hover {
   margin: 0;
 }
 
+/* Why a hill's report is missing or old (D10, D27), on the panel and its page */
+.report-note {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--closed);
+  background: var(--hover);
+}
+
+/* Links to the resort pages: "Full page" in the panel, "All resort pages" under the list */
+.panel__page-link {
+  margin: var(--space-3) 0;
+}
+
+.resort-list__pages {
+  margin: var(--space-4) var(--space-6) var(--space-6);
+}
+
 .forecast {
   width: 100%;
   border-collapse: collapse;

@@ -1,90 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { fetchResort, NotFoundError } from '../api.js'
-import {
-  dailySummaries,
-  formatClock,
-  formatCm,
-  formatCount,
-  formatReportDate,
-  formatReportTime,
-  formatTemp,
-  formatWind,
-  reportIsStale,
-  statusOf,
-  weatherIsStale,
-} from '../lib/format.js'
+import { factsFor } from '../data/resortFacts.js'
+import { reportIsStale, statusOf, weatherHeading } from '../lib/format.js'
 import { tripText } from '../lib/distance.js'
+import { ErrorNote } from './resort/ErrorNote.jsx'
+import { Forecast } from './resort/Forecast.jsx'
+import { ReportFacts } from './resort/ReportFacts.jsx'
+import { ReportNote } from './resort/ReportNote.jsx'
+import { Source } from './resort/Source.jsx'
+import { WeatherFacts } from './resort/WeatherFacts.jsx'
 import { LoadingInline } from './Loading.jsx'
 import { StatusSign } from './Sign.jsx'
 import { SiteLogo } from './SiteLogo.jsx'
 import { SkyHeader } from './SkyHeader.jsx'
 import { SnowyName } from './SnowyName.jsx'
-
-// One row of a facts list. Missing values say "Not reported", never 0.
-function Fact({ label, value }) {
-  return (
-    <div className="fact">
-      <dt>{label}</dt>
-      <dd className={value == null ? 'is-missing' : undefined}>{value ?? 'Not reported'}</dd>
-    </div>
-  )
-}
-
-function Forecast({ forecast }) {
-  const days = dailySummaries(forecast)
-  if (days.length === 0) return <p className="muted">No forecast yet.</p>
-  return (
-    <table className="forecast">
-      <thead>
-        <tr>
-          <th scope="col">Day</th>
-          <th scope="col">Snow</th>
-          <th scope="col">High / low</th>
-          <th scope="col">Wind</th>
-        </tr>
-      </thead>
-      <tbody>
-        {days.map((day) => (
-          <tr key={day.date}>
-            <th scope="row">{day.label}</th>
-            <td>{formatCm(day.snowfall_cm) ?? '–'}</td>
-            <td>
-              {formatTemp(day.high_c) ?? '–'} / {formatTemp(day.low_c) ?? '–'}
-            </td>
-            <td>{formatWind(day.peak_wind_kmh) ?? '–'}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  )
-}
-
-function Source({ resort }) {
-  const report = resort.latest_report
-  const reportLink = resort.report_url ?? resort.website_url
-  const stale = report && reportIsStale(report)
-  return (
-    <footer className="panel-source">
-      {report ? (
-        <p className={stale ? 'is-stale' : undefined}>
-          Snow report from{' '}
-          {reportLink ? <a href={reportLink}>{resort.name}'s website</a> : `${resort.name}'s website`}
-          {report.reported_at && `, dated ${formatReportDate(report.reported_at)}`}, checked{' '}
-          {formatReportTime(report.scraped_at)}.
-          {stale && ' It may be out of date.'}
-        </p>
-      ) : (
-        <p>No snow report yet. Weather is from Open-Meteo.</p>
-      )}
-      {resort.weather && (
-        <p>
-          Weather from <a href="https://open-meteo.com/">Open-Meteo</a>, for{' '}
-          {formatReportTime(resort.weather.valid_at)}.
-        </p>
-      )}
-    </footer>
-  )
-}
 
 // refreshedAt changes when App reloads the list; the panel then reloads its detail too,
 // so the forecast and hours don't fall behind the list.
@@ -175,8 +104,8 @@ export function ResortPanel({ slug, summary, refreshedAt, distance, route, onClo
   const weather = resort.weather
   const snowfall24h = summary?.snowfall_24h_cm
   const stale = report && reportIsStale(report)
-  const weatherOld = weather && weatherIsStale(weather)
   const status = statusOf(resort)
+  const facts = factsFor(slug)
 
   return (
     <section className={stale ? 'panel is-stale' : 'panel'} aria-labelledby="panel-title">
@@ -192,46 +121,17 @@ export function ResortPanel({ slug, summary, refreshedAt, distance, route, onClo
       <div className="panel__body">
         <Trip distance={distance} route={route} />
 
-        {report ? (
-          <>
-            <dl className="facts">
-              <Fact label="Runs open" value={formatCount(report.runs_open, report.runs_total)} />
-              <Fact label="Lifts open" value={formatCount(report.lifts_open, report.lifts_total)} />
-            </dl>
-            <h3>Snow</h3>
-            <dl className="facts">
-              <Fact label="Base depth" value={formatCm(report.base_depth_cm)} />
-              <Fact label="New snow, 24 h" value={formatCm(report.new_snow_24h_cm)} />
-              <Fact label="New snow, 7 days" value={formatCm(report.new_snow_7d_cm)} />
-              {snowfall24h !== undefined && (
-                <Fact label="Snowfall here, 24 h" value={formatCm(snowfall24h)} />
-              )}
-            </dl>
-          </>
-        ) : (
-          <>
-            <p className="no-report">No snow report yet. Weather is from Open-Meteo.</p>
-            {snowfall24h !== undefined && (
-              <dl className="facts">
-                <Fact label="Snowfall here, 24 h" value={formatCm(snowfall24h)} />
-              </dl>
-            )}
-          </>
+        {facts && (
+          <p className="panel__page-link">
+            <a href={`/resorts/${slug}`}>Full page</a>: hour-by-hour forecast and nearby hills
+          </p>
         )}
+        <ReportNote note={facts?.reportNote} reportUrl={facts?.reportUrl} />
 
-        <h3>{weatherOld ? `Latest weather, ${formatClock(weather.valid_at)}` : 'Weather now'}</h3>
-        {weather ? (
-          <dl className="facts">
-            <Fact label="Temperature" value={formatTemp(weather.temperature_c)} />
-            <Fact label="Wind" value={formatWind(weather.wind_kmh)} />
-            <Fact
-              label={weatherOld ? 'Snowfall that hour' : 'Snowfall this hour'}
-              value={formatCm(weather.snowfall_cm)}
-            />
-          </dl>
-        ) : (
-          <p className="muted">No weather data yet.</p>
-        )}
+        <ReportFacts report={report} snowfall24h={snowfall24h} />
+
+        <h3>{weatherHeading(weather)}</h3>
+        <WeatherFacts weather={weather} />
 
         <h3>Next 3 days</h3>
         {detail ? (
@@ -267,16 +167,5 @@ export function ResortPanel({ slug, summary, refreshedAt, distance, route, onClo
         <Source resort={resort} />
       </div>
     </section>
-  )
-}
-
-function ErrorNote({ onRetry }) {
-  return (
-    <div className="error-note" role="alert">
-      <p>Can’t load this resort right now. Check your connection, then try again.</p>
-      <button type="button" onClick={onRetry}>
-        Try again
-      </button>
-    </div>
   )
 }

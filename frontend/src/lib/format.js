@@ -65,6 +65,13 @@ const dayFormat = new Intl.DateTimeFormat('en-US', {
 const dateKeyFormat = new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE })
 const weekdayFormat = new Intl.DateTimeFormat('en-US', { timeZone: TIME_ZONE, weekday: 'long' })
 
+const hourFormat = new Intl.DateTimeFormat('en-US', { timeZone: TIME_ZONE, hour: 'numeric' })
+
+// "6 am", "12 pm" for one hour of the forecast, in Toronto time
+export function formatHour(iso) {
+  return hourFormat.format(new Date(iso)).replace('AM', 'am').replace('PM', 'pm')
+}
+
 export function torontoDateKey(date) {
   return dateKeyFormat.format(date)
 }
@@ -122,6 +129,14 @@ export function weatherIsStale(weather, now = new Date()) {
   return now - new Date(weather.valid_at) > WEATHER_STALE_AFTER_HOURS * HOUR_MS
 }
 
+// The heading over the latest weather: `label` ("Weather now"), or the hour it's
+// from when it's too old to call now
+export function weatherHeading(weather, label = 'Weather now', now = new Date()) {
+  return weather && weatherIsStale(weather, now)
+    ? `Latest weather, ${formatClock(weather.valid_at, now)}`
+    : label
+}
+
 // "3:00 pm" today, "Dec 26, 3:00 pm" on an earlier day
 export function formatClock(iso, now = new Date()) {
   const date = new Date(iso)
@@ -177,6 +192,11 @@ function sumOf(values) {
 // Hourly forecast -> one summary per Toronto calendar day (up to `days` of them).
 // The forecast starts at the current hour, so today's summary covers only what's left of it.
 export function dailySummaries(forecast, now = new Date(), days = 3) {
+  return forecastDays(forecast, now, days).map(({ hours: _hours, ...summary }) => summary)
+}
+
+// The same summaries, each with its own hours, for the resort page's hour-by-hour view
+export function forecastDays(forecast, now = new Date(), days = 3) {
   const byDay = new Map()
   for (const hour of forecast) {
     const key = torontoDateKey(new Date(hour.valid_at))
@@ -198,6 +218,7 @@ export function dailySummaries(forecast, now = new Date(), days = 3) {
       high_c: maxOf(hours.map((h) => h.temperature_c)),
       low_c: minOf(hours.map((h) => h.temperature_c)),
       peak_wind_kmh: maxOf(hours.map((h) => h.wind_kmh)),
+      hours,
     }
   })
 }

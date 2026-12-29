@@ -33,7 +33,9 @@ const CHOICES = [
 // Icons only, to fit beside the logo; the words are there for screen readers and
 // show as a tooltip on hover.
 export function ThemeSwitch() {
-  const preference = useSyncExternalStore(onPreferenceChange, readPreference)
+  // 'auto' while a resort page is built (no saved choice there); the browser then
+  // reads the visitor's own choice
+  const preference = useSyncExternalStore(onPreferenceChange, readPreference, () => 'auto')
   return (
     <div className="theme-switch" role="group" aria-label="Colour theme">
       {CHOICES.map(([value, label, title]) => (

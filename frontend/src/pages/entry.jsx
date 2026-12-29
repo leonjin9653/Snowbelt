@@ -1,0 +1,44 @@
+// Browser side of the resort pages. The HTML is already built (render.jsx); React
+// "hydrates" it: it attaches to the existing elements instead of drawing them again,
+// then the page loads today's conditions.
+import { StrictMode } from 'react'
+import { createRoot, hydrateRoot } from 'react-dom/client'
+
+import '@fontsource-variable/jost'
+import '../styles/tokens.css'
+import '../styles/app.css'
+import '../styles/effects.css'
+import '../styles/page.css'
+
+import { factsFor, RESORT_FACTS } from '../data/resortFacts.js'
+import { nearestHills } from '../lib/nearby.js'
+import { startThemeClock } from '../lib/theme.js'
+import { ResortIndex } from './ResortIndex.jsx'
+import { ResortPage } from './ResortPage.jsx'
+
+startThemeClock()
+
+// The build puts {page, slug, nearby} in a JSON script tag. In development there's
+// no built HTML, so /resort.html?resort=<slug> draws the page from scratch instead.
+function readPageData() {
+  try {
+    return { built: true, ...JSON.parse(document.getElementById('page-data').textContent) }
+  } catch {
+    const slug = new URLSearchParams(location.search).get('resort')
+    const facts = factsFor(slug)
+    if (!facts) return { built: false, page: 'index' }
+    return { built: false, page: 'resort', slug, nearby: nearestHills(facts, RESORT_FACTS) }
+  }
+}
+
+const data = readPageData()
+const page =
+  data.page === 'resort' ? (
+    <ResortPage facts={factsFor(data.slug)} nearby={data.nearby} />
+  ) : (
+    <ResortIndex resorts={RESORT_FACTS} />
+  )
+const app = <StrictMode>{page}</StrictMode>
+const root = document.getElementById('root')
+if (data.built) hydrateRoot(root, app)
+else createRoot(root).render(app)

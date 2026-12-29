@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { PREFERENCE_KEY, THEME_COLORS } from './src/lib/theme.js'
@@ -32,6 +33,17 @@ document.querySelector('meta[name="theme-color"]').setAttribute('content', color
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), themeBeforePaint()],
+  // Two pages: the map (index.html) and the template every resort page is built
+  // from (resort.html, filled in by scripts/build-pages.mjs). Each gets its own bundle,
+  // so the resort pages never load Leaflet.
+  build: {
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        resort: fileURLToPath(new URL('./resort.html', import.meta.url)),
+      },
+    },
+  },
   // Dev only: run `VITE_API_URL=/live-api npm run dev -- --host` to see the real
   // production data, also from a phone on the same Wi-Fi (same origin, so no CORS).
   server: {

@@ -1,0 +1,62 @@
+import { renderToString } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import { pageData, renderIndex, renderResort } from './render.jsx'
+
+// What a visitor without JavaScript (or a search engine) gets in the built page
+const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+
+describe('a built resort page', () => {
+  const html = renderResort('glen-eden')
+
+  it('has the name as its only h1, with the area and description', () => {
+    expect(html.match(/<h1/g)).toHaveLength(1)
+    expect(text(html)).toContain('Glen Eden')
+    expect(text(html)).toContain('Milton, in Kelso Conservation Area')
+    expect(text(html)).toContain('Its slope report lists 17 runs and 6 lifts.')
+  })
+
+  it('lists the 3 nearest hills, linked to their pages', () => {
+    const { nearby } = pageData('glen-eden')
+    expect(nearby).toHaveLength(3)
+    for (const hill of nearby) expect(html).toContain(`href="/resorts/${hill.slug}"`)
+  })
+
+  it('has the official links, the map link and the footer', () => {
+    expect(html).toContain('href="https://gleneden.on.ca/"')
+    expect(html).toContain('href="https://gleneden.on.ca/at-glen-eden/slope-conditions/"')
+    expect(html).toContain('href="https://gleneden.on.ca/plan-your-visit/"')
+    expect(html).toContain('href="/?resort=glen-eden"')
+    expect(text(html)).toContain('snowbelt isn’t affiliated with Glen Eden')
+    expect(text(html)).toContain('Open-Meteo')
+  })
+
+  it('builds in no live conditions: they load in the browser', () => {
+    expect(text(html)).not.toMatch(/Runs open|Base depth|\bOpen\b(?!-Meteo)|\bClosed\b/)
+    expect(html).toContain('page__pending')
+  })
+
+  it('shows the note, and no description, for the hills on hold', () => {
+    const blue = renderResort('blue-mountain')
+    expect(text(blue)).toContain('snowbelt doesn’t show Blue Mountain’s snow report.')
+    expect(blue).toContain('href="https://www.bluemountain.ca/mountain/mountain-report"')
+    expect(blue).not.toContain('page__description')
+
+    const horseshoe = renderResort('horseshoe')
+    expect(text(horseshoe)).toContain('snowbelt has paused Horseshoe’s snow report.')
+    expect(horseshoe).not.toContain('page__description')
+  })
+})
+
+describe('the list of all pages', () => {
+  it('links every resort page', () => {
+    const html = renderIndex()
+    expect(html.match(/href="\/resorts\/[a-z-]+"/g)).toHaveLength(12)
+  })
+})
+
+describe('server rendering', () => {
+  it('needs no browser globals', () => {
+    expect(typeof window).toBe('undefined')
+    expect(() => renderToString(<div />)).not.toThrow()
+  })
+})

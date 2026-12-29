@@ -100,6 +100,9 @@ export function ResortList({ resorts, onSelect, distances = null, locationStatus
           )
         })}
       </ul>
+      <p className="resort-list__pages">
+        <a href="/resorts">All resort pages</a>
+      </p>
     </nav>
   )
 }

@@ -9,5 +9,6 @@ export function useMediaQuery(query) {
       return () => media.removeEventListener('change', onChange)
     },
     () => window.matchMedia(query).matches,
+    () => false, // no screen when a resort page is built; the browser then measures
   )
 }

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   dailySummaries,
+  forecastDays,
+  formatHour,
   formatCm,
   formatCount,
   formatReportTime,
@@ -276,5 +278,32 @@ describe('openCountText', () => {
 
   it('says so when none are open', () => {
     expect(openCountText([resort('closed'), resort(null)], NOW)).toBe('No hills open today')
+  })
+})
+
+describe('forecastDays', () => {
+  const hour = (iso, snow) => ({ valid_at: iso, temperature_c: -3, precipitation_mm: null, snowfall_cm: snow, wind_kmh: 10 })
+  const forecast = [
+    hour('2026-12-26T20:00:00Z', 0.5), // 3 pm Dec 26
+    hour('2026-12-27T03:00:00Z', 1.0), // 10 pm Dec 26
+    hour('2026-12-27T15:00:00Z', 2.0), // 10 am Dec 27
+  ]
+
+  it('keeps each day’s hours, grouped by Toronto day', () => {
+    const days = forecastDays(forecast, NOW)
+    expect(days.map((d) => d.hours.length)).toEqual([2, 1])
+    expect(days[0].hours[1].valid_at).toBe('2026-12-27T03:00:00Z')
+  })
+
+  it('matches dailySummaries apart from the hours', () => {
+    const withoutHours = forecastDays(forecast, NOW).map(({ hours: _hours, ...d }) => d)
+    expect(withoutHours).toEqual(dailySummaries(forecast, NOW))
+  })
+})
+
+describe('formatHour', () => {
+  it('shows the Toronto hour', () => {
+    expect(formatHour('2026-12-27T15:00:00Z')).toBe('10 am')
+    expect(formatHour('2026-12-27T17:00:00Z')).toBe('12 pm')
   })
 })
