@@ -44,6 +44,7 @@
 - Site also calls a leaderboard API (`api.mountstlouis.com`), which isn't needed.
 
 ### Horseshoe
+- **Not collected from Dec 29 (D27):** Horseshoe's terms allow personal, non-commercial use only. Scraping is on hold until Horseshoe gives permission. The notes below describe the site.
 - **Adapter built** (`horseshoe.py`). A run or lift counts as open if it's open in either the day or night session. Terrain parks aren't counted as runs.
 - **Fields:** last-updated date, current weather, snowfall past 24h (cm), alpine hours, base depth, and per-run status for **both day and night sessions** (9:00–4:30 and 3:30–9:00). Nordic trails listed separately.
 - **Webcams (5, YouTube):** Eye in the Sky, hill base cam, **Copeland Express chairlift**, beach, tubing park.

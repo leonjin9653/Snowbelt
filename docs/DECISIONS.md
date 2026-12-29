@@ -371,3 +371,12 @@ A one-request-per-page check on Dec 29 showed the October audit was out of date:
 - **How:** one read-only query with three `max()` lookups, run as the existing read-only API role, so no new grants are needed. The answer is never cached, so an alert never sees an old "ok". A query error answers 503; if the database can't be reached at all, the API answers 500, which also counts as a failure at cron-job.org.
 
 **Why:** a scheduler outage (cron-job.org down, an expired token, a workflow GitHub turned off) makes no red run and no email; the map just goes stale. Checking the data itself catches every cause at once, for one endpoint and a free cron job.
+
+### D27. Horseshoe on hold until it gives permission ⛔ (Dec 29, 2026)
+
+- **What:** Leon read Horseshoe's terms of use. They allow use of the site for personal, non-commercial purposes. snowbelt is non-commercial, but showing the report publicly to other people goes beyond personal use.
+- **Decision (Leon):** stop scraping Horseshoe and email them for permission, together with the Blue Mountain request (D10). Horseshoe is taken out of `ADAPTERS` in `run_scrape.py`. Its adapter, fixtures and tests stay in the repo, so adding it back is one line. A test checks that neither hill is in the scrape list.
+- **On the map:** Horseshoe stays, with a link to its own report. Its reports collected until Dec 29 are still in the database.
+- **Next step:** if Horseshoe says yes in writing, add it back to `ADAPTERS` and note the permission here.
+
+**Why:** the same reasoning as D10. When a resort's terms limit how its information can be used, snowbelt asks first instead of relying on a loose reading.

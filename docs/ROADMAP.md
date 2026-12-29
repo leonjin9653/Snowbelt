@@ -83,6 +83,7 @@ Hills are open, so scheduled collection moves up from the last phase to this wee
 - [ ] README with screenshots, architecture diagram and live link
 - [ ] Resume bullet
 - [ ] Blue Mountain adapter: **blocked**, because its terms forbid bots and scraping (D10, Dec 29). Built and reverted; waiting on Leon's permission request
+- [ ] Horseshoe: **on hold**, because its terms allow personal, non-commercial use only (D27, Dec 29). Taken out of the scrape list; waiting on Leon's permission request
 
 **Exit:** public URL live with all 12 resorts on the map, scheduled jobs running, README done. **This is the January deliverable.**
 

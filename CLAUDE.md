@@ -56,7 +56,7 @@ Run from `backend/`. First-time setup: copy `.env.example` to `.env` and fill in
 | Run tests | `uv run pytest` |
 | Run the API | `uv run fastapi dev app/main.py`, then open http://127.0.0.1:8000/docs |
 | Check the DB connection | `uv run python test_db.py` |
-| Scrape all resorts, or only some | `uv run python -m collectors.run_scrape [horseshoe snow-valley]` |
+| Scrape all resorts, or only some | `uv run python -m collectors.run_scrape [moonstone snow-valley]` |
 | Fetch weather | `uv run python -m collectors.run_weather observations` (or `forecast`) |
 | Build the API container (local runs; production uses Vercel, D14) | `docker build -t snowbelt-api .` |
 | Run the container locally (reads `DATABASE_URL` from your shell) | `docker run --rm -p 8000:8000 -e DATABASE_URL snowbelt-api` |

@@ -222,3 +222,9 @@ def test_raw_save_error_does_not_stop_scrape(fake_db, monkeypatch):
 
     assert fake_db.runs == [{"status": "success", "error": None, "raw": None}]
     assert fake_db.reports == ["REPORT"]
+
+
+def test_resorts_on_hold_are_not_scraped():
+    # D10 (Blue Mountain) and D27 (Horseshoe): no scraping without their permission
+    slugs = {a.SLUG for a in run_scrape.ADAPTERS}
+    assert not slugs & {"blue-mountain", "horseshoe"}
