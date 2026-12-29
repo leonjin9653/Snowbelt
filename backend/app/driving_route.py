@@ -71,7 +71,8 @@ def driving_route(lat: float, lng: float, resort: dict) -> dict:
         response.raise_for_status()
         feature = response.json()["features"][0]
         summary = feature["properties"]["summary"]
-        seconds, km = summary["duration"], summary["distance"]
+        # ORS leaves both out when the trip has no length (the visitor is at the resort)
+        seconds, km = summary.get("duration", 0), summary.get("distance", 0)
         coordinates = feature["geometry"]["coordinates"]
     except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as e:
         # Never include the response body: it can echo the request back

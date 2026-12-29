@@ -1,8 +1,10 @@
 import os
 from contextlib import asynccontextmanager
+from urllib.parse import urlencode
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 
 from app import driving_route, drive_times, queries
 from app.database import get_conn, pool
@@ -79,12 +81,31 @@ def get_resort(slug: str, conn=Depends(get_conn)):
 
 # A generous box around southern Ontario. Anything outside it is almost certainly a
 # typo or a bot, and would only burn the ORS quota.
+def _coord(value: float) -> str:
+    """A rounded coordinate written the way the site's JavaScript writes it (43.47, -80.5, 43)."""
+    return f"{value:g}"
+
+
+def _canonical(request: Request, params: dict) -> RedirectResponse | None:
+    """Redirect to the one URL for these values, or None if this is it already.
+
+    The CDN caches by the exact URL, and each miss spends one of ORS's free daily calls.
+    Without this, unrounded coordinates, reordered or extra parameters would each make
+    a new cache entry, and a script could use up the day's quota for everyone.
+    """
+    query = urlencode(params)
+    if request.url.query == query:
+        return None
+    return RedirectResponse(f"{request.url.path}?{query}", status_code=308)
+
+
 LAT_RANGE = (41.5, 47.0)
 LNG_RANGE = (-84.0, -74.0)
 
 
 @app.get("/drive-times", response_model=DriveTimes)
 def get_drive_times(
+    request: Request,
     lat: float = Query(ge=LAT_RANGE[0], le=LAT_RANGE[1], description="Latitude, rounded to 2 decimals"),
     lng: float = Query(ge=LNG_RANGE[0], le=LNG_RANGE[1], description="Longitude, rounded to 2 decimals"),
     conn=Depends(get_conn),
@@ -95,6 +116,8 @@ def get_drive_times(
     and it isn't stored.
     """
     lat, lng = round(lat, 2), round(lng, 2)
+    if redirect := _canonical(request, {"lat": _coord(lat), "lng": _coord(lng)}):
+        return redirect
     try:
         times = drive_times.drive_times(lat, lng, queries.resort_points(conn))
     except drive_times.DriveTimesUnavailable:
@@ -105,9 +128,10 @@ def get_drive_times(
 
 @app.get("/route", response_model=DrivingRoute)
 def get_route(
+    request: Request,
     lat: float = Query(ge=LAT_RANGE[0], le=LAT_RANGE[1], description="Latitude, rounded to 2 decimals"),
     lng: float = Query(ge=LNG_RANGE[0], le=LNG_RANGE[1], description="Longitude, rounded to 2 decimals"),
-    resort: str = Query(description="The resort's slug"),
+    resort: str = Query(max_length=64, description="The resort's slug"),
     conn=Depends(get_conn),
 ):
     """The road route by car from a point to one resort, with its time and distance (D25).
@@ -116,6 +140,8 @@ def get_route(
     Traffic isn't considered: ORS times assume normal road speeds.
     """
     lat, lng = round(lat, 2), round(lng, 2)
+    if redirect := _canonical(request, {"lat": _coord(lat), "lng": _coord(lng), "resort": resort}):
+        return redirect
     point = next((r for r in queries.resort_points(conn) if r["slug"] == resort), None)
     if point is None:
         raise HTTPException(status_code=404, detail=f"No active resort with slug '{resort}'")

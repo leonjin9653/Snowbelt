@@ -141,3 +141,29 @@ def test_route_says_502_and_is_not_cached_when_ors_fails(client, ors):
     assert response.status_code == 502
     assert response.headers["cache-control"] == "no-store"
     assert "test-key" not in response.text
+
+
+# ---------- Edge cases (Dec 28 review) ----------
+
+@pytest.mark.parametrize("query", [
+    "lat=43.4712&lng=-80.5449",
+    "lng=-80.54&lat=43.47",
+    "lat=43.47&lng=-80.54&cachebust=123",
+])
+def test_other_spellings_redirect_without_spending_an_ors_call(client, ors, query):
+    response = client.get(f"/drive-times?{query}", follow_redirects=False)
+    assert response.status_code == 308
+    assert response.headers["location"] == "/drive-times?lat=43.47&lng=-80.54"
+    assert response.headers["cache-control"] == "no-store"
+    assert ors.calls == []
+
+
+def test_the_site_url_is_answered_directly(client, ors):
+    response = client.get("/drive-times?lat=43.47&lng=-80.54", follow_redirects=False)
+    assert response.status_code == 200
+
+
+@pytest.mark.parametrize("lat", ["nan", "inf", "-inf"])
+def test_nonsense_coordinates_are_rejected(client, ors, lat):
+    response = client.get(f"/drive-times?lat={lat}&lng=-80.54", follow_redirects=False)
+    assert response.status_code == 422

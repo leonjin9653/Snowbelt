@@ -123,3 +123,82 @@ def test_endpoint_says_502_and_is_not_cached_when_ors_fails(client, ors):
     assert response.status_code == 502
     assert response.headers["cache-control"] == "no-store"
     assert "test-key" not in response.text
+
+
+# ---------- Edge cases (Dec 28 review) ----------
+
+def test_a_trip_with_no_length_is_zero_not_an_error(ors):
+    # ORS leaves out duration and distance when start and end snap to the same spot
+    ors.reply = FakeResponse({"features": [{
+        "properties": {"summary": {}},
+        "geometry": {"coordinates": [[-79.67, 44.55], [-79.67, 44.55]]},
+    }]})
+    route = driving_route.driving_route(44.55, -79.67, RESORTS[0])
+    assert route["minutes"] == 0 and route["km"] == 0
+
+
+def test_the_site_url_is_answered_directly(client, ors):
+    # Exactly how api.js writes it, including a whole-number latitude
+    response = client.get("/route?lat=44&lng=-79.5&resort=horseshoe", follow_redirects=False)
+    assert response.status_code == 200
+    assert len(ors.calls) == 1
+
+
+@pytest.mark.parametrize("query", [
+    "lat=43.4712&lng=-80.5449&resort=horseshoe",       # not rounded
+    "resort=horseshoe&lat=43.47&lng=-80.54",           # reordered
+    "lat=43.47&lng=-80.54&resort=horseshoe&x=1",       # extra parameter (cache-buster)
+    "lat=43.470&lng=-80.54&resort=horseshoe",          # same number, written differently
+    "lat=+43.47&lng=-80.54&resort=horseshoe",
+])
+def test_other_spellings_redirect_without_spending_an_ors_call(client, ors, query):
+    response = client.get(f"/route?{query}", follow_redirects=False)
+    assert response.status_code == 308
+    assert response.headers["location"] == "/route?lat=43.47&lng=-80.54&resort=horseshoe"
+    assert response.headers["cache-control"] == "no-store"
+    assert ors.calls == []
+
+
+def test_a_redirect_lands_on_the_canonical_url_once(client, ors):
+    response = client.get("/route?lat=43.4712&lng=-80.5449&resort=horseshoe&junk=9")
+    assert response.status_code == 200
+    assert len(response.history) == 1  # one hop, no loop
+    assert len(ors.calls) == 1
+
+
+@pytest.mark.parametrize("lat", ["nan", "inf", "-inf", "", "43,47", "1e400"])
+def test_nonsense_coordinates_are_rejected(client, ors, lat):
+    response = client.get(f"/route?lat={lat}&lng=-80.54&resort=horseshoe", follow_redirects=False)
+    assert response.status_code == 422
+    assert ors.calls == []
+
+
+def test_a_huge_slug_is_rejected_before_any_lookup(client, ors):
+    response = client.get(f"/route?lat=43.47&lng=-80.54&resort={'a' * 500}", follow_redirects=False)
+    assert response.status_code == 422
+
+
+def test_a_slug_that_needs_encoding_does_not_loop(client, ors):
+    response = client.get("/route?lat=43.47&lng=-80.54&resort=a%20b%26c")
+    assert response.status_code == 404
+    assert len(response.history) <= 1
+
+
+def test_simplify_keeps_both_ends_and_handles_tiny_and_repeated_lines():
+    assert driving_route.simplify([]) == []
+    assert driving_route.simplify([[1, 1]]) == [[1, 1]]
+    same = [[-79.0, 44.0]] * 5
+    assert driving_route.simplify(same) == [[-79.0, 44.0], [-79.0, 44.0]]
+    zigzag = [[i * 0.01, (i % 2) * 0.01] for i in range(50)]
+    kept = driving_route.simplify(zigzag)
+    assert kept[0] == zigzag[0] and kept[-1] == zigzag[-1]
+    assert len(kept) == 50  # every bend is bigger than the tolerance
+
+
+def test_a_long_line_is_simplified_quickly():
+    import time
+    line = [[-80 + i * 1e-5, 43 + (i % 7) * 1e-6] for i in range(60_000)]  # bigger than any real route
+    start = time.perf_counter()
+    kept = driving_route.simplify(line)
+    assert time.perf_counter() - start < 5
+    assert len(kept) < 100
