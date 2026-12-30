@@ -1,0 +1,49 @@
+/* The snowman's own colours and lines (Snowman.jsx), on the loading screen and the map.
+   How he moves is in loading.css and app.css. */
+:root {
+  /* A lit snowball: from the light, round into the shade */
+  --ball-lit: #ffffff;
+  --ball: #f6f7ff;
+  --ball-shade: #c0caf2;
+  --ball-deep: #8492d4;
+  --ball-bounce: #f3e4f4;
+}
+
+:root[data-theme='night'] {
+  --ball-lit: #fbfbff;
+  --ball: #e2e6ff;
+  --ball-shade: #98a2dc;
+  --ball-deep: #565fa6;
+  --ball-bounce: #a9b4ee;
+}
+
+.snowman__art {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.snowman__smile {
+  fill: none;
+  stroke: #2a2f4a;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.snowman__oh { fill: #1d2752; }
+
+.snowman__line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.snowman__shade { fill: var(--ball-deep); fill-opacity: 0.6; }
+
+.snowman__dents {
+  fill: none;
+  stroke: var(--ball-deep);
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.35;
+}

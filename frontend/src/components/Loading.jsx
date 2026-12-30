@@ -3,7 +3,7 @@ import skyArt from '../assets/sky-header.svg?raw'
 import { LANDING, PUFFS, RAMP, RUN, rideStyles } from '../lib/rideMotion.js'
 import { Aurora } from './Aurora.jsx'
 import { SnowCanvas } from './SnowCanvas.jsx'
-import { SnowmanRider } from './SnowmanRider.jsx'
+import { Snowman } from './Snowman.jsx'
 
 const SLOW_AFTER_MS = 4000
 
@@ -203,7 +203,7 @@ export function LoadingScreen() {
             </span>
             <Puffs place="air" />
             <div className="rider__jump">
-              <SnowmanRider />
+              <Snowman riding />
             </div>
             <Puffs place="snow" />
           </div>

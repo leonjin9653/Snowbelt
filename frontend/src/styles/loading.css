@@ -39,15 +39,10 @@
 
 /* ---------- The scene ---------- */
 .ride {
-  /* Lit snow, for the hill and the snowman: from the light, round into the shade */
+  /* Lit snow on the hill: from the light, round into the shade */
   --slope-lit: #ffffff;
   --slope-deep: #d3dbf6;
   --slope-shade: #a9b7e8;
-  --ball-lit: #ffffff;
-  --ball: #f6f7ff;
-  --ball-shade: #c0caf2;
-  --ball-deep: #8492d4;
-  --ball-bounce: #f3e4f4;
   --ground: 36vh;      /* the snow line at the middle of the screen */
   --tile: max(620px, 60vw);
   position: absolute;
@@ -203,7 +198,7 @@
 
 /* The trick: a backflip in which he flies apart, then lands piece by piece */
 .ride :is(.snowman__board, .snowman__body-ball, .snowman__head, .snowman__cap,
-  .snowman__arm--left, .snowman__arm--right, .snowman__eyes, .snowman__oh, .snowman__smile, .rider-light, .rider-shade) {
+  .snowman__arm--left, .snowman__arm--right, .snowman__eyes, .snowman__oh, .snowman__smile, .snowman__light, .snowman__shade) {
   animation: var(--loop) linear infinite;
 }
 
@@ -215,24 +210,23 @@
 .ride .snowman__arm--right { transform-origin: 58px 60px; animation-name: ride-arm-right; }
 .ride .snowman__eyes { transform-origin: 40px 33px; animation-name: ride-eyes; }
 .ride .snowman__smile { animation-name: ride-smile; }
-.ride .rider-light--body { transform-origin: 40px 70px; animation-name: ride-light-body; }
-.ride .rider-light--head { transform-origin: 40px 36px; animation-name: ride-light-head; }
-.ride .rider-shade--neck { animation-name: ride-shade-neck; }
-.ride .rider-shade--hat { animation-name: ride-shade-hat; }
+.ride .snowman__light--body { transform-origin: 40px 70px; animation-name: ride-light-body; }
+.ride .snowman__light--head { transform-origin: 40px 36px; animation-name: ride-light-head; }
+.ride .snowman__shade--neck { animation-name: ride-shade-neck; }
+.ride .snowman__shade--hat { animation-name: ride-shade-hat; }
 
 .ride .snowman__oh {
-  fill: #1d2752;
   opacity: 0; /* only while he's in pieces */
   animation-name: ride-oh;
 }
 
 /* The scarf's end hangs off its first half and follows a beat later, like cloth */
-.rider-scarf {
+.snowman__tail {
   transform-origin: 30px 50px;
   animation: scarf-stream 0.42s ease-in-out infinite alternate;
 }
 
-.rider-scarf--end {
+.snowman__tail-end {
   transform-origin: 11px 50px;
   animation-delay: -0.2s;
 }
@@ -240,22 +234,6 @@
 @keyframes scarf-stream {
   from { transform: rotate(-7deg); }
   to { transform: rotate(9deg); }
-}
-
-.rider-line {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.rider-shade { fill: var(--ball-deep); fill-opacity: 0.6; }
-
-.rider-dents {
-  fill: none;
-  stroke: var(--ball-deep);
-  stroke-width: 1;
-  stroke-linecap: round;
-  opacity: 0.35;
 }
 
 /* His shadow stays on the snow and shrinks while he's in the air */
@@ -340,11 +318,6 @@
   --slope-lit: #e3e6ff;
   --slope-deep: #9aa1d6;
   --slope-shade: #8088c4;
-  --ball-lit: #fbfbff;
-  --ball: #e2e6ff;
-  --ball-shade: #98a2dc;
-  --ball-deep: #565fa6;
-  --ball-bounce: #a9b4ee;
 }
 
 /* ---------- Less motion: a still, balanced pose. Hidden tab: everything pauses ---------- */

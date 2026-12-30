@@ -4,7 +4,7 @@
 // the hat flutters down last. The browser plays the result like any other CSS animation,
 // so Reduce Motion and hidden tabs work as usual (loading.css).
 //
-// Times are seconds into the loop. Lengths are units of the drawing (SnowmanRider.jsx: he is
+// Times are seconds into the loop. Lengths are units of the drawing (Snowman.jsx: he is
 // 80 x 100, and y grows downwards), except the hill, which is in px.
 
 export const LOOP = 4.8
