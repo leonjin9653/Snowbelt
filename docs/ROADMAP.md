@@ -62,7 +62,7 @@ Hills are open, so scheduled collection moves up from the last phase to this wee
 - [x] Leon: `snowfall_24h_cm` in the list query (branch `api-snowfall-24h`); Claude adds it to the model and tests
 - [x] Leon: free CARTO dev key, restricted to localhost, in `frontend/.env.local` (the production key is a Week 3 item)
 - [x] Logo and icons: map pin in the header, favicon, home screen icons, link preview image (D19)
-- [ ] Leon: the two snowboarder PNGs in `frontend/public/loading/` (deferred; the placeholder art ships until then)
+- [x] Loading screen art: the snowman on a snowboard, drawn in code (Dec 30). Replaces the two planned PNGs
 - [x] Drive times (D7): `GET /drive-times` via OpenRouteService (`ORS_API_KEY`), a "Use my location" button, straight-line km fallback, list sorted by drive time. Simple UI first; the design session redoes it
 - [ ] Frontend design session with Impeccable (D22): rounds of options until Leon is happy, then the redesign build across the site, including the phone bottom sheet. Recorded in D19 or a new D23
 - [x] Glen Eden and Dagmar adapters (D22), plus Boler, Lakeridge, Chicopee and Brimacombe (D26, Dec 29). Batawa and Sir Sam's skipped: re-check mid-January

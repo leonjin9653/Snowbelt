@@ -236,7 +236,7 @@ Decided in a grilling session on Dec 25 (questions Q1–Q37). The main choices:
 | Liveliness | Falling snow around resorts where our latest Open-Meteo hour has snowfall (3 intensities). It is still for reduced-motion users. A radar overlay comes later, with the map-overlays add-on |
 | Freshness | "7:40 am, 3 h ago" in Toronto time. A report goes stale after 36 h: its numbers fade and the source line says so |
 | Forecast | 3 day summaries (snow, high and low temperature, peak wind), worked out in the browser |
-| Loading | A snowboarder loop: two frames, toe edge and heel edge (art by Leon). Full-screen on the first visit; after 4 s it says the server is waking up, which takes a few seconds (the API starts on demand, D14). A small version shows between pages |
+| Loading | The location snowman rides a snowboard and does a backflip in which his hat, head and body come apart and land back together (Leon's idea, Dec 30; it replaced the stick-figure placeholder). Full-screen on the first visit; after 4 s it says the server is waking up, which takes a few seconds (the API starts on demand, D14). Panels and resort pages show pale placeholder rows instead |
 | CSS and tests | Plain CSS with variables (`src/styles/tokens.css`), no Tailwind. Vitest for the plain functions in `src/lib/` |
 
 **Resort pages (Week 3):** `/resorts/<slug>`, pre-rendered at build time with their own title and description, plus a `sitemap.xml`, so search engines can find each resort. They hold the hourly forecast, full hours and prices, getting there, and links to the report, trail map and webcams. The panel stays the quick view and links to the page. Trail maps are linked, not embedded, because they are the resorts' artwork.

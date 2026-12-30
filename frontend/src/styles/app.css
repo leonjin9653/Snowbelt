@@ -847,7 +847,7 @@ a:hover {
 /* ---------- Design switcher (dev only, removed before shipping) ---------- */
 .design-switcher {
   position: fixed;
-  z-index: 2001; /* over the loading screen too */
+  z-index: 2000;
   bottom: 48px;
   left: calc(var(--list-width, 380px) + var(--space-4));
   padding: var(--space-2) var(--space-3);

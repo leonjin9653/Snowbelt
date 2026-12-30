@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import skyArt from '../assets/sky-header.svg?raw'
-import { useDesignOption } from '../dev/designOptions.js'
 import { Aurora } from './Aurora.jsx'
 import { SnowCanvas } from './SnowCanvas.jsx'
 import { Snowman } from './Snowman.jsx'
@@ -66,12 +65,11 @@ function Hill() {
 }
 
 // Full screen, first visit only: covers the page until /resorts arrives. The snowman
-// rides down a hill and does a trick every few seconds; a moment later he's on the map
-// asking about location. The first frame already looks finished, because the data often
+// rides down a hill, and every few seconds he does a backflip in which he comes apart and
+// lands back in one piece. A moment later he's on the map, asking about location. The first frame already looks finished, because the data often
 // arrives in a fraction of a second.
 export function LoadingScreen() {
   const [slow, setSlow] = useState(false)
-  const trick = useDesignOption('trick')
 
   useEffect(() => {
     const timer = setTimeout(() => setSlow(true), SLOW_AFTER_MS)
@@ -80,7 +78,7 @@ export function LoadingScreen() {
 
   return (
     <div className="loading-screen">
-      <div className={`ride ride--${trick}`} key={trick} aria-hidden="true">
+      <div className="ride" aria-hidden="true">
         <svg
           className="ride__stars"
           viewBox="0 0 760 330"

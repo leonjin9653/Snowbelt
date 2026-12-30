@@ -169,7 +169,7 @@ Check current free-tier terms before committing, because these change often.
 │   ├── db/          schema.sql, seed.sql
 │   └── tests/       parser tests using saved pages, plus validation and runner tests
 ├── frontend/
-│   ├── public/      logo, favicon and app icons, link preview image, loading/ (the snowboarder frames)
+│   ├── public/      logo, favicon and app icons, link preview image
 │   └── src/         App.jsx, api.js, components/ (ResortMap, SnowLayer, ResortList, ResortPanel, Loading, Sign),
 │                    lib/ (format, mapLabels, flakes, hooks, plus *.test.js), styles/ (tokens.css, app.css)
 └── .github/workflows/  scheduled scrape and weather jobs, tests on every push

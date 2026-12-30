@@ -3,9 +3,7 @@
 import { useSyncExternalStore } from 'react'
 
 // Empty when nothing is open: the switcher then doesn't show
-export const DESIGN_OPTIONS = {
-  trick: { label: 'Snowman’s trick', options: [['hat', 'Hat hop'], ['flip', 'Backflip']] },
-}
+export const DESIGN_OPTIONS = {}
 
 const EVENT = 'design-option'
 const storageKey = (name) => `snowbelt-design:${name}`
@@ -27,9 +25,5 @@ function subscribe(onChange) {
 }
 
 export function useDesignOption(name) {
-  return useSyncExternalStore(
-    subscribe,
-    () => getDesignOption(name),
-    () => DESIGN_OPTIONS[name].options[0][0],
-  )
+  return useSyncExternalStore(subscribe, () => getDesignOption(name))
 }
