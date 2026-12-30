@@ -39,6 +39,15 @@
 
 /* ---------- The scene ---------- */
 .ride {
+  /* Lit snow, for the hill and the snowman: from the light, round into the shade */
+  --slope-lit: #ffffff;
+  --slope-deep: #d3dbf6;
+  --slope-shade: #a9b7e8;
+  --ball-lit: #ffffff;
+  --ball: #f6f7ff;
+  --ball-shade: #c0caf2;
+  --ball-deep: #8492d4;
+  --ball-bounce: #f3e4f4;
   --ground: 36vh;      /* the snow line at the middle of the screen */
   --tile: max(620px, 60vw);
   position: absolute;
@@ -56,6 +65,37 @@
 .ride__aurora {
   --aurora-strength: 0.6;
   height: 60vh;
+}
+
+/* What lights the scene: a low, warm sun behind the hills by day, the moon at night */
+.ride__sun,
+.ride__moon {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.ride__sun {
+  --sun: max(110vw, 760px);
+  bottom: calc(var(--ground) - 30vh);
+  left: calc(84% - var(--sun) / 2);
+  width: var(--sun);
+  height: 70vh;
+  background: radial-gradient(closest-side, #fff4e6, rgb(255 226 214 / 0.75) 22%, rgb(255 214 226 / 0.3) 55%, transparent);
+  opacity: calc(1 - var(--glow));
+}
+
+.ride__moon {
+  top: 19vh;
+  right: 9vw;
+  width: 46px;
+  height: 46px;
+  background:
+    radial-gradient(circle at 34% 40%, rgb(150 158 214 / 0.5) 0, transparent 17%),
+    radial-gradient(circle at 60% 66%, rgb(150 158 214 / 0.4) 0, transparent 23%),
+    radial-gradient(circle at 66% 28%, rgb(150 158 214 / 0.35) 0, transparent 13%),
+    radial-gradient(circle at 60% 36%, #fffdf4, #dfe2fb 80%);
+  box-shadow: 0 0 34px 8px rgb(214 222 255 / 0.4), 0 0 130px 50px rgb(160 176 255 / 0.22);
+  opacity: var(--glow);
 }
 
 /* Each ridge's foot sits below the snow line, even where the hill drops at the right */
@@ -91,7 +131,7 @@
 }
 
 .ridge--near::after {
-  opacity: 0.2;
+  opacity: 0.38;
 }
 
 @keyframes slide-past {
@@ -100,6 +140,7 @@
 
 /* The hill and the rider tilt together. Its origin is the point under his board. */
 .hill {
+  --size: min(176px, 34vw, 21vh); /* how wide he is */
   position: absolute;
   bottom: var(--ground);
   left: 50%;
@@ -116,16 +157,36 @@
   animation: ride-hill var(--loop) linear infinite;
 }
 
-.hill__ground { fill: var(--slope); }
-.hill__shade,
-.hill__marks { fill: var(--ridge-middle); }
-.hill__shade { opacity: 0.3; }
-.hill__marks { opacity: 0.16; }
-.hill__pines { fill: var(--ridge-near); }
+.hill__glint { fill: #fff; opacity: 0.75; }
+
+.hill__track {
+  position: absolute;
+  top: -100px;
+  height: 200px;
+  overflow: hidden;
+}
+
+.hill__track .hill__snow { top: 0; }
+
+.hill__groove,
+.hill__groove-edge {
+  fill: none;
+  stroke: var(--slope-shade);
+  stroke-width: 3;
+  opacity: 0.7;
+}
+
+.hill__groove-edge {
+  stroke: var(--slope-lit);
+  stroke-width: 1.5;
+}
+
+.pine__trunk { fill: #3a3350; }
+.pine__bough { fill: color-mix(in srgb, var(--ridge-near) 82%, #0f1d44); }
+.pine__snow { fill: var(--ball); opacity: 0.9; }
 
 /* ---------- The rider ---------- */
 .rider {
-  --size: min(176px, 34vw, 21vh);
   position: absolute;
   bottom: calc(var(--size) * -0.03);
   left: calc(var(--size) / -2);
@@ -140,16 +201,9 @@
   animation: ride-ramp var(--loop) linear infinite;
 }
 
-/* A light edge, so his dark hat shows against the night sky */
-.ride .snowman__hat {
-  stroke: var(--bank-bottom);
-  stroke-width: 1.2;
-  stroke-linejoin: round;
-}
-
 /* The trick: a backflip in which he flies apart, then lands piece by piece */
 .ride :is(.snowman__board, .snowman__body-ball, .snowman__head, .snowman__cap,
-  .snowman__arm, .snowman__eyes, .snowman__oh, .snowman__smile) {
+  .snowman__arm--left, .snowman__arm--right, .snowman__eyes, .snowman__oh, .snowman__smile, .rider-light, .rider-shade) {
   animation: var(--loop) linear infinite;
 }
 
@@ -161,6 +215,10 @@
 .ride .snowman__arm--right { transform-origin: 58px 60px; animation-name: ride-arm-right; }
 .ride .snowman__eyes { transform-origin: 40px 33px; animation-name: ride-eyes; }
 .ride .snowman__smile { animation-name: ride-smile; }
+.ride .rider-light--body { transform-origin: 40px 70px; animation-name: ride-light-body; }
+.ride .rider-light--head { transform-origin: 40px 36px; animation-name: ride-light-head; }
+.ride .rider-shade--neck { animation-name: ride-shade-neck; }
+.ride .rider-shade--hat { animation-name: ride-shade-hat; }
 
 .ride .snowman__oh {
   fill: #1d2752;
@@ -168,40 +226,47 @@
   animation-name: ride-oh;
 }
 
-.snowman__tail {
-  transform-origin: 29px 50px;
-  animation: scarf-stream 0.5s ease-in-out infinite alternate;
+/* The scarf's end hangs off its first half and follows a beat later, like cloth */
+.rider-scarf {
+  transform-origin: 30px 50px;
+  animation: scarf-stream 0.42s ease-in-out infinite alternate;
+}
+
+.rider-scarf--end {
+  transform-origin: 11px 50px;
+  animation-delay: -0.2s;
 }
 
 @keyframes scarf-stream {
-  from { transform: rotate(-5deg); }
-  to { transform: rotate(8deg) scaleX(1.06); }
+  from { transform: rotate(-7deg); }
+  to { transform: rotate(9deg); }
 }
 
-.snowman__board-base {
+.rider-line {
   fill: none;
-  stroke: #1f5fa8; /* the logo's blue */
-  stroke-width: 5.5;
   stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.snowman__board-stripe {
+.rider-shade { fill: var(--ball-deep); fill-opacity: 0.6; }
+
+.rider-dents {
   fill: none;
-  stroke: #c5dcef;
-  stroke-width: 1.4;
+  stroke: var(--ball-deep);
+  stroke-width: 1;
   stroke-linecap: round;
+  opacity: 0.35;
 }
 
 /* His shadow stays on the snow and shrinks while he's in the air */
 .rider__shadow {
   position: absolute;
-  right: -4%;
-  bottom: -1%;
-  left: -4%;
-  height: 7%;
-  border-radius: 50%;
-  background: var(--ridge-near);
-  opacity: 0.28;
+  right: -8%;
+  bottom: -5%;
+  left: -26%;
+  height: 13%;
+  background: radial-gradient(closest-side, var(--ridge-near) 30%, transparent);
+  opacity: 0.5;
   animation: ride-shadow var(--loop) linear infinite;
 }
 
@@ -214,20 +279,21 @@
 }
 
 .rider__spray i {
-  position: absolute;
   bottom: 0;
   left: 0;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--slope);
-  animation: spray 0.55s ease-out infinite;
+  animation: spray 0.7s ease-out infinite;
 }
 
-.rider__spray i:nth-child(2) { width: 9px; height: 9px; animation-delay: -0.11s; --up: -34px; --back: -58px; }
-.rider__spray i:nth-child(3) { width: 16px; height: 16px; animation-delay: -0.22s; --up: -14px; --back: -74px; }
-.rider__spray i:nth-child(4) { width: 7px; height: 7px; animation-delay: -0.33s; --up: -46px; --back: -40px; }
-.rider__spray i:nth-child(5) { width: 11px; height: 11px; animation-delay: -0.44s; --up: -26px; --back: -86px; }
+/* Snow in the air: hard crumbs, lit from the right, and soft clouds */
+.powder {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 65% 30%, var(--ball-lit) 30%, var(--ball-shade));
+}
+
+.powder--soft {
+  background: radial-gradient(closest-side, var(--ball), transparent);
+}
 
 @keyframes spray {
   from { opacity: 0.95; transform: translate(6px, 4px) scale(0.5); }
@@ -238,8 +304,6 @@
 .rider__puff {
   position: absolute;
   left: 50%;
-  border-radius: 50%;
-  background: var(--slope);
   opacity: 0;
   animation: var(--loop) linear infinite;
 }
@@ -270,6 +334,17 @@
 @keyframes row-pulse {
   from { opacity: 1; }
   to { opacity: 0.5; }
+}
+
+:root[data-theme='night'] .ride {
+  --slope-lit: #e3e6ff;
+  --slope-deep: #9aa1d6;
+  --slope-shade: #8088c4;
+  --ball-lit: #fbfbff;
+  --ball: #e2e6ff;
+  --ball-shade: #98a2dc;
+  --ball-deep: #565fa6;
+  --ball-bounce: #a9b4ee;
 }
 
 /* ---------- Less motion: a still, balanced pose. Hidden tab: everything pauses ---------- */

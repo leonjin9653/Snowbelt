@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import skyArt from '../assets/sky-header.svg?raw'
-import { PUFFS, RAMP, RUN, rideStyles } from '../lib/rideMotion.js'
+import { LANDING, PUFFS, RAMP, RUN, rideStyles } from '../lib/rideMotion.js'
 import { Aurora } from './Aurora.jsx'
 import { SnowCanvas } from './SnowCanvas.jsx'
-import { Snowman } from './Snowman.jsx'
+import { SnowmanRider } from './SnowmanRider.jsx'
 
 const SLOW_AFTER_MS = 4000
 
@@ -43,30 +43,122 @@ const RIDE_STYLES = rideStyles()
 const { start, lip, height } = RAMP
 // A parabola from flat snow up to the lip, the same curve he follows in rideMotion.js
 const GROUND = `M-1 600 V0 H${start} Q${(start + lip) / 2} 0 ${lip} ${-height} C${lip + 14} ${-height + 6} ${lip + 24} 0 ${lip + 70} 0 H${RUN + 1} V600 Z`
-const SHADE = `M${lip - 90} 6 Q${lip - 40} ${-height * 0.45} ${lip - 2} ${-height + 6} C${lip + 10} ${-height * 0.5} ${lip + 22} 4 ${lip + 58} 8 C${lip + 20} 16 ${lip - 50} 14 ${lip - 90} 6 Z`
+const RAMP_FACE = `M${start + 40} 3 Q${(start + lip) / 2 + 30} 0 ${lip - 1} ${-height + 3} C${lip + 13} ${-height + 9} ${lip + 22} 2 ${lip + 60} 4 C${lip + 10} 30 ${start + 120} 26 ${start + 40} 3 Z`
+// The groove his board leaves: from where he lands to the next lip
+const TRACK = `M${LANDING - 70} 6 H${RUN + start} Q${RUN + (start + lip) / 2} 6 ${RUN + lip - 5} ${-height + 8}`
+
+// [x, height] of the pines along the hill, in small groups
+const PINES = [[196, 58], [226, 40], [700, 46], [936, 84], [972, 62], [1004, 38], [1330, 52], [1452, 74], [1490, 96], [1530, 56]]
+// Rolling drifts down the slope, each a crest that fades out below it. [depth, swell,
+// waves per loop, height]. Whole
+// waves, so the loop joins, and one path over all the copies, so no seam shows between them.
+const DRIFTS = [[46, 7, 2, 70], [112, 12, 3, 110], [206, 15, 2, 130], [318, 18, 3, 150]].map(([y, swell, waves, h], n) => {
+  const crest = Array.from({ length: 60 * COPIES.length + 1 }, (_, i) => {
+    const a = (i / 60) * Math.PI * 2
+    return `${((i / 60) * RUN).toFixed(1)} ${(y + swell * (Math.sin(a * waves + n * 2) + 0.6 * Math.sin(a + n))).toFixed(1)}`
+  })
+  return `M${crest.join(' L')} V${y + h} H0 Z`
+})
+const GLINTS = Array.from({ length: 46 }, (_, i) => [(i * 733) % RUN, 14 + ((i * 97) % 300), 0.8 + (i % 3) * 0.5])
+
+// A pine 100 high with its foot at 0,0: four tiers of boughs, snow lying on each
+const TIERS = [[-34, 34, 27], [-54, 28, 25], [-74, 21, 21], [-90, 13, 14]]
+function Pine({ x, size }) {
+  return (
+    <g transform={`translate(${x} 5) scale(${size / 100})`}>
+      <rect className="pine__trunk" x="-3" y="-14" width="6" height="16" />
+      {TIERS.map(([y, w, h]) => (
+        <g key={y}>
+          <path className="pine__bough" d={`M0 ${y - h} Q${w * 0.3} ${y - 2} ${w} ${y + 22} Q${w * 0.72} ${y + 20} ${w * 0.55} ${y + 25} Q${w * 0.3} ${y + 20} 0 ${y + 26} Q${-w * 0.3} ${y + 20} ${-w * 0.55} ${y + 25} Q${-w * 0.72} ${y + 20} ${-w} ${y + 22} Q${-w * 0.3} ${y - 2} 0 ${y - h} Z`} />
+          <path className="pine__snow" d={`M0 ${y - h} Q${w * 0.3} ${y - 2} ${w} ${y + 22} Q${w * 0.66} ${y + 12} ${w * 0.5} ${y + 14} Q${w * 0.3} ${y + 2} ${w * 0.1} ${y + 6} Q${-w * 0.16} ${y - 4} 0 ${y - h} Z`} />
+        </g>
+      ))}
+    </g>
+  )
+}
+
+const hillBox = { viewBox: `0 -100 ${RUN * 4} 700`, width: RUN * 4, height: 700 }
 
 // The hill he rides, with one ramp per loop
 function Hill() {
   return (
-    <svg className="hill__snow" style={{ left: -2 * RUN }} viewBox={`0 -100 ${RUN * 4} 700`} width={RUN * 4} height="700">
+    <svg className="hill__snow" style={{ left: -2 * RUN }} {...hillBox}>
+      <defs>
+        <linearGradient id="hill-ground" gradientUnits="userSpaceOnUse" x1="0" y1="-40" x2="0" y2="420">
+          <stop offset="0" stopColor="var(--slope-lit)" />
+          <stop offset="0.3" stopColor="var(--slope)" />
+          <stop offset="1" stopColor="var(--slope-deep)" />
+        </linearGradient>
+        <linearGradient id="hill-drift" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="var(--slope-shade)" stopOpacity="0.5" />
+          <stop offset="1" stopColor="var(--slope-shade)" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="hill-ramp" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="var(--slope-shade)" stopOpacity="0" />
+          <stop offset="0.75" stopColor="var(--slope-shade)" stopOpacity="0.75" />
+          <stop offset="1" stopColor="var(--slope-shade)" stopOpacity="0.15" />
+        </linearGradient>
+      </defs>
       {COPIES.map((i) => (
         <g key={i} transform={`translate(${i * RUN} 0)`}>
-          <g className="hill__pines">
-            <path d="M930 4 L947 -50 L964 4 Z M933 -14 L947 -62 L961 -14 Z" />
-            <path d="M972 4 L984 -34 L996 4 Z" />
-            <path d="M1440 4 L1455 -44 L1470 4 Z M1482 4 L1500 -62 L1518 4 Z" />
-            <path d="M190 4 L203 -38 L216 4 Z" />
-          </g>
-          <path className="hill__ground" d={GROUND} />
-          <path className="hill__shade" d={SHADE} />
-          <g className="hill__marks">
-            <path d="M60 46 Q130 34 210 46 Q130 52 60 46 Z M640 70 Q740 54 850 70 Q740 78 640 70 Z M1080 40 Q1150 30 1230 40 Q1150 46 1080 40 Z" />
-            <path d="M250 150 Q380 130 520 150 Q380 160 250 150 Z M900 170 Q1050 148 1210 170 Q1050 182 900 170 Z" />
-          </g>
+          {PINES.map(([x, size]) => (
+            <Pine key={x} x={x} size={size} />
+          ))}
+          <path fill="url(#hill-ground)" d={GROUND} />
+        </g>
+      ))}
+      {DRIFTS.map((d) => (
+        <path key={d} fill="url(#hill-drift)" d={d} />
+      ))}
+      {COPIES.map((i) => (
+        <g key={i} transform={`translate(${i * RUN} 0)`}>
+          <path fill="url(#hill-ramp)" d={RAMP_FACE} />
+          {GLINTS.map(([x, y, r]) => (
+            <circle key={x} className="hill__glint" cx={x} cy={y} r={r} />
+          ))}
         </g>
       ))}
     </svg>
   )
+}
+
+// Cut off at the board, so the groove is only ever behind him
+function Track() {
+  return (
+    <div className="hill__track" style={{ left: -2 * RUN, width: `calc(${2 * RUN}px - var(--size) * 0.42)` }}>
+      <svg className="hill__snow" style={{ left: 0 }} {...hillBox}>
+        {COPIES.map((i) => (
+          <g key={i} transform={`translate(${(i - 1) * RUN} 0)`}>
+            <path className="hill__groove" d={TRACK} />
+            <path className="hill__groove-edge" d={TRACK} transform="translate(0 3)" />
+          </g>
+        ))}
+      </svg>
+    </div>
+  )
+}
+
+// Powder off the tail: a few big soft clouds, and small crumbs thrown further
+const SPRAY = Array.from({ length: 8 }, (_, i) => {
+  const soft = i % 2 === 0
+  return {
+    soft,
+    width: soft ? 28 + i * 3 : 3 + (i % 5),
+    height: soft ? 28 + i * 3 : 3 + (i % 5),
+    animationDelay: `${(-i * 0.7) / 8}s`,
+    '--back': `${-(soft ? 60 : 50) - ((i * 31) % 60)}px`,
+    '--up': `${-(soft ? 8 : 16) - ((i * 17) % (soft ? 18 : 40))}px`,
+  }
+})
+
+function Puffs({ place }) {
+  return PUFFS.map((puff, i) => puff.place === place && (
+    <i
+      key={i}
+      className={`powder rider__puff rider__puff--${place}${puff.soft ? ' powder--soft' : ''}`}
+      style={{ width: puff.size, height: puff.size, marginLeft: -puff.size / 2, animationName: `ride-puff-${i}` }}
+    />
+  ))
 }
 
 // Full screen, first visit only: covers the page until /resorts arrives. The snowman
@@ -92,6 +184,8 @@ export function LoadingScreen() {
           dangerouslySetInnerHTML={{ __html: STAR_FIELD }}
         />
         <Aurora className="ride__aurora" />
+        <span className="ride__sun" />
+        <span className="ride__moon" />
         {RIDGES.map((ridge) => (
           <Ridge key={ridge.name} {...ridge} />
         ))}
@@ -99,25 +193,19 @@ export function LoadingScreen() {
         <SnowCanvas count={70} />
         <div className="hill">
           <Hill />
+          <Track />
           <div className="rider">
             <span className="rider__shadow" />
             <span className="rider__spray">
-              <i />
-              <i />
-              <i />
-              <i />
-              <i />
+              {SPRAY.map(({ soft, ...style }, i) => (
+                <i key={i} className={soft ? 'powder powder--soft' : 'powder'} style={style} />
+              ))}
             </span>
+            <Puffs place="air" />
             <div className="rider__jump">
-              <Snowman riding />
+              <SnowmanRider />
             </div>
-            {PUFFS.map(({ place, size }, i) => (
-              <i
-                key={i}
-                className={`rider__puff rider__puff--${place}`}
-                style={{ width: size, height: size, animationName: `ride-puff-${i}` }}
-              />
-            ))}
+            <Puffs place="snow" />
           </div>
         </div>
       </div>

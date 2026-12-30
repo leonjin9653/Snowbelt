@@ -4,7 +4,7 @@
 // the hat flutters down last. The browser plays the result like any other CSS animation,
 // so Reduce Motion and hidden tabs work as usual (loading.css).
 //
-// Times are seconds into the loop. Lengths are units of the drawing (Snowman.jsx: he is
+// Times are seconds into the loop. Lengths are units of the drawing (SnowmanRider.jsx: he is
 // 80 x 100, and y grows downwards), except the hill, which is in px.
 
 export const LOOP = 4.8
@@ -51,6 +51,8 @@ function hillAt(t) {
   return x
 }
 export const RUN = Math.round(hillAt(LOOP)) // px of hill per loop: one ramp each
+// Where on the hill the board comes down: his track starts again there
+export const LANDING = Math.round(hillAt(2.46))
 const rampHeight = (x) => RAMP.height * progress(x, RAMP.start, RAMP.lip) ** 2
 
 // ---------- The pieces ----------
@@ -145,6 +147,11 @@ const pieceTrack = (name) => ({
 const turnTrack = (at) => ({ at: (t) => [at(t)], css: ([a]) => `transform: rotate(${a}deg)` })
 const fadeTrack = (at) => ({ at: (t) => [at(t)], css: ([a]) => `opacity: ${a}` })
 
+const gap = (below, above, t) => {
+  const a = pieceAt(below, t)
+  const b = pieceAt(above, t)
+  return Math.hypot(a.x - b.x, a.y - b.y)
+}
 const scared = (t) => hold(t, 1.75, 2.8, 0.15)
 const flail = (t) => Math.sin(t * 24) * hold(t, 1.75, 2.45, 0.2)
 const catching = (t) => hold(t, 2.68, 3.12, 0.16)
@@ -165,6 +172,12 @@ const TRACKS = {
   body: pieceTrack('body'),
   head: pieceTrack('head'),
   hat: pieceTrack('hat'),
+  // The light on a snowball turns back as far as the ball turns, so it stays put
+  'light-body': turnTrack((t) => -pieceAt('body', t).turn),
+  'light-head': turnTrack((t) => -pieceAt('head', t).turn),
+  // The shade a piece throws on the one below, gone once they part
+  'shade-neck': fadeTrack((t) => 1 - clamp(gap('body', 'head', t) / 5)),
+  'shade-hat': fadeTrack((t) => 1 - clamp(gap('head', 'hat', t) / 4)),
   'arm-left': turnTrack((t) => -22 * hold(t, 0.8, 1.0, 0.2) + 40 * hold(t, 1.25, 1.6) + 34 * flail(t) + 62 * catching(t)),
   // Ends by pushing the hat up off his eyes
   'arm-right': turnTrack((t) => 24 * hold(t, 0.8, 1.0, 0.2) - 36 * hold(t, 1.25, 1.6) + 34 * flail(t + 0.07) - 44 * catching(t) - 46 * hold(t, 4.06, 4.22, 0.12)),
@@ -181,7 +194,7 @@ const TRACKS = {
   shadow: {
     at: (t) => {
       const up = clamp(-pieceAt(t < 2.3 ? 'body' : 'board', t).y / HEIGHT)
-      return [-rampHeight(hillAt(Math.min(t, LAUNCH))) * (1 - between(t, LAUNCH, 1.25)), 1 - 0.5 * up, 0.28 - 0.18 * up]
+      return [-rampHeight(hillAt(Math.min(t, LAUNCH))) * (1 - between(t, LAUNCH, 1.25)), 1 - 0.5 * up, 0.5 - 0.32 * up]
     },
     css: ([y, size, dark]) => `transform: translateY(${y}px) scale(${size}); opacity: ${dark}`,
   },
@@ -193,24 +206,32 @@ const burst = (at, lasts, dx, dy, drop) => ({
   at: (t) => {
     const u = progress(t, at, at + lasts)
     const out = 1 - (1 - u) ** 2
-    return [dx * out, dy * out + drop * u * u, 0.5 + 0.7 * out, t < at ? 0 : 1 - u ** 2]
+    return [dx * out, dy * out + drop * u * u, 0.5 + 0.7 * out, Math.min(1, u * 8) * (1 - u ** 2)]
   },
   css: ([x, y, size, seen]) => `transform: translate(${x}px, ${y}px) scale(${size}); opacity: ${seen}`,
 })
 
-// Three bursts: he flies apart, the board slaps down, the body thumps onto it
+// Three bursts: he flies apart, the board slaps down, the body thumps onto it. Each mixes
+// big soft clouds of powder with small hard crumbs. Every one costs a phone some speed,
+// so there are only as many as it takes to look full.
+const upTo = (n) => Array.from({ length: n }, (_, i) => i)
 export const PUFFS = [
-  ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
-    const a = (i / 8) * Math.PI * 2 + 0.3
-    const far = 74 + (i % 3) * 22
-    return { place: 'air', size: 6 + (i % 3) * 3, track: burst(1.36, 0.8, Math.cos(a) * far, Math.sin(a) * far, 50) }
+  ...upTo(8).map((i) => {
+    const a = i * 2.4 // the golden angle, so they never line up
+    const far = 56 + ((i * 37) % 60)
+    const soft = i % 3 === 0
+    return { place: 'air', soft, size: soft ? 34 + i : 4 + (i % 4) * 2, track: burst(1.34 + (i % 4) * 0.03, 0.85, Math.cos(a) * far, Math.sin(a) * far, soft ? 10 : 70) }
   }),
   ...[-1, 1].flatMap((side) =>
-    [0, 1, 2, 3].map((i) => ({
-      place: 'snow',
-      size: 12 + (i % 2) * 8,
-      track: burst(i % 2 ? 2.6 : 2.46, 0.6, side * (56 + i * 24) - 26, -(52 - i * 11), 34),
-    })),
+    upTo(5).map((i) => {
+      const soft = i % 3 === 0
+      return {
+        place: 'snow',
+        soft,
+        size: soft ? 50 + i * 5 : 5 + (i % 3) * 3,
+        track: burst(i % 2 ? 2.6 : 2.46, soft ? 0.75 : 0.6, side * (soft ? 46 + i * 14 : 40 + i * 20), soft ? -16 : -(66 - ((i * 23) % 44)), soft ? 4 : 60),
+      }
+    }),
   ),
 ]
 
