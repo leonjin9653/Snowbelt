@@ -64,6 +64,13 @@ Scraping these is fragile, and they rarely change. **Recommendation:** enter the
 **Decision:** Enter manually each season in the resort seed file, with a link to the resort's pricing page.
 **Why:** Rarely changes and is formatted differently on every site, so scraping it would be fragile code for little benefit.
 
+**Updated Dec 29, 2026:** hours now live in `frontend/src/data/resortFacts.js`, still typed in by hand, and no longer in the seed file. The resort pages are built from that file, and the map's panel reads the same one, so the two can't disagree. `resorts.hours_text` in the database stays empty and unused.
+**Rules for the facts:**
+- Each one comes from the resort's own site, with its source in a comment and the date it was read shown to visitors.
+- Only the usual week is stored. If a site gives no clear usual week, the page links to its hours instead.
+- Something the site doesn't mention is left out, never shown as "no".
+- Nothing is read from Blue Mountain's or Horseshoe's site (D10, D27).
+
 ### D6. Store forecasts, or fetch them live? ✅ Hybrid: store both (Nov 13, 2026)
 
 Storing forecasts lets you later measure how accurate forecasts were (a good analysis project). Fetching live is simpler.

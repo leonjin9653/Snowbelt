@@ -98,6 +98,16 @@ export function nextDateKey(key) {
   return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10)
 }
 
+// '2026-12-29' -> "Dec 29, 2026". A plain date, so no time zone can move it.
+export function formatDateKey(key) {
+  return new Date(`${key}T00:00:00Z`).toLocaleDateString('en-US', {
+    timeZone: 'UTC',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  })
+}
+
 // Whole Toronto calendar days from `date` to `now` (0 = same day, 1 = yesterday)
 function torontoDaysBetween(date, now) {
   const toUtcDay = (key) => Date.parse(`${key}T00:00:00Z`)

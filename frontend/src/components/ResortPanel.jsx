@@ -8,6 +8,7 @@ import { Forecast } from './resort/Forecast.jsx'
 import { ReportFacts } from './resort/ReportFacts.jsx'
 import { ReportNote } from './resort/ReportNote.jsx'
 import { Source } from './resort/Source.jsx'
+import { VisitFacts } from './resort/VisitFacts.jsx'
 import { WeatherFacts } from './resort/WeatherFacts.jsx'
 import { LoadingInline } from './Loading.jsx'
 import { StatusSign } from './Sign.jsx'
@@ -148,9 +149,7 @@ export function ResortPanel({ slug, summary, refreshedAt, distance, route, onClo
         {detail && (
           <>
             <h3>Hours and prices</h3>
-            <p className={detail.hours_text ? undefined : 'muted'}>
-              {detail.hours_text ?? 'Hours not listed yet. Check the resort’s website.'}
-            </p>
+            {facts && <VisitFacts facts={facts} />}
             {detail.notes && <p>{detail.notes}</p>}
             <ul className="panel-links">
               {detail.website_url && (

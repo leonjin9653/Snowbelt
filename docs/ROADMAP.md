@@ -16,7 +16,7 @@
 - [x] Make the foundation decisions in `DECISIONS.md` (D1–D4)
 - [x] Create the GitHub repo, add these docs, set up the folder structure
 - [x] Data audit for all 12 resorts, off-season pass (`docs/data-audit.md`). In-season re-check still to do, see its checklist.
-- [ ] Build the resort seed file: name, coordinates, URLs, hours, pricing link (all 12 in `backend/db/seed.sql`, D17; no hours yet)
+- [ ] Build the resort seed file: name, coordinates, URLs, pricing link (all 12 in `backend/db/seed.sql`, D17; hours moved to `resortFacts.js`, D5)
 - [x] Open-Meteo script: fetch weather with Python (`collectors/weather.py`, runs for every active resort)
 
 **Minimum:** repo exists, audit done for the 3 resorts you'll scrape first.
@@ -75,7 +75,8 @@ Hills are open, so scheduled collection moves up from the last phase to this wee
 - [ ] Resort pages at `/resorts/<slug>` (second to cut), built by a script after `vite build` with the facts in `frontend/src/data/resortFacts.js` (plan: `docs/plans/resort-pages.md`)
   - [x] Step 1: pages with live data, `/resorts` list, links from the map (Dec 29)
   - [x] Step 2: being found: titles, canonical links, link previews, sitemap, robots.txt, a real 404 (Dec 29). Each hill stays `noindex` until Leon checks its facts and sets `checkedOn`
-  - [ ] Step 3: hours and good to know · Step 4: getting there (with the minimap) · Step 5: season so far · Step 6: record it
+  - [ ] Step 3: hours and good to know. Built and drafted from the resorts' sites (Dec 29); Leon checks each hill, then sets its `checkedOn`
+  - [ ] Step 4: getting there (with the minimap) · Step 5: season so far · Step 6: record it
 - [x] Resort terms read (Leon, Dec 29): allowed or silent, except Blue Mountain (D10) and Horseshoe (D27)
 - [ ] Design follow-ups: whatever the design session deferred, plus an Impeccable audit of the live site
 - [x] Production CARTO key, restricted to snowbeltski.com, www and snowbelt.pages.dev (Leon). Still to read: CARTO's basemap terms

@@ -25,6 +25,18 @@ describe('a built resort page', () => {
     expect(text(html)).toContain('Straight-line distances from Glen Eden.')
   })
 
+  it('has the usual hours with where and when they were read', () => {
+    expect(text(html)).toContain('8:30 am to 9:30 pm')
+    expect(text(html)).toContain('Dec 29, 2026')
+    expect(html).toContain('href="https://gleneden.on.ca/live-view/"')
+  })
+
+  it('sends people to the resort when there are no usual hours to give', () => {
+    for (const slug of ['boler', 'blue-mountain']) {
+      expect(text(renderResort(slug))).toContain('Hours change through the season.')
+    }
+  })
+
   it('puts the description under its own heading, not under Today', () => {
     expect(text(html)).toContain('About Glen Eden')
     expect(html.indexOf('page__description')).toBeGreaterThan(html.indexOf('nearby-title'))

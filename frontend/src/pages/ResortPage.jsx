@@ -5,6 +5,7 @@ import { HourlyForecast } from '../components/resort/HourlyForecast.jsx'
 import { ReportFacts } from '../components/resort/ReportFacts.jsx'
 import { ReportNote } from '../components/resort/ReportNote.jsx'
 import { Source } from '../components/resort/Source.jsx'
+import { VisitFacts } from '../components/resort/VisitFacts.jsx'
 import { WeatherFacts } from '../components/resort/WeatherFacts.jsx'
 import { LoadingInline } from '../components/Loading.jsx'
 import { StatusDot, StatusSign } from '../components/Sign.jsx'
@@ -120,7 +121,7 @@ function NearbyHill({ hill, summary }) {
 
 // One hill's page at /resorts/<slug>. `facts` and `nearby` are built into the page;
 // the rest loads in the browser. The two loaders can be swapped in tests.
-// Blocks: Today, then the side block (nearby hills, about, links), then Weather. On
+// Blocks: Today, then the side block (nearby hills, hours, about, links), then Weather. On
 // phones they stack in that order, so nearby hills come before the long forecast;
 // from 900 px the side block moves to its own column, and Today and Weather join
 // into one block on the left (page.css).
@@ -199,6 +200,11 @@ export function ResortPage({ facts, nearby, loadResort = fetchResort, loadResort
             <p className="muted nearby__note">{`Straight-line distances from ${facts.name}.`}</p>
           </section>
 
+          <section aria-labelledby="visit-title">
+            <h2 id="visit-title">Hours and good to know</h2>
+            <VisitFacts facts={facts} />
+          </section>
+
           {facts.description && (
             <section aria-labelledby="about-title">
               <h2 id="about-title">About {facts.name}</h2>
@@ -220,6 +226,16 @@ export function ResortPage({ facts, nearby, loadResort = fetchResort, loadResort
               <li>
                 <a href={facts.pricingUrl}>Lift tickets</a>
               </li>
+              {facts.trailMapUrl && (
+                <li>
+                  <a href={facts.trailMapUrl}>Trail map</a>
+                </li>
+              )}
+              {facts.webcamsUrl && (
+                <li>
+                  <a href={facts.webcamsUrl}>Webcams</a>
+                </li>
+              )}
             </ul>
           </section>
         </aside>

@@ -49,6 +49,26 @@ describe('resort facts', () => {
     }
   })
 
+  it('takes no hours, offers or links from the held hills’ sites either', () => {
+    for (const slug of ['blue-mountain', 'horseshoe']) {
+      for (const key of ['visit', 'trailMapUrl', 'webcamsUrl']) expect(factsFor(slug)[key]).toBeUndefined()
+    }
+  })
+
+  it('says when and where every other hill’s hours were read, on its own site', () => {
+    const site = (url) => new URL(url).hostname.replace(/^www\./, '')
+    for (const facts of RESORT_FACTS.filter((f) => !f.reportNote)) {
+      expect(facts.visit.readOn).toMatch(/^20\d\d-\d\d-\d\d$/)
+      expect(facts.visit.hours === null || facts.visit.hours.length > 0).toBe(true)
+      for (const key of facts.visit.offers) {
+        expect(['night', 'park', 'tubing', 'rentals', 'lessons']).toContain(key)
+      }
+      for (const url of [facts.visit.hoursUrl, facts.trailMapUrl, facts.webcamsUrl].filter(Boolean)) {
+        expect(site(url)).toBe(site(facts.websiteUrl))
+      }
+    }
+  })
+
   it('returns null for an unknown slug', () => {
     expect(factsFor('nope')).toBeNull()
   })
