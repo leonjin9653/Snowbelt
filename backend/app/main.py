@@ -7,9 +7,10 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 
-from app import driving_route, drive_times, freshness, queries
+from app import driving_route, drive_times, freshness, history, queries
 from app.database import get_conn, pool
-from app.models import DriveTimes, DrivingRoute, ResortDetail, ResortListItem
+from app.models import (DriveTimes, DrivingRoute, HistoryDay, ResortDetail, ResortHistory,
+                        ResortListItem)
 
 
 @asynccontextmanager
@@ -95,6 +96,20 @@ def get_resort(slug: str, conn=Depends(get_conn)):
                             detail=f"No active resort with slug '{slug}'")
     forecast = queries.get_forecast(conn, row["id"])
     return ResortDetail.from_row(row, forecast)
+
+
+@app.get("/resorts/{slug}/history", response_model=ResortHistory)
+def get_resort_history(slug: str, conn=Depends(get_conn)):
+    """One row per day of this season so far, plus the last 48 h of weather by the hour."""
+    resort_id = queries.resort_id(conn, slug)
+    if resort_id is None:
+        raise HTTPException(status_code=404,
+                            detail=f"No active resort with slug '{slug}'")
+    since = history.season_start(datetime.now(timezone.utc))
+    return {"slug": slug,
+            "days": [HistoryDay.from_row(row)
+                     for row in queries.history_days(conn, resort_id, since)],
+            "recent_hours": queries.recent_hours(conn, resort_id)}
 
 
 # A generous box around southern Ontario. Anything outside it is almost certainly a

@@ -123,6 +123,12 @@ Leon's own review of each hill comes later, and there's no placeholder for it.
    - read-only SQL that Claude writes and explains
    - cached like `/resorts`, with tests
    - frontend `lib/history.js` (open-day record, since yesterday, chart scaling with gaps, surface rule), with tests
+   - **Built Dec 30**, in `backend/app/history.py`, `queries.py`, `frontend/src/lib/history.js` and `components/resort/SeasonChart.jsx`:
+     - **A day is open if any report that day said open**, with the most runs and lifts seen. The plan's "last status" was wrong for real data: the evening report can say 0 lifts after a normal day (Moonstone, Dec 28).
+     - **Reports the resort dated 2+ days earlier are left out**, as on the map (Snow Valley, Dec 22–25).
+     - **The season starts August 1.** The section shows once a hill has 7 days of reports.
+     - **Hills on hold show no history**, no since-yesterday and no surface guess (D10, D27), though the endpoint still returns Horseshoe's old days.
+     - **The surface guess** is only for a hill reported open. Rules, from the last 48 h: 1 °C or more now is soft; 2+ hours at 1 °C or more and colder now is firm, softened by the snow since (1 cm a little, 5 cm new snow); no thaw is fresh (5 cm+) or packed.
 6. **Record it:** a new decision, D5 updated, ROADMAP, ARCHITECTURE. D23 (the redesign) is still missing from DECISIONS; add it during design step 8.
 
 ## Verification (every step)

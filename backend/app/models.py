@@ -1,9 +1,11 @@
 """Shapes of the API's JSON responses (separate from the collectors' SnowReport)."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, field_validator
+
+from app.history import FULL_DAY_HOURS
 
 
 class ReportOut(BaseModel):
@@ -69,6 +71,32 @@ class ResortDetail(Resort):
     @classmethod
     def from_row(cls, row: dict, forecast: list[dict]) -> "ResortDetail":
         return cls(**row, **_nested_from_row(row), forecast=forecast)
+
+
+class HistoryDay(BaseModel):
+    """One Toronto day of the season. None means nothing was reported or measured."""
+    date: date
+    status: Literal["open", "closed", "unknown"] | None  # open if any report that day said so
+    base_depth_cm: int | None            # the day's last
+    runs_open: int | None                # the most open at once that day
+    runs_total: int | None
+    lifts_open: int | None
+    lifts_total: int | None
+    snowfall_cm: float | None            # Open-Meteo, added up over the day
+    partial: bool                        # some of the day's weather hours are missing
+
+    @classmethod
+    def from_row(cls, row: dict) -> "HistoryDay":
+        snow = row["snowfall_cm"]
+        return cls(**{**row, "snowfall_cm": None if snow is None else round(snow, 2)},
+                   date=row["day"], partial=row["weather_hours"] < FULL_DAY_HOURS)
+
+
+class ResortHistory(BaseModel):
+    """GET /resorts/{slug}/history: the season so far, and the last 48 h of weather."""
+    slug: str
+    days: list[HistoryDay]               # oldest first; days with no data are missing
+    recent_hours: list[WeatherHour]      # oldest first
 
 
 def _nested_from_row(row: dict) -> dict:

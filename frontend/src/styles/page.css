@@ -90,7 +90,8 @@ body {
     'today'
     'nearby'
     'side'
-    'weather';
+    'weather'
+    'season';
   gap: var(--space-6);
   padding: var(--space-6) var(--space-6) var(--space-6);
 }
@@ -111,14 +112,19 @@ body {
   grid-area: weather;
 }
 
+.page__season {
+  grid-area: season;
+}
+
 @media (min-width: 900px) {
   .page__main {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto auto 1fr auto;
     grid-template-areas:
       'today side'
       'weather side'
-      'nearby side';
+      'nearby side'
+      'season season';
   }
 }
 
@@ -173,6 +179,10 @@ body {
     align-self: stretch;
   }
 
+  .page__season {
+    margin-top: var(--space-6);
+  }
+
   /* The three hills side by side */
   .nearby {
     display: grid;
@@ -216,7 +226,12 @@ body {
 
 /* Live parts keep their final height while they load, so nothing below them jumps.
    Measured from the loaded pages: phones first, where long lines wrap more. */
+/* An open hill's report, with the snow surface under it; a paused hill has no surface */
 .page__pending--report {
+  min-height: 529px;
+}
+
+.page__pending--old-report {
   min-height: 383px;
 }
 
@@ -226,6 +241,10 @@ body {
 
 @media (min-width: 900px) {
   .page__pending--report {
+    min-height: 463px;
+  }
+
+  .page__pending--old-report {
     min-height: 362px;
   }
 
@@ -245,6 +264,235 @@ body {
 
 .forecast-note {
   margin: var(--space-2) 0 var(--space-3);
+}
+
+/* ---------- From our own history: since yesterday, surface, season ---------- */
+.since-yesterday {
+  margin: 0 0 var(--space-2);
+  font-weight: 500;
+}
+
+.surface p {
+  max-width: 60ch;
+  margin: 0 0 var(--space-1);
+}
+
+.surface .muted,
+.season__source {
+  font-size: var(--size-small);
+}
+
+.season {
+  --base-line: #2a6cb4; /* the board's blue; at least 3:1 on the card, day and night */
+  --axis: 3.25rem;      /* room for the scale at the right */
+}
+
+:root[data-theme='night'] .season {
+  --base-line: #5b9ae0;
+}
+
+.season__readout {
+  min-height: 2.9em; /* two lines on a phone, so the chart never moves */
+  margin: var(--space-4) 0 0;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 600px) {
+  .season__readout {
+    min-height: 0;
+  }
+}
+
+.season__plot {
+  position: relative;
+  margin-right: var(--axis);
+  padding-bottom: 1.75rem;
+  cursor: crosshair;
+  touch-action: pan-y; /* a finger moves along the days, and still scrolls the page */
+}
+
+.season__plot:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+
+.page .season h3 {
+  margin: var(--space-4) 0 var(--space-2);
+  font: 500 var(--size-small) / 1.2 var(--font);
+  color: var(--muted);
+}
+
+.season__cursor {
+  position: absolute;
+  top: 0;
+  bottom: 1.75rem;
+  width: 1px;
+  background: var(--closed);
+}
+
+.season__days {
+  position: relative;
+  height: 16px;
+}
+
+/* A day's cell: filled gold open, hollow closed, a short dash when we can't say */
+.season__day {
+  position: absolute;
+  top: 0;
+  height: 16px;
+  border: 1px solid var(--card);
+  border-radius: 4px;
+  background: var(--open);
+}
+
+.season__day--closed {
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--closed);
+}
+
+/* A long season: days sit edge to edge, so stretches of open days read as one band */
+.season__days--dense .season__day {
+  border-width: 1px 0;
+  border-radius: 0;
+}
+
+.season__days--dense .season__day--closed {
+  box-shadow: inset 0 1.5px var(--closed), inset 0 -1.5px var(--closed);
+}
+
+.season__day--unknown,
+.season__day--none {
+  background: linear-gradient(var(--closed), var(--closed)) center / 40% 2px no-repeat;
+}
+
+.season__strip {
+  position: relative;
+  height: 120px;
+}
+
+.season__strip--low {
+  height: 84px;
+}
+
+.season__line {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--line);
+}
+
+.season__line b {
+  position: absolute;
+  bottom: -0.55em;
+  left: calc(100% + 8px);
+  color: var(--muted);
+  font: 400 0.8125rem / 1.1 var(--font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.season__strip svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.season__strip polyline {
+  fill: none;
+  stroke: var(--base-line);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.season__dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: 0 0 -4px -4px;
+  border-radius: 50%;
+  background: var(--base-line);
+  box-shadow: 0 0 0 2px var(--card);
+}
+
+.season__bar {
+  position: absolute;
+  bottom: 0;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--base-line);
+  transform: translateX(-50%);
+}
+
+.season__bar--partial {
+  background: repeating-linear-gradient(135deg, var(--base-line) 0 2px, transparent 2px 5px);
+  box-shadow: inset 0 0 0 1px var(--base-line);
+}
+
+.season__none {
+  margin: 0;
+}
+
+.season__dates span {
+  position: absolute;
+  bottom: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+/* The first date starts at the edge instead of hanging over it */
+.season__dates span:first-child {
+  left: 0 !important;
+  transform: none;
+}
+
+.season__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: var(--size-small);
+  list-style: none;
+}
+
+.season__key li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.season__key span {
+  position: static;
+  width: 16px;
+  height: 14px;
+  transform: none;
+}
+
+.season__details {
+  margin-top: var(--space-3);
+}
+
+.season__details summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 500;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.season__scroll {
+  max-height: 22rem;
+  overflow-y: auto;
 }
 
 /* ---------- Hour by hour: one fold-out per day ---------- */

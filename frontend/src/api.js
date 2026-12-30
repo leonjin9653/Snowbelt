@@ -42,6 +42,11 @@ export function fetchResort(slug) {
   return getJson(`/resorts/${encodeURIComponent(slug)}`)
 }
 
+// This season's days at one hill, and its last 48 h of weather (resort pages only)
+export function fetchHistory(slug) {
+  return getJson(`/resorts/${encodeURIComponent(slug)}/history`)
+}
+
 // Driving time to every resort from a point already rounded to 2 decimals (D7)
 export function fetchDriveTimes(lat, lng) {
   return getJson(`/drive-times?lat=${lat}&lng=${lng}`)

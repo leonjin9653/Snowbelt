@@ -62,7 +62,7 @@ describe('a built resort page', () => {
   })
 
   it('builds in no live conditions: they load in the browser', () => {
-    expect(text(html)).not.toMatch(/Runs open|Base depth|\bOpen\b(?!-Meteo)|\bClosed\b/)
+    expect(text(html)).not.toMatch(/Runs open|Base depth|Season so far|our guess|\bOpen\b(?!-Meteo)|\bClosed\b/)
     expect(html).toContain('page__pending')
   })
 

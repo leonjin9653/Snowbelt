@@ -67,10 +67,11 @@ export default defineConfig({
   },
   // Dev only: run `VITE_API_URL=/live-api npm run dev -- --host` to see the real
   // production data, also from a phone on the same Wi-Fi (same origin, so no CORS).
+  // Add LIVE_API=http://127.0.0.1:8000 to use an API running on this computer instead.
   server: {
     proxy: {
       '/live-api': {
-        target: 'https://snowbelt-api.vercel.app',
+        target: process.env.LIVE_API ?? 'https://snowbelt-api.vercel.app',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/live-api/, ''),
       },

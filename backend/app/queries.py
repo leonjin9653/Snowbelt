@@ -140,3 +140,89 @@ SELECT
 
 def latest_runs(conn) -> dict:
     return conn.execute(FRESHNESS_SQL).fetchone()
+
+
+RESORT_ID_SQL = """
+SELECT id
+FROM resorts
+WHERE slug = %(slug)s
+  AND active
+"""
+
+# One row per Toronto day of the season, from two summaries joined on the day.
+#
+# reports: GROUP BY day squeezes the day's 2 to 4 scrapes into one row.
+#   - The hill counts as open if any scrape said open. The evening scrape can say
+#     closed, or 0 lifts, after a normal day of skiing. Otherwise the last status wins:
+#     array_agg(... ORDER BY newest first))[1] lists the values and takes the first.
+#   - Runs and lifts are the most open at once that day; the base is the last one given.
+#   - A report the resort dated 2 or more days earlier is left out: the site stopped
+#     updating it, so it says nothing about this day (the map calls it out of date too).
+# weather: an hour's snowfall fell during the hour before valid_at, so the midnight
+#   reading belongs to the day that just ended. Hence the "- 1 hour".
+#   SUM over only NULLs is NULL, never 0, and COUNT(snowfall_cm) skips NULLs.
+# FULL JOIN keeps a day that has only a report, or only weather.
+HISTORY_DAYS_SQL = """
+WITH reports AS (
+    SELECT
+        (scraped_at AT TIME ZONE 'America/Toronto')::date AS day,
+        CASE WHEN bool_or(status = 'open') THEN 'open'
+             ELSE (array_agg(status ORDER BY scraped_at DESC, id DESC))[1]
+        END AS status,
+        (array_agg(base_depth_cm ORDER BY scraped_at DESC, id DESC)
+            FILTER (WHERE base_depth_cm IS NOT NULL))[1] AS base_depth_cm,
+        MAX(runs_open)   AS runs_open,
+        MAX(runs_total)  AS runs_total,
+        MAX(lifts_open)  AS lifts_open,
+        MAX(lifts_total) AS lifts_total
+    FROM snow_reports
+    WHERE resort_id = %(resort_id)s
+      AND scraped_at >= %(since)s
+      AND (reported_at IS NULL
+           OR (scraped_at AT TIME ZONE 'America/Toronto')::date
+              - (reported_at AT TIME ZONE 'America/Toronto')::date < 2)
+    GROUP BY day
+),
+weather AS (
+    SELECT
+        ((valid_at - INTERVAL '1 hour') AT TIME ZONE 'America/Toronto')::date AS day,
+        SUM(snowfall_cm)   AS snowfall_cm,
+        COUNT(snowfall_cm) AS weather_hours
+    FROM weather_observations
+    WHERE resort_id = %(resort_id)s
+      AND is_forecast = false
+      AND valid_at >= %(since)s
+      AND valid_at <= NOW()
+    GROUP BY day
+)
+SELECT
+    day, status, base_depth_cm, runs_open, runs_total, lifts_open, lifts_total,
+    snowfall_cm, COALESCE(weather_hours, 0) AS weather_hours
+FROM reports
+FULL JOIN weather USING (day)
+ORDER BY day
+"""
+
+# The hours behind the page's surface estimate: has it thawed and frozen lately?
+RECENT_HOURS_SQL = """
+SELECT valid_at, temperature_c, precipitation_mm, snowfall_cm, wind_kmh
+FROM weather_observations
+WHERE resort_id = %(resort_id)s
+  AND is_forecast = false
+  AND valid_at > NOW() - INTERVAL '48 hours'
+  AND valid_at <= NOW()
+ORDER BY valid_at
+"""
+
+
+def resort_id(conn, slug: str) -> int | None:
+    row = conn.execute(RESORT_ID_SQL, {"slug": slug}).fetchone()
+    return None if row is None else row["id"]
+
+
+def history_days(conn, resort_id: int, since) -> list[dict]:
+    return conn.execute(HISTORY_DAYS_SQL, {"resort_id": resort_id, "since": since}).fetchall()
+
+
+def recent_hours(conn, resort_id: int) -> list[dict]:
+    return conn.execute(RECENT_HOURS_SQL, {"resort_id": resort_id}).fetchall()

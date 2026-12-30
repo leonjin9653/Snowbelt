@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { fetchResort, fetchResorts } from '../api.js'
+import { fetchHistory, fetchResort, fetchResorts } from '../api.js'
 import { ErrorNote } from '../components/resort/ErrorNote.jsx'
 import { GettingThere } from '../components/resort/GettingThere.jsx'
 import { HourlyForecast } from '../components/resort/HourlyForecast.jsx'
 import { ReportFacts } from '../components/resort/ReportFacts.jsx'
 import { ReportNote } from '../components/resort/ReportNote.jsx'
+import { SeasonChart } from '../components/resort/SeasonChart.jsx'
 import { Source } from '../components/resort/Source.jsx'
 import { VisitFacts } from '../components/resort/VisitFacts.jsx'
 import { WeatherFacts } from '../components/resort/WeatherFacts.jsx'
@@ -23,14 +24,23 @@ import {
   STATUS_LABELS,
   weatherHeading,
 } from '../lib/format.js'
+import {
+  hasEnoughHistory,
+  openDayRecord,
+  seasonDays,
+  shortDate,
+  sinceYesterday,
+  surfaceGuess,
+} from '../lib/history.js'
 
 // Coming back to the tab after this long reloads the conditions (the map does the same)
 const REFRESH_AFTER_MS = 15 * 60 * 1000
 
-// Loads today's conditions for this hill, plus the list (for the nearby hills).
+// Loads today's conditions for this hill, the list (for the nearby hills) and the season
+// so far. The history is an extra: if only it fails, the page shows without it.
 // Nothing live is built into the page: it would soon be wrong. It reloads when the
 // tab comes back after a while, and re-renders each minute so "2 h ago" stays true.
-function useLiveConditions(slug, loadResort, loadResorts) {
+function useLiveConditions(slug, loadResort, loadResorts, loadHistory) {
   const [live, setLive] = useState(null)
   const [error, setError] = useState(null)
   const [attempt, setAttempt] = useState(0)
@@ -39,10 +49,11 @@ function useLiveConditions(slug, loadResort, loadResorts) {
 
   useEffect(() => {
     let current = true // ignore an answer that arrives after the page moved on
-    Promise.all([loadResort(slug), loadResorts()])
-      .then(([detail, list]) => {
+    const history = loadHistory(slug).catch(() => null)
+    Promise.all([loadResort(slug), loadResorts(), history])
+      .then(([detail, list, history]) => {
         if (!current) return
-        setLive({ detail, bySlug: new Map(list.map((r) => [r.slug, r])) })
+        setLive({ detail, history, bySlug: new Map(list.map((r) => [r.slug, r])) })
         setLoadedAt(Date.now())
         setError(null)
       })
@@ -50,7 +61,7 @@ function useLiveConditions(slug, loadResort, loadResorts) {
     return () => {
       current = false
     }
-  }, [slug, attempt, loadResort, loadResorts])
+  }, [slug, attempt, loadResort, loadResorts, loadHistory])
 
   useEffect(() => {
     const onVisible = () => {
@@ -121,14 +132,48 @@ function NearbyHill({ hill, summary }) {
   )
 }
 
+// Our own estimate, so it's kept apart from the resort's figures and says why
+function Surface({ label, reason }) {
+  return (
+    <div className="surface">
+      <h3>Snow surface, our guess</h3>
+      <p>
+        <strong>{label}.</strong> {reason}
+      </p>
+      <p className="muted">Worked out from the weather, not reported by the resort. Grooming changes it.</p>
+    </div>
+  )
+}
+
+function Season({ name, days }) {
+  const season = seasonDays(days)
+  return (
+    <section className="page__card page__season" aria-labelledby="season-title">
+      <h2 id="season-title">Season so far</h2>
+      <p>{openDayRecord(days)}</p>
+      <SeasonChart days={season} />
+      <p className="muted season__source">
+        {`Reports from ${name}’s website, collected by snowbelt since ${shortDate(season[0].date)}. `}
+        Snowfall from Open-Meteo.
+      </p>
+    </section>
+  )
+}
+
 // One hill's page at /resorts/<slug>. `facts` and `nearby` are built into the page;
 // the rest loads in the browser. The two loaders can be swapped in tests.
 // Blocks: Today, nearby hills, the side block (getting there, hours, about, links), then
-// Weather. On phones they stack in that order, so nearby hills come before the long
+// Weather, then the season so far, full width. On phones they stack in that order, so nearby hills come before the long
 // forecast. From 900 px Today, Weather and nearby hills join into one block on the left,
 // about as tall as the side block on the right (page.css).
-export function ResortPage({ facts, nearby, loadResort = fetchResort, loadResorts = fetchResorts }) {
-  const { live, error, retry } = useLiveConditions(facts.slug, loadResort, loadResorts)
+export function ResortPage({
+  facts,
+  nearby,
+  loadResort = fetchResort,
+  loadResorts = fetchResorts,
+  loadHistory = fetchHistory,
+}) {
+  const { live, error, retry } = useLiveConditions(facts.slug, loadResort, loadResorts, loadHistory)
   const detail = live?.detail
   const summary = live?.bySlug.get(facts.slug)
   const report = detail?.latest_report
@@ -136,6 +181,10 @@ export function ResortPage({ facts, nearby, loadResort = fetchResort, loadResort
   const status = detail ? heldStatusOf(detail, held) : null
   // A paused hill's report is always shown as past, however recent it is
   const stale = report && (held || reportIsStale(report))
+  // A hill on hold shows none of its collected reports as history (D10, D27)
+  const history = held ? null : live?.history
+  const change = history && sinceYesterday(history.days)
+  const surface = history && status === 'open' ? surfaceGuess(history.recent_hours) : null
   const snowfall24h = summary?.snowfall_24h_cm
   // How much to hold room for under Today: a report, one line saying there isn't one,
   // or nothing (a hill on hold already has its note)
@@ -183,13 +232,15 @@ export function ResortPage({ facts, nearby, loadResort = fetchResort, loadResort
             error={error}
             retry={retry}
             main
-            size={hasReport ? 'report' : 'none'}
+            size={held && hasReport ? 'old-report' : hasReport ? 'report' : 'none'}
             rows={hasReport ? 6 : held ? 0 : 1}
             fallback={<a href={facts.reportUrl}>See {facts.name}’s own snow report</a>}
           >
             {() => (
               <>
+                {change && <p className="since-yesterday">{change}</p>}
                 <ReportFacts report={report} explained={held} />
+                {surface && <Surface {...surface} />}
                 <Source resort={detail} show="report" stale={held} />
               </>
             )}
@@ -270,6 +321,8 @@ export function ResortPage({ facts, nearby, loadResort = fetchResort, loadResort
             }}
           </LiveBlock>
         </section>
+
+        {history && hasEnoughHistory(history.days) && <Season name={facts.name} days={history.days} />}
       </main>
       <footer className="page__footer">
         <p>
