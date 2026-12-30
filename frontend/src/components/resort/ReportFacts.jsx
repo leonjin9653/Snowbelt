@@ -1,16 +1,20 @@
 import { formatCm, formatCount } from '../../lib/format.js'
 import { Fact } from './Fact.jsx'
 
-// Today's report: runs and lifts, then the snow. `snowfall24h` is our own weather
-// reading for the hill (undefined when the list hasn't loaded, so the row is left out).
-export function ReportFacts({ report, snowfall24h }) {
+const SNOWFALL_24H = 'Snowfall at the hill, 24 h'
+
+// Today's report: runs and lifts, then the snow. "New snow" is always the resort's own
+// figure; "Snowfall" is our weather reading for the hill. `snowfall24h` is that reading
+// (undefined when the list hasn't loaded, or when the page shows it under Weather).
+// `explained`: a note above already says why there's no report, so don't say it twice.
+export function ReportFacts({ report, snowfall24h, explained = false }) {
   if (!report) {
     return (
       <>
-        <p className="no-report">No snow report yet. Weather is from Open-Meteo.</p>
+        {!explained && <p className="no-report">No snow report yet. Weather is from Open-Meteo.</p>}
         {snowfall24h !== undefined && (
           <dl className="facts">
-            <Fact label="Snowfall here, 24 h" value={formatCm(snowfall24h)} />
+            <Fact label={SNOWFALL_24H} value={formatCm(snowfall24h)} />
           </dl>
         )}
       </>
@@ -25,9 +29,9 @@ export function ReportFacts({ report, snowfall24h }) {
       <h3>Snow</h3>
       <dl className="facts">
         <Fact label="Base depth" value={formatCm(report.base_depth_cm)} />
-        <Fact label="New snow, 24 h" value={formatCm(report.new_snow_24h_cm)} />
-        <Fact label="New snow, 7 days" value={formatCm(report.new_snow_7d_cm)} />
-        {snowfall24h !== undefined && <Fact label="Snowfall here, 24 h" value={formatCm(snowfall24h)} />}
+        <Fact label="Reported new snow, 24 h" value={formatCm(report.new_snow_24h_cm)} />
+        <Fact label="Reported new snow, 7 days" value={formatCm(report.new_snow_7d_cm)} />
+        {snowfall24h !== undefined && <Fact label={SNOWFALL_24H} value={formatCm(snowfall24h)} />}
       </dl>
     </>
   )

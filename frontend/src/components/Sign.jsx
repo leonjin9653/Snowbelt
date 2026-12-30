@@ -7,11 +7,12 @@ export function StatusDot({ status }) {
   return <span className={`status-dot status-dot--${status}`} aria-hidden="true" />
 }
 
-export function StatusSign({ status }) {
+// `label` replaces the usual word, e.g. "Last report: Open, Dec 29" for a paused hill
+export function StatusSign({ status, label }) {
   return (
     <span className={`status status--${status}`}>
       <StatusDot status={status} />
-      {STATUS_LABELS[status]}
+      {label ?? STATUS_LABELS[status]}
     </span>
   )
 }

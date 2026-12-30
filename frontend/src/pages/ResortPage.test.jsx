@@ -21,7 +21,17 @@ describe('a built resort page', () => {
     for (const hill of nearby) expect(html).toContain(`href="/resorts/${hill.slug}"`)
   })
 
-  it('has the official links, the map link and the footer', () => {
+  it('says where the nearby distances are measured from', () => {
+    expect(text(html)).toContain('Straight-line distances from Glen Eden.')
+  })
+
+  it('puts the description under its own heading, not under Today', () => {
+    expect(text(html)).toContain('About Glen Eden')
+    expect(html.indexOf('page__description')).toBeGreaterThan(html.indexOf('nearby-title'))
+  })
+
+  it('has the resort’s links, the map link and the footer', () => {
+    expect(text(html)).toContain('On Glen Eden’s site')
     expect(html).toContain('href="https://gleneden.on.ca/"')
     expect(html).toContain('href="https://gleneden.on.ca/at-glen-eden/slope-conditions/"')
     expect(html).toContain('href="https://gleneden.on.ca/plan-your-visit/"')
@@ -44,6 +54,7 @@ describe('a built resort page', () => {
     const horseshoe = renderResort('horseshoe')
     expect(text(horseshoe)).toContain('snowbelt has paused Horseshoe’s snow report.')
     expect(horseshoe).not.toContain('page__description')
+    expect(horseshoe).not.toContain('about-title')
   })
 })
 

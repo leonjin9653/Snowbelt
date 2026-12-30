@@ -8,7 +8,9 @@ import {
   formatReportTime,
   formatTemp,
   formatClock,
+  heldStatusOf,
   isStale,
+  lastReportText,
   nextDateKey,
   openCountText,
   reportIsStale,
@@ -155,6 +157,29 @@ describe('sortResorts', () => {
     const list = [resort('B', null), resort('A', null)]
     sortResorts(list)
     expect(list[0].name).toBe('B')
+  })
+})
+
+describe('heldStatusOf', () => {
+  const fresh = { latest_report: { status: 'open', scraped_at: '2026-12-26T12:40:00Z', reported_at: null } }
+
+  it('never calls a held hill\'s report today\'s, however recent', () => {
+    expect(heldStatusOf(fresh, true, NOW)).toBe('paused')
+    expect(heldStatusOf({ latest_report: null }, true, NOW)).toBe('held')
+  })
+
+  it('is the usual status for other hills', () => {
+    expect(heldStatusOf(fresh, false, NOW)).toBe('open')
+    expect(heldStatusOf({ latest_report: null }, false, NOW)).toBe('none')
+  })
+})
+
+describe('lastReportText', () => {
+  it('names the old status and the Toronto day it was read', () => {
+    // 3:30 am UTC on Dec 30 is still Dec 29 in Toronto
+    expect(lastReportText({ status: 'open', scraped_at: '2026-12-30T03:30:00Z' })).toBe(
+      'Last report: Open, Dec 29',
+    )
   })
 })
 

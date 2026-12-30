@@ -26,6 +26,21 @@ export const STATUS_LABELS = {
   unknown: 'Status not reported',
   stale: 'Report out of date',
   none: 'No report yet',
+  paused: 'Report paused',
+  held: 'Report on their site',
+}
+
+// Hills whose report snowbelt doesn't read (Blue Mountain D10, Horseshoe D27; they
+// have a reportNote). Their last report is never shown as today's: 'paused' when we
+// still hold an old one, 'held' when we have none.
+export function heldStatusOf(resort, held, now = new Date()) {
+  if (!held) return statusOf(resort, now)
+  return resort.latest_report ? 'paused' : 'held'
+}
+
+// "Last report: Open, Dec 29" for a paused hill's header
+export function lastReportText(report) {
+  return `Last report: ${STATUS_LABELS[report.status]}, ${dayFormat.format(new Date(report.scraped_at))}`
 }
 
 // Open resorts first, then nearest first when we know distances (D19, D7), then A–Z.

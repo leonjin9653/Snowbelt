@@ -17,6 +17,12 @@ describe('nearestHills', () => {
     }
   })
 
+  it('marks the hills on hold, whose numbers the page leaves out', () => {
+    const near = nearestHills(factsFor('moonstone'), RESORT_FACTS)
+    expect(near.find((h) => h.slug === 'horseshoe').held).toBe(true)
+    expect(near.find((h) => h.slug === 'snow-valley').held).toBe(false)
+  })
+
   it('groups the Barrie hills together', () => {
     const near = nearestHills(factsFor('horseshoe'), RESORT_FACTS).map((h) => h.slug)
     expect(near.slice(0, 2).sort()).toEqual(['moonstone', 'snow-valley'])

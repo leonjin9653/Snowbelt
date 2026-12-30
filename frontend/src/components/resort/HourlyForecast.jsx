@@ -13,7 +13,7 @@ export function HourlyForecast({ forecast }) {
           <summary>
             <span className="hourly__label">{day.label}</span>
             <span className="hourly__summary">
-              <span>{formatCm(day.snowfall_cm) ?? '–'}<span className="visually-hidden"> snow</span></span>
+              <span>{formatCm(day.snowfall_cm) ?? '–'} snow</span>
               <span>
                 {formatTemp(day.high_c) ?? '–'} / {formatTemp(day.low_c) ?? '–'}
               </span>

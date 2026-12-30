@@ -26,6 +26,12 @@ Leon's answers (Dec 29):
 - **Trail map and webcam links:** step 3, with the facts.
 - **Held hills:** a neutral note on their page and the map panel, linking to the resort's report.
 - **The forecast note** is in step 1.
+- **After the Impeccable review (Dec 29)**, Leon chose the must-fix and should-fix items:
+  - A hill on hold never shows its old report as today's: Horseshoe says "Last report: Open, Dec 29" with the numbers greyed, and "Report paused" in nearby lists. Blue Mountain says "Report on their site".
+  - "Reported new snow" is the resort's figure; "Snowfall" is Open-Meteo's.
+  - Phones show Today, Nearby hills, then Weather. Desktop keeps one block per column.
+  - The description is under "About", in the right block.
+  - The page reloads its data when the tab comes back after 15 minutes.
 
 ## How the pages work
 - **The template:** `frontend/resort.html` is a second Vite entry. It gets its own small bundle with no Leaflet. The `themeBeforePaint` plugin in `vite.config.js` already runs on every HTML entry, so the day and night themes work with no flash.

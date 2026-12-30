@@ -67,7 +67,7 @@ export function ResortPanel({ slug, summary, refreshedAt, distance, route, onClo
   const topRow = (
     <div className="sky__top">
       <button type="button" className="back-button" onClick={onClose}>
-        All resorts
+        Back to list
       </button>
       <SiteLogo onHome={onHome ?? onClose} />
     </div>
@@ -123,7 +123,10 @@ export function ResortPanel({ slug, summary, refreshedAt, distance, route, onClo
 
         {facts && (
           <p className="panel__page-link">
-            <a href={`/resorts/${slug}`}>Full page</a>: hour-by-hour forecast and nearby hills
+            <a href={`/resorts/${slug}`}>
+              Full page<span className="visually-hidden"> for {resort.name}</span>
+            </a>
+            : hour-by-hour forecast and nearby hills
           </p>
         )}
         <ReportNote note={facts?.reportNote} reportUrl={facts?.reportUrl} />

@@ -13,14 +13,27 @@ import { SkyHeader } from '../components/SkyHeader.jsx'
 import { SnowyName } from '../components/SnowyName.jsx'
 import { ThemeSwitch } from '../components/ThemeSwitch.jsx'
 import { forecastNote } from '../lib/forecastNote.js'
-import { formatCm, reportIsStale, STATUS_LABELS, statusOf, weatherHeading } from '../lib/format.js'
+import {
+  formatCm,
+  heldStatusOf,
+  lastReportText,
+  reportIsStale,
+  STATUS_LABELS,
+  weatherHeading,
+} from '../lib/format.js'
+
+// Coming back to the tab after this long reloads the conditions (the map does the same)
+const REFRESH_AFTER_MS = 15 * 60 * 1000
 
 // Loads today's conditions for this hill, plus the list (for the nearby hills).
-// Nothing live is built into the page: it would soon be wrong.
+// Nothing live is built into the page: it would soon be wrong. It reloads when the
+// tab comes back after a while, and re-renders each minute so "2 h ago" stays true.
 function useLiveConditions(slug, loadResort, loadResorts) {
   const [live, setLive] = useState(null)
   const [error, setError] = useState(null)
   const [attempt, setAttempt] = useState(0)
+  const [loadedAt, setLoadedAt] = useState(0)
+  const [, setMinute] = useState(0)
 
   useEffect(() => {
     let current = true // ignore an answer that arrives after the page moved on
@@ -28,6 +41,7 @@ function useLiveConditions(slug, loadResort, loadResorts) {
       .then(([detail, list]) => {
         if (!current) return
         setLive({ detail, bySlug: new Map(list.map((r) => [r.slug, r])) })
+        setLoadedAt(Date.now())
         setError(null)
       })
       .catch((e) => current && setError(e))
@@ -35,6 +49,20 @@ function useLiveConditions(slug, loadResort, loadResorts) {
       current = false
     }
   }, [slug, attempt, loadResort, loadResorts])
+
+  useEffect(() => {
+    const onVisible = () => {
+      const old = Date.now() - loadedAt > REFRESH_AFTER_MS
+      if (document.visibilityState === 'visible' && loadedAt && old) setAttempt((n) => n + 1)
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [loadedAt])
+
+  useEffect(() => {
+    const id = setInterval(() => setMinute((n) => n + 1), 60 * 1000)
+    return () => clearInterval(id)
+  }, [])
 
   const retry = () => {
     setError(null)
@@ -44,32 +72,44 @@ function useLiveConditions(slug, loadResort, loadResorts) {
 }
 
 // A live part of the page. Until it loads it keeps its space (page.css), so the page
-// doesn't jump; if loading fails it says so, with "Try again".
-// Only the first block (`main`) shows the error and "Try again", so it's said once.
-function LiveBlock({ live, error, retry, main = false, children }) {
+// doesn't jump; if loading fails it says so. Only the first block (`main`) shows the
+// error and "Try again", so it's said once; `fallback` is a way around it.
+function LiveBlock({ live, error, retry, main = false, fallback, children }) {
   if (live) return children()
-  let content = <LoadingInline />
-  if (error) content = main ? <ErrorNote onRetry={retry} /> : <p className="muted">Not loaded.</p>
-  return <div className="page__pending">{content}</div>
+  if (!error) {
+    return (
+      <div className="page__pending">
+        <LoadingInline />
+      </div>
+    )
+  }
+  return main ? (
+    <ErrorNote onRetry={retry}>{fallback}</ErrorNote>
+  ) : (
+    <p className="muted">This isn’t loading either. Use Try again under Today.</p>
+  )
 }
 
-// One of the nearby hills: name and distance are built in, the conditions load live
+// One of the nearby hills: name and distance are built in, the conditions load live.
+// "Snowfall" is our weather reading; a hill on hold shows no numbers at all.
 function NearbyHill({ hill, summary }) {
   let facts = null
   let status = null
   if (summary) {
-    status = statusOf(summary)
+    status = heldStatusOf(summary, hill.held)
     const parts = [STATUS_LABELS[status]]
-    const snow = formatCm(summary.snowfall_24h_cm)
-    if (snow) parts.push(`${snow} new snow in 24 h`)
-    const base = formatCm(summary.latest_report?.base_depth_cm)
-    if (base) parts.push(`${base} base`)
+    if (!hill.held) {
+      const snow = formatCm(summary.snowfall_24h_cm)
+      if (snow) parts.push(`${snow} snowfall in 24 h`)
+      const base = formatCm(summary.latest_report?.base_depth_cm)
+      if (base) parts.push(`${base} base`)
+    }
     facts = parts.join(', ')
   }
   return (
     <li className="nearby__hill">
       <a href={`/resorts/${hill.slug}`}>{hill.name}</a>
-      <span className="nearby__km">{Math.round(hill.km)} km away</span>
+      <span className="nearby__km">{Math.round(hill.km)} km</span>
       <span className="nearby__facts">
         {status && <StatusDot status={status} />}
         {facts}
@@ -80,13 +120,19 @@ function NearbyHill({ hill, summary }) {
 
 // One hill's page at /resorts/<slug>. `facts` and `nearby` are built into the page;
 // the rest loads in the browser. The two loaders can be swapped in tests.
+// Blocks: Today, then the side block (nearby hills, about, links), then Weather. On
+// phones they stack in that order, so nearby hills come before the long forecast;
+// from 900 px the side block moves to its own column, and Today and Weather join
+// into one block on the left (page.css).
 export function ResortPage({ facts, nearby, loadResort = fetchResort, loadResorts = fetchResorts }) {
   const { live, error, retry } = useLiveConditions(facts.slug, loadResort, loadResorts)
   const detail = live?.detail
   const summary = live?.bySlug.get(facts.slug)
   const report = detail?.latest_report
-  const status = detail ? statusOf(detail) : null
-  const stale = report && reportIsStale(report)
+  const held = Boolean(facts.reportNote)
+  const status = detail ? heldStatusOf(detail, held) : null
+  // A paused hill's report is always shown as past, however recent it is
+  const stale = report && (held || reportIsStale(report))
   const snowfall24h = summary?.snowfall_24h_cm
 
   return (
@@ -112,48 +158,37 @@ export function ResortPage({ facts, nearby, loadResort = fetchResort, loadResort
           <SnowyName name={facts.name} cm={snowfall24h} open={status === 'open'} />
         </h1>
         <p className="page__area">{facts.area}</p>
-        <div className="page__status">{status && <StatusSign status={status} />}</div>
+        <div className="page__status">
+          {status && (
+            <StatusSign status={status} label={status === 'paused' ? lastReportText(report) : undefined} />
+          )}
+        </div>
         <a className="page__map-link" href={`/?resort=${facts.slug}`}>
           See it on the map
         </a>
       </SkyHeader>
 
       <main className="page__main">
-        <div className="page__left">
-          <section aria-labelledby="today-title">
-            <h2 id="today-title">Today</h2>
-            {facts.description && <p className="page__description">{facts.description}</p>}
-            <ReportNote note={facts.reportNote} reportUrl={facts.reportUrl} />
-            <LiveBlock live={live} error={error} retry={retry} main>
-              {() => (
-                <>
-                  <ReportFacts report={report} snowfall24h={snowfall24h} />
-                  <Source resort={detail} />
-                </>
-              )}
-            </LiveBlock>
-          </section>
+        <section className="page__card page__today" aria-labelledby="today-title">
+          <h2 id="today-title">Today</h2>
+          <ReportNote note={facts.reportNote} reportUrl={facts.reportUrl} />
+          <LiveBlock
+            live={live}
+            error={error}
+            retry={retry}
+            main
+            fallback={<a href={facts.reportUrl}>See {facts.name}’s own snow report</a>}
+          >
+            {() => (
+              <>
+                <ReportFacts report={report} explained={held} />
+                <Source resort={detail} show="report" stale={held} />
+              </>
+            )}
+          </LiveBlock>
+        </section>
 
-          <section aria-labelledby="weather-title">
-            <h2 id="weather-title">Weather</h2>
-            <LiveBlock live={live} error={error} retry={retry}>
-              {() => {
-                const note = forecastNote(detail.forecast)
-                return (
-                  <>
-                    <h3>{weatherHeading(detail.weather, 'Now')}</h3>
-                    <WeatherFacts weather={detail.weather} />
-                    <h3>Next 3 days, hour by hour</h3>
-                    {note && <p className="forecast-note">{note}</p>}
-                    <HourlyForecast forecast={detail.forecast} />
-                  </>
-                )
-              }}
-            </LiveBlock>
-          </section>
-        </div>
-
-        <aside className="page__right">
+        <aside className="page__card page__side">
           <section aria-labelledby="nearby-title">
             <h2 id="nearby-title">Nearby hills</h2>
             <ul className="nearby">
@@ -161,14 +196,21 @@ export function ResortPage({ facts, nearby, loadResort = fetchResort, loadResort
                 <NearbyHill key={hill.slug} hill={hill} summary={live?.bySlug.get(hill.slug)} />
               ))}
             </ul>
-            <p className="muted nearby__note">Distances are in a straight line.</p>
+            <p className="muted nearby__note">{`Straight-line distances from ${facts.name}.`}</p>
           </section>
 
+          {facts.description && (
+            <section aria-labelledby="about-title">
+              <h2 id="about-title">About {facts.name}</h2>
+              <p className="page__description">{facts.description}</p>
+            </section>
+          )}
+
           <section aria-labelledby="links-title">
-            <h2 id="links-title">Official links</h2>
+            <h2 id="links-title">{`On ${facts.name}’s site`}</h2>
             <ul className="page__links">
               <li>
-                <a href={facts.websiteUrl}>{facts.name} website</a>
+                <a href={facts.websiteUrl}>Home page</a>
               </li>
               {facts.reportUrl !== facts.websiteUrl && (
                 <li>
@@ -181,8 +223,26 @@ export function ResortPage({ facts, nearby, loadResort = fetchResort, loadResort
             </ul>
           </section>
         </aside>
-      </main>
 
+        <section className="page__card page__weather" aria-labelledby="weather-title">
+          <h2 id="weather-title">Weather</h2>
+          <LiveBlock live={live} error={error} retry={retry}>
+            {() => {
+              const note = forecastNote(detail.forecast)
+              return (
+                <>
+                  <h3>{weatherHeading(detail.weather, 'Now')}</h3>
+                  <WeatherFacts weather={detail.weather} snowfall24h={snowfall24h} />
+                  <h3>Next 3 days, hour by hour</h3>
+                  {note && <p className="forecast-note">{note}</p>}
+                  <HourlyForecast forecast={detail.forecast} />
+                  <Source resort={detail} show="weather" />
+                </>
+              )
+            }}
+          </LiveBlock>
+        </section>
+      </main>
       <footer className="page__footer">
         <p>
           snowbelt isn’t affiliated with {facts.name}. Conditions change, so check with the resort
