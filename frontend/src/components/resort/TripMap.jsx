@@ -1,6 +1,6 @@
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { AttributionControl, MapContainer, Marker, TileLayer } from 'react-leaflet'
 import { TILE_CREDIT, TILES } from '../../lib/mapTiles.js'
 import { useTheme } from '../../lib/useTheme.js'
@@ -9,11 +9,13 @@ import { RouteLayer } from '../RouteLayer.jsx'
 
 const icon = (html) => L.divIcon({ className: 'map-marker-icon', iconSize: [0, 0], html })
 
-// A small, still picture of the road route: it doesn't drag or zoom, so it can't catch
-// a thumb that's scrolling the page. GettingThere.jsx loads this file (and Leaflet with
+// A small map of the road route. It never catches someone scrolling the page: on touch
+// screens it takes two fingers to move or zoom it (Leaflet's pinch does both), and the
+// mouse wheel is left to the page; a mouse drags it and uses the buttons. GettingThere.jsx loads this file (and Leaflet with
 // it) only once there's a route to draw, so other visitors never download it.
 export default function TripMap({ facts, trip, status }) {
   const theme = useTheme()
+  const [touch] = useState(() => window.matchMedia('(pointer: coarse)').matches)
   const { origin, line } = trip
   const hill = [facts.latitude, facts.longitude]
   // "You" goes on the side away from the hill, clear of the route
@@ -32,17 +34,14 @@ export default function TripMap({ facts, trip, status }) {
       <MapContainer
         className="map"
         bounds={L.latLngBounds([...line, hill, [origin.lat, origin.lng]])}
-        boundsOptions={{ paddingTopLeft: [36, 44], paddingBottomRight: [36, 64] }}
+        boundsOptions={{ paddingTopLeft: [52, 44], paddingBottomRight: [36, 64] }}
         maxZoom={13}
         zoomSnap={0.25}
-        zoomControl={false}
         attributionControl={false}
-        dragging={false}
-        touchZoom={false}
-        doubleClickZoom={false}
+        minZoom={6}
+        dragging={!touch}
+        touchZoom
         scrollWheelZoom={false}
-        boxZoom={false}
-        keyboard={false}
       >
         {/* No "Leaflet" prefix, so the credits fit on one line */}
         <AttributionControl prefix={false} />

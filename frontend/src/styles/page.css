@@ -80,13 +80,15 @@ body {
   font-weight: 500;
 }
 
-/* ---------- Blocks: Today, side, Weather ----------
+/* ---------- Blocks: Today, nearby hills, side, Weather ----------
    Phones: one column in that order, so nearby hills come before the long forecast.
-   From 900 px: Today and Weather on the left, the side block in its own column. */
+   From 900 px: Today, Weather and nearby hills on the left, the side block on the right.
+   That split makes the two columns about the same height. */
 .page__main {
   display: grid;
   grid-template-areas:
     'today'
+    'nearby'
     'side'
     'weather';
   gap: var(--space-6);
@@ -95,6 +97,10 @@ body {
 
 .page__today {
   grid-area: today;
+}
+
+.page__nearby {
+  grid-area: nearby;
 }
 
 .page__side {
@@ -108,10 +114,11 @@ body {
 @media (min-width: 900px) {
   .page__main {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto 1fr;
     grid-template-areas:
       'today side'
-      'weather side';
+      'weather side'
+      'nearby side';
   }
 }
 
@@ -135,7 +142,8 @@ body {
   background: var(--card);
 }
 
-/* Two columns: Today and Weather join into one card, so each column is one block */
+/* Two columns: Today, Weather and nearby hills join into one card, so each column is
+   one block, and both stretch to end on the same line */
 @media (min-width: 900px) {
   .page__main {
     row-gap: 0;
@@ -149,8 +157,36 @@ body {
   }
 
   .page__weather {
+    padding-block: 0;
+    border-block: 0;
+    border-radius: 0;
+  }
+
+  .page__nearby {
+    align-self: stretch;
+    padding-top: 0;
     border-top: 0;
     border-radius: 0 0 16px 16px;
+  }
+
+  .page__side {
+    align-self: stretch;
+  }
+
+  /* The three hills side by side */
+  .nearby {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+
+  .page .nearby__hill {
+    align-content: start;
+  }
+
+  .page .page__card.page__weather > h2,
+  .page .page__card.page__nearby > h2 {
+    margin-top: var(--space-6);
   }
 }
 
@@ -395,7 +431,7 @@ body {
 
 /* Its size is set before the map arrives, so nothing below it moves */
 .there__map {
-  height: 18rem;
+  height: 22rem;
   margin-top: var(--space-3);
   overflow: hidden;
   border-radius: 12px;
@@ -418,6 +454,34 @@ body {
 
 .there__map .leaflet-control-attribution a {
   color: var(--ink);
+}
+
+.there__map .leaflet-container .leaflet-bar a {
+  width: 40px;
+  height: 40px;
+  border-bottom-color: var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  line-height: 40px;
+}
+
+.there__map .leaflet-container .leaflet-bar a:hover {
+  background: var(--hover);
+}
+
+.there__map .leaflet-container .leaflet-bar a.leaflet-disabled {
+  color: var(--muted);
+}
+
+/* Touch screens only: one finger scrolls the page, two move the map (TripMap.jsx) */
+.there__hint {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .there__hint {
+    display: block;
+  }
 }
 
 /* ---------- Footer ---------- */

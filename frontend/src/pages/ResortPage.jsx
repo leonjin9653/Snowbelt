@@ -122,11 +122,10 @@ function NearbyHill({ hill, summary }) {
 
 // One hill's page at /resorts/<slug>. `facts` and `nearby` are built into the page;
 // the rest loads in the browser. The two loaders can be swapped in tests.
-// Blocks: Today, then the side block (nearby hills, getting
-// there, hours, about, links), then Weather. On
-// phones they stack in that order, so nearby hills come before the long forecast;
-// from 900 px the side block moves to its own column, and Today and Weather join
-// into one block on the left (page.css).
+// Blocks: Today, nearby hills, the side block (getting there, hours, about, links), then
+// Weather. On phones they stack in that order, so nearby hills come before the long
+// forecast. From 900 px Today, Weather and nearby hills join into one block on the left,
+// about as tall as the side block on the right (page.css).
 export function ResortPage({ facts, nearby, loadResort = fetchResort, loadResorts = fetchResorts }) {
   const { live, error, retry } = useLiveConditions(facts.slug, loadResort, loadResorts)
   const detail = live?.detail
@@ -191,17 +190,17 @@ export function ResortPage({ facts, nearby, loadResort = fetchResort, loadResort
           </LiveBlock>
         </section>
 
-        <aside className="page__card page__side">
-          <section aria-labelledby="nearby-title">
-            <h2 id="nearby-title">Nearby hills</h2>
-            <ul className="nearby">
-              {nearby.map((hill) => (
-                <NearbyHill key={hill.slug} hill={hill} summary={live?.bySlug.get(hill.slug)} />
-              ))}
-            </ul>
-            <p className="muted nearby__note">{`Straight-line distances from ${facts.name}.`}</p>
-          </section>
+        <section className="page__card page__nearby" aria-labelledby="nearby-title">
+          <h2 id="nearby-title">Nearby hills</h2>
+          <ul className="nearby">
+            {nearby.map((hill) => (
+              <NearbyHill key={hill.slug} hill={hill} summary={live?.bySlug.get(hill.slug)} />
+            ))}
+          </ul>
+          <p className="muted nearby__note">{`Straight-line distances from ${facts.name}.`}</p>
+        </section>
 
+        <aside className="page__card page__side">
           <section aria-labelledby="there-title">
             <h2 id="there-title">Getting there</h2>
             <GettingThere facts={facts} status={status} />

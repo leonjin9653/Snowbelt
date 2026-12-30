@@ -82,6 +82,7 @@ export function GettingThere({ facts, status: hillStatus }) {
         </table>
       )}
 
+      {routed && <p className="there__note there__hint">Use two fingers to move the map.</p>}
       <p className="there__note">
         {routed
           ? 'Estimated without traffic or winter roads.'

@@ -19,7 +19,7 @@ Leon's answers (Dec 29):
 **Timing:** started Dec 29 (Blue Mountain is blocked, D10). One branch per step. Check the current branch before each commit.
 
 **Leon's answers for step 1 (Dec 29):**
-- **Desktop:** two columns, each its own block (Today and Weather left; Nearby hills and Official links right). One column on phones.
+- **Desktop:** two columns, each its own block and about the same height (Today, Weather and Nearby hills left; Getting there, hours, about and links right; rearranged Dec 29). One column on phones.
 - **Header:** the sky with the aurora (Leon asked for it back after the first look).
 - **Hour by hour:** one fold-out per day.
 - **Descriptions:** Claude drafts 1–2 factual sentences per hill with sources in `resortFacts.js`; Leon checks them. Blue Mountain and Horseshoe get only their area line (D10, D27). Sir Sam's has none until a source is found.
@@ -116,7 +116,7 @@ Leon's own review of each hill comes later, and there's no placeholder for it.
    - **Built Dec 29**, in `components/resort/GettingThere.jsx`:
      - **ORS terms** (account.heigit.org/info/tos, read Dec 29): results are CC BY-SA 4.0, with credit required. Nothing forbids saving them. The credit is under the drive times, and on the main map's credit line while location is on.
      - **City times:** `frontend/scripts/city-drive-times.mjs` asks snowbelt's own `/drive-times`, so it needs no ORS key, and saves `src/data/cityDriveTimes.json`. Rerun it when a hill is added or moved.
-     - **Minimap:** still (no drag or zoom), and Leaflet loads only once there's a route to draw.
+     - **Minimap:** zooms and moves (Leon). On touch screens that takes two fingers, so one finger still scrolls the page. Leaflet loads only once there's a route to draw.
      - **Directions link:** finds the hill by name, not by its pin, which can sit on the slopes. All 12 were opened on Dec 29 and led to the right hill.
 5. **History:**
    - `GET /resorts/{slug}/history`: one row per Toronto day (last status, base, runs, lifts, snowfall total, partial flag), plus the last 48 h of hourly observations
