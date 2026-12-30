@@ -13,6 +13,7 @@ import '../styles/page.css'
 import { factsFor, RESORT_FACTS } from '../data/resortFacts.js'
 import { nearestHills } from '../lib/nearby.js'
 import { startThemeClock } from '../lib/theme.js'
+import { NotFound } from './NotFound.jsx'
 import { ResortIndex } from './ResortIndex.jsx'
 import { ResortPage } from './ResortPage.jsx'
 
@@ -29,18 +30,15 @@ function readPageData() {
       location.pathname.match(/^\/resorts\/([a-z-]+)/)?.[1] ??
       new URLSearchParams(location.search).get('resort')
     const facts = factsFor(slug)
-    if (!facts) return { built: false, page: 'index' }
+    if (!facts) return { built: false, page: slug ? 'not-found' : 'index' }
     return { built: false, page: 'resort', slug, nearby: nearestHills(facts, RESORT_FACTS) }
   }
 }
 
 const data = readPageData()
-const page =
-  data.page === 'resort' ? (
-    <ResortPage facts={factsFor(data.slug)} nearby={data.nearby} />
-  ) : (
-    <ResortIndex resorts={RESORT_FACTS} />
-  )
+let page = <NotFound />
+if (data.page === 'resort') page = <ResortPage facts={factsFor(data.slug)} nearby={data.nearby} />
+if (data.page === 'index') page = <ResortIndex resorts={RESORT_FACTS} />
 const app = <StrictMode>{page}</StrictMode>
 const root = document.getElementById('root')
 if (data.built) hydrateRoot(root, app)

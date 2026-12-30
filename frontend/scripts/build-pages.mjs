@@ -5,13 +5,26 @@
 // resort into HTML without a browser. This script fills the template once per resort:
 //   dist/resorts/<slug>.html  served at /resorts/<slug>
 //   dist/resorts.html         served at /resorts (the list of all pages)
+//   dist/404.html             served, with a 404 status, for any address that doesn't exist
+//   dist/sitemap.xml          the addresses search engines should know about
 // then deletes the bare template, so it's never served on its own.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 
 const dist = new URL('../dist/', import.meta.url)
-const { pageData, renderIndex, renderResort, RESORT_FACTS } = await import(
-  new URL('../dist-ssr/render.js', import.meta.url).href
-)
+const {
+  headTags,
+  indexMeta,
+  isListed,
+  NOT_FOUND_META,
+  pageData,
+  renderIndex,
+  renderNotFound,
+  renderResort,
+  resortMeta,
+  RESORT_FACTS,
+  scriptJson,
+  sitemap,
+} = await import(new URL('../dist-ssr/render.js', import.meta.url).href)
 
 const templateUrl = new URL('resort.html', dist)
 const template = readFileSync(templateUrl, 'utf8')
@@ -19,41 +32,26 @@ for (const marker of ['<!--page-head-->', '<!--page-html-->', '<!--page-data-->'
   if (!template.includes(marker)) throw new Error(`resort.html is missing ${marker}`)
 }
 
-// Text going into HTML: & < > " can't be read as markup
-const escapeHtml = (text) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-
-function page({ title, description, html, data }) {
-  const head = `<title>${escapeHtml(title)}</title>
-    <meta name="description" content="${escapeHtml(description)}" />`
-  // "<" is written as \u003c, so nothing in the data can close the <script> tag early
-  const json = JSON.stringify(data).replace(/</g, '\\u003c')
-  return template
-    .replace('<!--page-head-->', () => head)
+function writePage(file, { meta, html, data }) {
+  const page = template
+    .replace('<!--page-head-->', () => headTags(meta))
     .replace('<!--page-html-->', () => html)
-    .replace('<!--page-data-->', () => json)
+    .replace('<!--page-data-->', () => scriptJson(data))
+  writeFileSync(new URL(file, dist), page)
 }
 
 mkdirSync(new URL('resorts/', dist), { recursive: true })
 for (const facts of RESORT_FACTS) {
-  const html = page({
-    title: `${facts.name}: snow conditions and forecast | snowbelt`,
-    description: `Today's conditions at ${facts.name} (${facts.area}): what's open, new snow, an hour-by-hour forecast and nearby hills.`,
+  writePage(`resorts/${facts.slug}.html`, {
+    meta: resortMeta(facts),
     html: renderResort(facts.slug),
     data: pageData(facts.slug),
   })
-  writeFileSync(new URL(`resorts/${facts.slug}.html`, dist), html)
 }
-
-writeFileSync(
-  new URL('resorts.html', dist),
-  page({
-    title: 'Southern Ontario ski resorts | snowbelt',
-    description: 'Every southern Ontario ski hill on snowbelt, each with its own conditions page.',
-    html: renderIndex(),
-    data: pageData(null),
-  }),
-)
+writePage('resorts.html', { meta: indexMeta(RESORT_FACTS), html: renderIndex(), data: pageData(null) })
+writePage('404.html', { meta: NOT_FOUND_META, html: renderNotFound(), data: { page: 'not-found' } })
+writeFileSync(new URL('sitemap.xml', dist), sitemap(RESORT_FACTS))
 
 rmSync(templateUrl)
-console.log(`Built ${RESORT_FACTS.length} resort pages and the list of all pages.`)
+const listed = RESORT_FACTS.filter(isListed).length
+console.log(`Built ${RESORT_FACTS.length} resort pages (${listed} open to search engines), the list and the 404 page.`)

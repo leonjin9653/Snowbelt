@@ -5,9 +5,11 @@
 import { renderToString } from 'react-dom/server'
 import { factsFor, RESORT_FACTS } from '../data/resortFacts.js'
 import { nearestHills } from '../lib/nearby.js'
+import { NotFound } from './NotFound.jsx'
 import { ResortIndex } from './ResortIndex.jsx'
 import { ResortPage } from './ResortPage.jsx'
 
+export * from './head.js'
 export { RESORT_FACTS }
 
 // What the browser needs to pick up where the built HTML left off
@@ -24,4 +26,8 @@ export function renderResort(slug) {
 
 export function renderIndex() {
   return renderToString(<ResortIndex resorts={RESORT_FACTS} />)
+}
+
+export function renderNotFound() {
+  return renderToString(<NotFound />)
 }

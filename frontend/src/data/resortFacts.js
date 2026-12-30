@@ -8,6 +8,11 @@
 // can be used (D10, D27), so nothing is drafted from it until they give permission.
 // Places come from each hill's coordinates (OpenStreetMap). Run and lift counts come from snowbelt's own reading of each snow report on
 // Dec 29, 2026 (terrain parks not counted as runs, D26).
+//
+// Optional fields:
+//   checkedOn: '2027-01-05'  Leon checked every fact that day. This is what lets the page
+//                            into search results and the sitemap (src/pages/head.js).
+//   reportCollected: false   snowbelt has no adapter for this hill's snow report
 
 const BLUE_MOUNTAIN_NOTE = 'snowbelt doesn’t show Blue Mountain’s snow report. See it on their site.'
 const HORSESHOE_NOTE = 'snowbelt has paused Horseshoe’s snow report. See their site for today’s.'
@@ -26,6 +31,7 @@ export const RESORT_FACTS = [
     websiteUrl: 'https://www.batawaskihill.com/',
     reportUrl: 'https://www.batawaskihill.com/',
     pricingUrl: 'https://www.batawaskihill.com/lift-tickets',
+    reportCollected: false,
   },
   {
     slug: 'blue-mountain',
@@ -155,6 +161,7 @@ export const RESORT_FACTS = [
     websiteUrl: 'https://www.sirsams.ca/',
     reportUrl: 'https://www.sirsams.ca/winter/conditions',
     pricingUrl: 'https://www.sirsams.ca/winter/lift-tickets',
+    reportCollected: false,
   },
   {
     slug: 'snow-valley',

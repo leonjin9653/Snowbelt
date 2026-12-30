@@ -106,6 +106,8 @@ Leon's own review of each hill comes later, and there's no placeholder for it.
    - move `LOCATION_NOTES` into `lib/locationNotes.js`
    - new: `pages/ResortPage.jsx`, `pages/render.jsx`, `pages/resortPage.jsx`, `scripts/build-pages.mjs`, `lib/nearby.js`, `lib/forecastNote.js`
 2. **Being found:** titles, descriptions, canonical links, link previews, `sitemap.xml`, `public/robots.txt`, `404.html`, breadcrumb JSON-LD, `noindex` until checked.
+   - **Built Dec 29** in `src/pages/head.js`. A hill opens to search engines when `checkedOn: '<date>'` is added to it in `resortFacts.js`; `/resorts` opens with the first one.
+   - The hills whose report snowbelt doesn't show (Blue Mountain, Horseshoe, Batawa, Sir Sam's) get a title and description that promise only the weather.
 3. **Hours and good to know:** Claude drafts the facts with sources, Leon checks them all, the panel reads the file, and D5 is updated.
 4. **Getting there:** check the ORS terms first. `scripts/city-drive-times.py` is run by Leon, by hand. The swap to the visitor's own time doesn't make the page jump, and screen readers are told (`aria-live`).
    - **Minimap (Leon, Dec 29):** once the visitor turns on their location, a small map shows their road route to the hill, like the main map's route (D25). Plan it at step 4. The pages don't load Leaflet today, so the likely shape is to load it only after "Use my location" is pressed, keeping the page fast for everyone else.

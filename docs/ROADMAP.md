@@ -74,7 +74,8 @@ Hills are open, so scheduled collection moves up from the last phase to this wee
 - [x] Sidebar with conditions, weather, "last updated" and closed / no-report states (in slice 1, D19)
 - [ ] Resort pages at `/resorts/<slug>` (second to cut), built by a script after `vite build` with the facts in `frontend/src/data/resortFacts.js` (plan: `docs/plans/resort-pages.md`)
   - [x] Step 1: pages with live data, `/resorts` list, links from the map (Dec 29)
-  - [ ] Step 2: being found · Step 3: hours and good to know · Step 4: getting there (with the minimap) · Step 5: season so far · Step 6: record it
+  - [x] Step 2: being found: titles, canonical links, link previews, sitemap, robots.txt, a real 404 (Dec 29). Each hill stays `noindex` until Leon checks its facts and sets `checkedOn`
+  - [ ] Step 3: hours and good to know · Step 4: getting there (with the minimap) · Step 5: season so far · Step 6: record it
 - [x] Resort terms read (Leon, Dec 29): allowed or silent, except Blue Mountain (D10) and Horseshoe (D27)
 - [ ] Design follow-ups: whatever the design session deferred, plus an Impeccable audit of the live site
 - [x] Production CARTO key, restricted to snowbeltski.com, www and snowbelt.pages.dev (Leon). Still to read: CARTO's basemap terms
