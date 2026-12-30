@@ -187,6 +187,7 @@ export const RESORT_FACTS = [
     websiteUrl: 'https://horseshoeresort.com/',
     reportUrl: 'https://horseshoeresort.com/ski-report-trails/',
     pricingUrl: 'https://horseshoeresort.com/ski/lift-ticket-and-rentals-pricing/',
+    oldReport: true, // from before the hold (D27); shown as past
     reportNote: HORSESHOE_NOTE,
   },
   {

@@ -1,0 +1,346 @@
+/* The loading screen (Loading.jsx): the snowman rides a snowboard down a hill that
+   slides past him. Only transform and opacity move, so phones stay smooth. */
+
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(var(--sky-top), var(--sky-middle) 45%, var(--sky-bottom) 70%);
+}
+
+.loading-brand {
+  position: absolute;
+  top: max(7vh, 28px);
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.loading-brand .wordmark {
+  font-size: 2.75rem;
+}
+
+.loading-message {
+  position: absolute;
+  right: var(--space-4);
+  bottom: 12vh;
+  left: var(--space-4);
+  max-width: 34ch;
+  margin: 0 auto;
+  color: #1d2752; /* on snow, which is pale at night too */
+  font: 500 var(--size-title) / 1.4 var(--font);
+  text-align: center;
+}
+
+/* ---------- The scene ---------- */
+.ride {
+  --loop: 3.2s;        /* one ramp, one trick */
+  --ground: 36vh;      /* the snow line at the middle of the screen */
+  --tile: max(620px, 60vw);
+  position: absolute;
+  inset: 0;
+}
+
+.ride__stars {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 60vh;
+}
+
+.ride__aurora {
+  --aurora-strength: 0.6;
+  height: 60vh;
+}
+
+/* Each ridge's foot sits below the snow line, even where the hill drops at the right */
+.ridge {
+  position: absolute;
+  bottom: calc(var(--ground) - 3.4vw - 14px);
+  left: 0;
+  width: calc(4 * var(--tile));
+  height: calc(var(--tile) * 0.19);
+}
+
+.ridge svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: slide-past 60s linear infinite;
+}
+
+.ridge--far { fill: var(--ridge-far); }
+.ridge--middle { fill: var(--ridge-middle); }
+.ridge--near { fill: var(--ridge-near); }
+.ridge--far svg { animation-duration: 150s; }
+.ridge--middle svg { animation-duration: 75s; }
+.ridge--near svg { animation-duration: 32s; }
+
+/* Mist between the ridges, thickest at their feet */
+.ridge::after {
+  content: '';
+  position: absolute;
+  inset: 30% 0 0;
+  background: linear-gradient(transparent, var(--mist));
+  opacity: 0.55;
+}
+
+.ridge--near::after {
+  opacity: 0.2;
+}
+
+@keyframes slide-past {
+  to { transform: translateX(-50%); }
+}
+
+/* The hill and the rider tilt together. Its origin is the point under his board. */
+.hill {
+  position: absolute;
+  bottom: var(--ground);
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: rotate(3deg);
+}
+
+.hill__snow {
+  position: absolute;
+  top: -100px;
+  left: -2800px; /* two loops of hill on each side of him */
+  max-width: none;
+  overflow: visible;
+  animation: hill-past var(--loop) linear infinite;
+}
+
+@keyframes hill-past {
+  to { transform: translateX(-1400px); }
+}
+
+.hill__ground { fill: var(--slope); }
+.hill__shade,
+.hill__marks { fill: var(--ridge-middle); }
+.hill__shade { opacity: 0.3; }
+.hill__marks { opacity: 0.16; }
+.hill__pines { fill: var(--ridge-near); }
+
+/* ---------- The rider ---------- */
+.rider {
+  --size: min(176px, 34vw, 21vh);
+  position: absolute;
+  bottom: calc(var(--size) * -0.03);
+  left: calc(var(--size) / -2);
+  width: var(--size);
+  height: calc(var(--size) * 1.25);
+}
+
+.rider__jump,
+.rider__spin {
+  width: 100%;
+  height: 100%;
+}
+
+.rider__jump {
+  transform-origin: 50% 97%;
+  animation: rider-jump var(--loop) linear infinite;
+}
+
+.rider__spin {
+  transform-origin: 50% 58%;
+}
+
+/* Glide, crouch up the ramp, fly from 35% to 65%, land with a squash */
+@keyframes rider-jump {
+  0% { transform: none; animation-timing-function: ease-in-out; }
+  12% { transform: translateY(-1.5%) rotate(-2deg); animation-timing-function: ease-in-out; }
+  24% { transform: none; animation-timing-function: ease-in; }
+  30% { transform: translateY(-4%) scale(1.05, 0.9) rotate(-4deg); animation-timing-function: ease-in; }
+  35% { transform: translateY(-10%) scale(0.97, 1.04) rotate(-10deg); animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1); }
+  50% { transform: translateY(-58%) rotate(-3deg); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4); }
+  65% { transform: translateY(0) rotate(4deg); animation-timing-function: ease-out; }
+  69% { transform: scale(1.09, 0.86); animation-timing-function: ease-in-out; }
+  76% { transform: scale(0.98, 1.03); animation-timing-function: ease-in-out; }
+  83%, 100% { transform: none; }
+}
+
+/* A light edge, so his dark hat shows against the night sky */
+.ride .snowman__hat {
+  stroke: var(--bank-bottom);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+/* Trick 1: the hat floats off his head and drops back on just after he lands */
+.ride--hat .snowman__cap {
+  transform-origin: 40px 24px;
+  animation: hat-float var(--loop) linear infinite;
+}
+
+@keyframes hat-float {
+  0%, 38% { transform: none; animation-timing-function: ease-out; }
+  53% { transform: translate(-7px, -26px) rotate(-24deg); animation-timing-function: ease-in-out; }
+  60% { transform: translate(-4px, -25px) rotate(12deg); animation-timing-function: ease-in; }
+  70% { transform: translate(0, 2px); }
+  74% { transform: translateY(-3px); }
+  78%, 100% { transform: none; }
+}
+
+/* Trick 2: one full backflip */
+.ride--flip .rider__spin {
+  animation: backflip var(--loop) linear infinite;
+}
+
+@keyframes backflip {
+  0%, 35% { transform: none; animation-timing-function: cubic-bezier(0.4, 0.1, 0.5, 0.95); }
+  64%, 100% { transform: rotate(-360deg); }
+}
+
+/* Arms: balancing on the snow, up in the air */
+.ride .snowman__arm--left {
+  transform-origin: 22px 60px;
+  animation: arm-left var(--loop) ease-in-out infinite;
+}
+
+.ride .snowman__arm--right {
+  transform-origin: 58px 60px;
+  animation: arm-right var(--loop) ease-in-out infinite;
+}
+
+@keyframes arm-left {
+  0%, 100% { transform: none; }
+  12% { transform: rotate(-8deg); }
+  30% { transform: rotate(-26deg); }
+  44%, 58% { transform: rotate(36deg); }
+  70% { transform: rotate(-18deg); }
+}
+
+@keyframes arm-right {
+  0%, 100% { transform: none; }
+  12% { transform: rotate(-6deg); }
+  30% { transform: rotate(26deg); }
+  44%, 58% { transform: rotate(-32deg); }
+  70% { transform: rotate(20deg); }
+}
+
+.snowman__tail {
+  transform-origin: 29px 50px;
+  animation: scarf-stream 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes scarf-stream {
+  from { transform: rotate(-5deg); }
+  to { transform: rotate(8deg) scaleX(1.06); }
+}
+
+.snowman__board-base {
+  fill: none;
+  stroke: #1f5fa8; /* the logo's blue */
+  stroke-width: 5.5;
+  stroke-linecap: round;
+}
+
+.snowman__board-stripe {
+  fill: none;
+  stroke: #c5dcef;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+/* His shadow stays on the snow and shrinks while he's in the air */
+.rider__shadow {
+  position: absolute;
+  right: -4%;
+  bottom: -1%;
+  left: -4%;
+  height: 7%;
+  border-radius: 50%;
+  background: var(--ridge-near);
+  opacity: 0.28;
+  animation: rider-shadow var(--loop) linear infinite;
+}
+
+@keyframes rider-shadow {
+  0%, 33% { transform: none; opacity: 0.28; animation-timing-function: ease-out; }
+  50% { transform: scale(0.6); opacity: 0.12; animation-timing-function: ease-in; }
+  65%, 100% { transform: none; opacity: 0.28; }
+}
+
+/* Snow kicked up behind the board; none while he's in the air */
+.rider__spray {
+  position: absolute;
+  bottom: 3%;
+  left: 0;
+  animation: spray-on-snow var(--loop) step-end infinite;
+}
+
+@keyframes spray-on-snow {
+  0% { opacity: 1; }
+  34% { opacity: 0; }
+  65% { opacity: 1; }
+}
+
+.rider__spray i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--slope);
+  animation: spray 0.55s ease-out infinite;
+}
+
+.rider__spray i:nth-child(2) { width: 9px; height: 9px; animation-delay: -0.11s; --up: -34px; --back: -58px; }
+.rider__spray i:nth-child(3) { width: 16px; height: 16px; animation-delay: -0.22s; --up: -14px; --back: -74px; }
+.rider__spray i:nth-child(4) { width: 7px; height: 7px; animation-delay: -0.33s; --up: -46px; --back: -40px; }
+.rider__spray i:nth-child(5) { width: 11px; height: 11px; animation-delay: -0.44s; --up: -26px; --back: -86px; }
+
+@keyframes spray {
+  from { opacity: 0.95; transform: translate(6px, 4px) scale(0.5); }
+  to { opacity: 0; transform: translate(var(--back, -64px), var(--up, -24px)) scale(1.1); }
+}
+
+/* ---------- Rows on their way ---------- */
+.loading-rows__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 49px;
+  border-bottom: 1px solid var(--line);
+}
+
+.loading-rows__row span {
+  width: 34%;
+  height: 0.8em;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+  animation: row-pulse 1.4s ease-in-out infinite alternate;
+}
+
+.loading-rows__row span:last-child { width: 16%; }
+.loading-rows__row:nth-child(odd) span:first-child { width: 26%; }
+
+@keyframes row-pulse {
+  from { opacity: 1; }
+  to { opacity: 0.5; }
+}
+
+/* ---------- Less motion: a still, balanced pose. Hidden tab: everything pauses ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .ride *,
+  .loading-rows__row span {
+    animation: none !important;
+  }
+
+  .rider__spray {
+    display: none;
+  }
+}
+
+:root[data-tab-hidden] .ride * {
+  animation-play-state: paused;
+}

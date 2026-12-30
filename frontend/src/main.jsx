@@ -7,6 +7,7 @@ import './styles/leaflet.css'
 import './styles/tokens.css'
 import './styles/app.css'
 import './styles/effects.css'
+import './styles/loading.css'
 
 import App from './App.jsx'
 import { ErrorBoundary } from './components/ErrorBoundary.jsx'

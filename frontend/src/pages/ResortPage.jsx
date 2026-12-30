@@ -8,7 +8,7 @@ import { ReportNote } from '../components/resort/ReportNote.jsx'
 import { Source } from '../components/resort/Source.jsx'
 import { VisitFacts } from '../components/resort/VisitFacts.jsx'
 import { WeatherFacts } from '../components/resort/WeatherFacts.jsx'
-import { LoadingInline } from '../components/Loading.jsx'
+import { LoadingRows } from '../components/Loading.jsx'
 import { StatusDot, StatusSign } from '../components/Sign.jsx'
 import { SiteLogo } from '../components/SiteLogo.jsx'
 import { SkyHeader } from '../components/SkyHeader.jsx'
@@ -76,12 +76,13 @@ function useLiveConditions(slug, loadResort, loadResorts) {
 // A live part of the page. Until it loads it keeps its space (page.css), so the page
 // doesn't jump; if loading fails it says so. Only the first block (`main`) shows the
 // error and "Try again", so it's said once; `fallback` is a way around it.
-function LiveBlock({ live, error, retry, main = false, fallback, children }) {
+// `size` says how much room to keep, in page.css.
+function LiveBlock({ live, error, retry, main = false, size, rows, fallback, children }) {
   if (live) return children()
   if (!error) {
     return (
-      <div className="page__pending">
-        <LoadingInline />
+      <div className={`page__pending page__pending--${size}`}>
+        <LoadingRows rows={rows} />
       </div>
     )
   }
@@ -136,6 +137,9 @@ export function ResortPage({ facts, nearby, loadResort = fetchResort, loadResort
   // A paused hill's report is always shown as past, however recent it is
   const stale = report && (held || reportIsStale(report))
   const snowfall24h = summary?.snowfall_24h_cm
+  // How much to hold room for under Today: a report, one line saying there isn't one,
+  // or nothing (a hill on hold already has its note)
+  const hasReport = facts.oldReport || (!held && facts.reportCollected !== false)
 
   return (
     <div className={stale ? 'page is-stale' : 'page'}>
@@ -179,6 +183,8 @@ export function ResortPage({ facts, nearby, loadResort = fetchResort, loadResort
             error={error}
             retry={retry}
             main
+            size={hasReport ? 'report' : 'none'}
+            rows={hasReport ? 6 : held ? 0 : 1}
             fallback={<a href={facts.reportUrl}>See {facts.name}’s own snow report</a>}
           >
             {() => (
@@ -248,7 +254,7 @@ export function ResortPage({ facts, nearby, loadResort = fetchResort, loadResort
 
         <section className="page__card page__weather" aria-labelledby="weather-title">
           <h2 id="weather-title">Weather</h2>
-          <LiveBlock live={live} error={error} retry={retry}>
+          <LiveBlock live={live} error={error} retry={retry} size="weather" rows={8}>
             {() => {
               const note = forecastNote(detail.forecast)
               return (

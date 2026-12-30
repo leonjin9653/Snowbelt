@@ -10,7 +10,7 @@ import { ReportNote } from './resort/ReportNote.jsx'
 import { Source } from './resort/Source.jsx'
 import { VisitFacts } from './resort/VisitFacts.jsx'
 import { WeatherFacts } from './resort/WeatherFacts.jsx'
-import { LoadingInline } from './Loading.jsx'
+import { LoadingRows } from './Loading.jsx'
 import { StatusSign } from './Sign.jsx'
 import { SiteLogo } from './SiteLogo.jsx'
 import { SkyHeader } from './SkyHeader.jsx'
@@ -95,7 +95,7 @@ export function ResortPanel({ slug, summary, refreshedAt, distance, route, onClo
       <section className="panel">
         <SkyHeader className="sky--panel">{topRow}</SkyHeader>
         <div className="panel__body">
-          {error ? <ErrorNote onRetry={retry} /> : <LoadingInline />}
+          {error ? <ErrorNote onRetry={retry} /> : <LoadingRows />}
         </div>
       </section>
     )
@@ -143,7 +143,7 @@ export function ResortPanel({ slug, summary, refreshedAt, distance, route, onClo
         ) : error ? (
           <ErrorNote onRetry={retry} />
         ) : (
-          <LoadingInline />
+          <LoadingRows />
         )}
 
         {detail && (

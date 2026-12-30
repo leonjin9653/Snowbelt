@@ -29,6 +29,10 @@ import { useSelectedSlug } from './lib/useSelectedSlug.js'
 const REFRESH_AFTER_MS = 15 * 60 * 1000
 const FOG_LENGTH = '2.2s' // the first-load fog, from data arriving to a clear map
 
+// Dev only: ?loading=hold keeps the loading screen up, to look at it
+const HOLD_LOADING =
+  import.meta.env.DEV && new URLSearchParams(window.location.search).get('loading') === 'hold'
+
 export default function App() {
   const [resorts, setResorts] = useState(null)
   const [error, setError] = useState(null)
@@ -105,15 +109,17 @@ export default function App() {
 
   // Data (or an error) has arrived: lift the fog, or with less motion just show the page
   const ready = Boolean(resorts || error)
-  if (ready && intro === 'loading') setIntro(reduced || error ? 'done' : 'fog')
+  if (ready && intro === 'loading' && !HOLD_LOADING) setIntro(reduced || error ? 'done' : 'fog')
 
   const loadingScreen =
     intro === 'done' ? null : (
-      <FogIntro lifting={intro === 'fog'} length={FOG_LENGTH} onDone={endIntro}>
+      // The key keeps it the same element once the page appears under it, so the ride
+      // carries on into the fog instead of starting over
+      <FogIntro key="intro" lifting={intro === 'fog'} length={FOG_LENGTH} onDone={endIntro}>
         <LoadingScreen />
       </FogIntro>
     )
-  if (!ready) return loadingScreen
+  if (!ready) return <div className="app">{loadingScreen}</div>
 
   // Sources: under the page on desktop, at the end of the sheet on phones
   // Closing it is remembered; the credits stay in the map's corner and each resort's panel

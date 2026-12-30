@@ -214,9 +214,24 @@ body {
   margin: 0 0 var(--space-3);
 }
 
-/* Live parts keep roughly their final height while they load */
-.page__pending {
-  min-height: 14rem;
+/* Live parts keep their final height while they load, so nothing below them jumps.
+   Measured from the loaded pages: phones first, where long lines wrap more. */
+.page__pending--report {
+  min-height: 383px;
+}
+
+.page__pending--weather {
+  min-height: 651px;
+}
+
+@media (min-width: 900px) {
+  .page__pending--report {
+    min-height: 362px;
+  }
+
+  .page__pending--weather {
+    min-height: 545px;
+  }
 }
 
 .error-note__fallback {
