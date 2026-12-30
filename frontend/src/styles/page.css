@@ -502,21 +502,36 @@ body {
   padding: var(--space-6) var(--space-6) 0;
 }
 
+/* Every row has the same shape, whatever its length: the name, its place underneath,
+   both from the left edge. Wider screens put the rows in 2, then 3 columns. */
 .page-index ul {
-  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  column-gap: var(--space-6);
+  margin: 0 0 var(--space-6);
   padding: 0;
   list-style: none;
 }
 
 .page-index li {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-1) var(--space-3);
+  position: relative;
   padding: var(--space-3) 0;
   border-bottom: 1px solid var(--line);
 }
 
-.page-index a {
+.page-index li a {
   font-weight: 600;
+}
+
+/* Stretches the link over its row, so tapping the place works too */
+.page-index li a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.page-index li .muted {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--size-small);
 }
