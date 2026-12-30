@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Circle, Pane, Polyline } from 'react-leaflet'
+import { ROUTE_CREDIT } from '../lib/mapTiles.js'
 import { useReducedMotion } from '../lib/useReducedMotion.js'
 import { useTheme } from '../lib/useTheme.js'
 
@@ -30,6 +31,8 @@ export function RouteLayer({ origin, route }) {
         radius={ABOUT_HERE_M}
         pathOptions={{ color: colours.line, weight: 1.5, dashArray: '4 4', fillColor: colours.line, fillOpacity: 0.14 }}
         interactive={false}
+        // Added to the map's credit line while location is on (drive times need it too)
+        attribution={ROUTE_CREDIT}
       />
       {route && (
         <>

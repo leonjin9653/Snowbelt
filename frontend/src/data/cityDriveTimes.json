@@ -1,0 +1,376 @@
+{
+ "readOn": "2026-12-29",
+ "cities": [
+  {
+   "name": "Toronto",
+   "resorts": {
+    "batawa": {
+     "minutes": 116,
+     "km": 172.7
+    },
+    "blue-mountain": {
+     "minutes": 140,
+     "km": 171.5
+    },
+    "boler": {
+     "minutes": 136,
+     "km": 204.3
+    },
+    "brimacombe": {
+     "minutes": 67,
+     "km": 94.4
+    },
+    "chicopee": {
+     "minutes": 75,
+     "km": 105.2
+    },
+    "dagmar": {
+     "minutes": 50,
+     "km": 64.1
+    },
+    "glen-eden": {
+     "minutes": 50,
+     "km": 62
+    },
+    "horseshoe": {
+     "minutes": 90,
+     "km": 133.3
+    },
+    "lakeridge": {
+     "minutes": 51,
+     "km": 65.6
+    },
+    "moonstone": {
+     "minutes": 94,
+     "km": 143.7
+    },
+    "sir-sams": {
+     "minutes": 207,
+     "km": 268.1
+    },
+    "snow-valley": {
+     "minutes": 85,
+     "km": 117.9
+    }
+   }
+  },
+  {
+   "name": "Mississauga",
+   "resorts": {
+    "batawa": {
+     "minutes": 127,
+     "km": 193.7
+    },
+    "blue-mountain": {
+     "minutes": 131,
+     "km": 133.1
+    },
+    "boler": {
+     "minutes": 119,
+     "km": 181.4
+    },
+    "brimacombe": {
+     "minutes": 78,
+     "km": 115.5
+    },
+    "chicopee": {
+     "minutes": 58,
+     "km": 82.3
+    },
+    "dagmar": {
+     "minutes": 61,
+     "km": 84.4
+    },
+    "glen-eden": {
+     "minutes": 34,
+     "km": 39.1
+    },
+    "horseshoe": {
+     "minutes": 82,
+     "km": 124.5
+    },
+    "lakeridge": {
+     "minutes": 62,
+     "km": 85.9
+    },
+    "moonstone": {
+     "minutes": 86,
+     "km": 134.9
+    },
+    "sir-sams": {
+     "minutes": 199,
+     "km": 259.3
+    },
+    "snow-valley": {
+     "minutes": 77,
+     "km": 109.1
+    }
+   }
+  },
+  {
+   "name": "Hamilton",
+   "resorts": {
+    "batawa": {
+     "minutes": 158,
+     "km": 237.7
+    },
+    "blue-mountain": {
+     "minutes": 162,
+     "km": 177.9
+    },
+    "boler": {
+     "minutes": 97,
+     "km": 138.2
+    },
+    "brimacombe": {
+     "minutes": 109,
+     "km": 159.5
+    },
+    "chicopee": {
+     "minutes": 68,
+     "km": 62.3
+    },
+    "dagmar": {
+     "minutes": 92,
+     "km": 128.4
+    },
+    "glen-eden": {
+     "minutes": 41,
+     "km": 40.1
+    },
+    "horseshoe": {
+     "minutes": 113,
+     "km": 168.5
+    },
+    "lakeridge": {
+     "minutes": 92,
+     "km": 129.9
+    },
+    "moonstone": {
+     "minutes": 117,
+     "km": 179
+    },
+    "sir-sams": {
+     "minutes": 230,
+     "km": 303.4
+    },
+    "snow-valley": {
+     "minutes": 108,
+     "km": 153.1
+    }
+   }
+  },
+  {
+   "name": "Kitchener-Waterloo",
+   "resorts": {
+    "batawa": {
+     "minutes": 175,
+     "km": 269.8
+    },
+    "blue-mountain": {
+     "minutes": 155,
+     "km": 153.1
+    },
+    "boler": {
+     "minutes": 91,
+     "km": 124.7
+    },
+    "brimacombe": {
+     "minutes": 126,
+     "km": 191.5
+    },
+    "chicopee": {
+     "minutes": 19,
+     "km": 14.7
+    },
+    "dagmar": {
+     "minutes": 109,
+     "km": 157.1
+    },
+    "glen-eden": {
+     "minutes": 52,
+     "km": 65.5
+    },
+    "horseshoe": {
+     "minutes": 130,
+     "km": 196.9
+    },
+    "lakeridge": {
+     "minutes": 110,
+     "km": 158.6
+    },
+    "moonstone": {
+     "minutes": 134,
+     "km": 207.4
+    },
+    "sir-sams": {
+     "minutes": 248,
+     "km": 331.8
+    },
+    "snow-valley": {
+     "minutes": 125,
+     "km": 181.6
+    }
+   }
+  },
+  {
+   "name": "London",
+   "resorts": {
+    "batawa": {
+     "minutes": 226,
+     "km": 352
+    },
+    "blue-mountain": {
+     "minutes": 223,
+     "km": 251.4
+    },
+    "boler": {
+     "minutes": 16,
+     "km": 9.8
+    },
+    "brimacombe": {
+     "minutes": 177,
+     "km": 273.8
+    },
+    "chicopee": {
+     "minutes": 79,
+     "km": 105
+    },
+    "dagmar": {
+     "minutes": 160,
+     "km": 239.4
+    },
+    "glen-eden": {
+     "minutes": 102,
+     "km": 147.8
+    },
+    "horseshoe": {
+     "minutes": 181,
+     "km": 279.2
+    },
+    "lakeridge": {
+     "minutes": 161,
+     "km": 240.8
+    },
+    "moonstone": {
+     "minutes": 185,
+     "km": 289.7
+    },
+    "sir-sams": {
+     "minutes": 298,
+     "km": 414.1
+    },
+    "snow-valley": {
+     "minutes": 176,
+     "km": 263.8
+    }
+   }
+  },
+  {
+   "name": "Barrie",
+   "resorts": {
+    "batawa": {
+     "minutes": 162,
+     "km": 252.2
+    },
+    "blue-mountain": {
+     "minutes": 72,
+     "km": 64.9
+    },
+    "boler": {
+     "minutes": 171,
+     "km": 264.8
+    },
+    "brimacombe": {
+     "minutes": 104,
+     "km": 160
+    },
+    "chicopee": {
+     "minutes": 110,
+     "km": 165.7
+    },
+    "dagmar": {
+     "minutes": 86,
+     "km": 128
+    },
+    "glen-eden": {
+     "minutes": 86,
+     "km": 122.5
+    },
+    "horseshoe": {
+     "minutes": 22,
+     "km": 25.7
+    },
+    "lakeridge": {
+     "minutes": 87,
+     "km": 129.4
+    },
+    "moonstone": {
+     "minutes": 26,
+     "km": 36.2
+    },
+    "sir-sams": {
+     "minutes": 139,
+     "km": 160.6
+    },
+    "snow-valley": {
+     "minutes": 16,
+     "km": 11.3
+    }
+   }
+  },
+  {
+   "name": "Oshawa",
+   "resorts": {
+    "batawa": {
+     "minutes": 81,
+     "km": 116.9
+    },
+    "blue-mountain": {
+     "minutes": 158,
+     "km": 202.5
+    },
+    "boler": {
+     "minutes": 163,
+     "km": 250.3
+    },
+    "brimacombe": {
+     "minutes": 32,
+     "km": 33
+    },
+    "chicopee": {
+     "minutes": 102,
+     "km": 151.2
+    },
+    "dagmar": {
+     "minutes": 29,
+     "km": 32.2
+    },
+    "glen-eden": {
+     "minutes": 78,
+     "km": 108
+    },
+    "horseshoe": {
+     "minutes": 108,
+     "km": 164.3
+    },
+    "lakeridge": {
+     "minutes": 30,
+     "km": 33.7
+    },
+    "moonstone": {
+     "minutes": 112,
+     "km": 174.8
+    },
+    "sir-sams": {
+     "minutes": 178,
+     "km": 178
+    },
+    "snow-valley": {
+     "minutes": 103,
+     "km": 148.9
+    }
+   }
+  }
+ ]
+}

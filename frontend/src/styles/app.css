@@ -757,6 +757,11 @@ a:hover {
   color: var(--muted);
 }
 
+/* On phones it's at the top: wrap beside the zoom buttons, not over them */
+.leaflet-top .leaflet-control-attribution {
+  max-width: calc(100vw - 56px);
+}
+
 .leaflet-control-attribution a {
   color: var(--ink);
 }

@@ -6,23 +6,12 @@ import { estimateNoteWidth, estimateSignWidth, placeLabels } from '../lib/mapLab
 import { useReducedMotion } from '../lib/useReducedMotion.js'
 import { useTheme } from '../lib/useTheme.js'
 import { mapSnow } from '../lib/mapSnow.js'
+import { TILE_CREDIT, TILES } from '../lib/mapTiles.js'
 import { MapTintFilter } from './MapTint.jsx'
 import { MapWeather, PinGlows } from './MapWeather.jsx'
 import { RouteLayer } from './RouteLayer.jsx'
 
-// CARTO's Positron tiles (light_all), recoloured to our day or night palette by
-// MapTint.jsx (D23). Since Sept 2026 they need a free key
-// (carto.com/basemaps/apikey). The key is public by design (every tile URL carries it);
-// restrict it to our domain in CARTO's dashboard. Without a key the tiles show an
-// "API KEY REQUIRED" watermark.
-const CARTO_KEY = import.meta.env.VITE_CARTO_KEY ?? ''
-const TILES = `https://{s}.basemaps.cartocdn.com/rastertiles/light_all/{z}/{x}/{y}.png?key=${encodeURIComponent(CARTO_KEY)}`
-const ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, ' +
-  '&copy; <a href="https://carto.com/attribution/">CARTO</a>, ' +
-  'weather <a href="https://open-meteo.com/">Open-Meteo</a>'
-
-if (!CARTO_KEY) console.warn('VITE_CARTO_KEY is not set, so map tiles will be watermarked.')
+const ATTRIBUTION = `${TILE_CREDIT}, weather <a href="https://open-meteo.com/">Open-Meteo</a>`
 
 function escapeHtml(text) {
   const span = document.createElement('span')

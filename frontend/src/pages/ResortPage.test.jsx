@@ -37,6 +37,15 @@ describe('a built resort page', () => {
     }
   })
 
+  it('has drive times from the cities within 2.5 h, credited, with no map yet', () => {
+    expect(text(html)).toMatch(/Mississauga\s+35 min\s+39 km/)
+    expect(text(html)).toContain('openrouteservice')
+    expect(html).toContain('href="https://creativecommons.org/licenses/by-sa/4.0/"')
+    expect(html).not.toContain('there__map')
+    // 3 h 27 min from Toronto: not a day trip
+    expect(text(renderResort('sir-sams'))).not.toContain('Toronto')
+  })
+
   it('puts the description under its own heading, not under Today', () => {
     expect(text(html)).toContain('About Glen Eden')
     expect(html.indexOf('page__description')).toBeGreaterThan(html.indexOf('nearby-title'))

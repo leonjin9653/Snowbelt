@@ -111,8 +111,13 @@ Leon's own review of each hill comes later, and there's no placeholder for it.
 3. **Hours and good to know:** Claude drafts the facts with sources, Leon checks them all, the panel reads the file, and D5 is updated.
    - **Drafted Dec 29** for the 10 hills not on hold. Usual hours were clear for Chicopee, Glen Eden, Lakeridge, Sir Sam's and Snow Valley. The others link to their hours page.
    - **Revisit in early January:** Moonstone and Dagmar (only holiday hours were posted), Batawa and Brimacombe (not open yet), Boler (its hours page looks like last season's).
-4. **Getting there:** check the ORS terms first. `scripts/city-drive-times.py` is run by Leon, by hand. The swap to the visitor's own time doesn't make the page jump, and screen readers are told (`aria-live`).
+4. **Getting there:** check the ORS terms first. A script saves the city drive times, run by hand. The swap to the visitor's own time doesn't make the page jump, and screen readers are told (`aria-live`).
    - **Minimap (Leon, Dec 29):** once the visitor turns on their location, a small map shows their road route to the hill, like the main map's route (D25). Plan it at step 4. The pages don't load Leaflet today, so the likely shape is to load it only after "Use my location" is pressed, keeping the page fast for everyone else.
+   - **Built Dec 29**, in `components/resort/GettingThere.jsx`:
+     - **ORS terms** (account.heigit.org/info/tos, read Dec 29): results are CC BY-SA 4.0, with credit required. Nothing forbids saving them. The credit is under the drive times, and on the main map's credit line while location is on.
+     - **City times:** `frontend/scripts/city-drive-times.mjs` asks snowbelt's own `/drive-times`, so it needs no ORS key, and saves `src/data/cityDriveTimes.json`. Rerun it when a hill is added or moved.
+     - **Minimap:** still (no drag or zoom), and Leaflet loads only once there's a route to draw.
+     - **Directions link:** finds the hill by name, not by its pin, which can sit on the slopes. All 12 were opened on Dec 29 and led to the right hill.
 5. **History:**
    - `GET /resorts/{slug}/history`: one row per Toronto day (last status, base, runs, lifts, snowfall total, partial flag), plus the last 48 h of hourly observations
    - read-only SQL that Claude writes and explains

@@ -16,6 +16,8 @@ export class ErrorBoundary extends Component {
 
   render() {
     if (!this.state.crashed) return this.props.children
+    // A small part of a page can give its own fallback (null shows nothing)
+    if (this.props.fallback !== undefined) return this.props.fallback
     return (
       <div className="crash error-note" role="alert">
         <p>Something went wrong showing conditions. Reload the page to try again.</p>

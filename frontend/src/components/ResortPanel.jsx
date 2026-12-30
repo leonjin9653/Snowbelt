@@ -127,7 +127,7 @@ export function ResortPanel({ slug, summary, refreshedAt, distance, route, onClo
             <a href={`/resorts/${slug}`}>
               Full page<span className="visually-hidden"> for {resort.name}</span>
             </a>
-            : hour-by-hour forecast and nearby hills
+            : hour-by-hour forecast, nearby hills and drive times
           </p>
         )}
         <ReportNote note={facts?.reportNote} reportUrl={facts?.reportUrl} />

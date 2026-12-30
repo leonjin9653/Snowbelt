@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchResort, fetchResorts } from '../api.js'
 import { ErrorNote } from '../components/resort/ErrorNote.jsx'
+import { GettingThere } from '../components/resort/GettingThere.jsx'
 import { HourlyForecast } from '../components/resort/HourlyForecast.jsx'
 import { ReportFacts } from '../components/resort/ReportFacts.jsx'
 import { ReportNote } from '../components/resort/ReportNote.jsx'
@@ -121,7 +122,8 @@ function NearbyHill({ hill, summary }) {
 
 // One hill's page at /resorts/<slug>. `facts` and `nearby` are built into the page;
 // the rest loads in the browser. The two loaders can be swapped in tests.
-// Blocks: Today, then the side block (nearby hills, hours, about, links), then Weather. On
+// Blocks: Today, then the side block (nearby hills, getting
+// there, hours, about, links), then Weather. On
 // phones they stack in that order, so nearby hills come before the long forecast;
 // from 900 px the side block moves to its own column, and Today and Weather join
 // into one block on the left (page.css).
@@ -198,6 +200,11 @@ export function ResortPage({ facts, nearby, loadResort = fetchResort, loadResort
               ))}
             </ul>
             <p className="muted nearby__note">{`Straight-line distances from ${facts.name}.`}</p>
+          </section>
+
+          <section aria-labelledby="there-title">
+            <h2 id="there-title">Getting there</h2>
+            <GettingThere facts={facts} status={status} />
           </section>
 
           <section aria-labelledby="visit-title">

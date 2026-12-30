@@ -334,6 +334,92 @@ body {
   padding: var(--space-2) 0;
 }
 
+/* ---------- Getting there ---------- */
+.there__locate {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-6);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--panel);
+  font: 500 var(--size-body) / 1.2 var(--font);
+  cursor: pointer;
+}
+
+.there__locate[aria-disabled='true'] {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.there p {
+  margin: var(--space-2) 0 0;
+}
+
+.there__message,
+.there__note {
+  color: var(--muted);
+  font-size: var(--size-small);
+}
+
+.there__cities {
+  width: 100%;
+  margin-top: var(--space-3);
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.there__cities th,
+.there__cities td {
+  padding: var(--space-2) var(--space-2) var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.there__cities thead th {
+  color: var(--muted);
+  font: 500 var(--size-small) / 1.2 var(--font);
+}
+
+.there__cities tbody th {
+  font-weight: 500;
+}
+
+.there__cities tbody td {
+  white-space: nowrap;
+}
+
+.there__cities :is(th, td):last-child {
+  padding-right: 0;
+  text-align: right;
+}
+
+/* Its size is set before the map arrives, so nothing below it moves */
+.there__map {
+  height: 18rem;
+  margin-top: var(--space-3);
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--map-land);
+  isolation: isolate; /* keeps Leaflet's high z-indexes inside */
+}
+
+/* Leaflet's own stylesheet arrives with the map, after ours, so these need to be more
+   specific than its rules to keep the palette (night above all) */
+.there__map .leaflet-container {
+  background: var(--map-land);
+  font-family: var(--font);
+}
+
+.there__map .leaflet-container .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--panel) 85%, transparent);
+  color: var(--muted);
+  font-size: 0.6875rem;
+}
+
+.there__map .leaflet-control-attribution a {
+  color: var(--ink);
+}
+
 /* ---------- Footer ---------- */
 .page__footer {
   margin-top: 48px;

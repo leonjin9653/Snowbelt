@@ -121,6 +121,10 @@ Straight-line distance is free and instant. Driving time needs a routing service
 - The location is **rounded to about 1 km** (2 decimal places), in the browser and again on the server, before ORS sees it. Drive times stay within a minute or two, and it pins down a neighbourhood, not a house. Rounded locations also let the CDN reuse one answer for everyone in the same square.
 - The location isn't stored. The page says so.
 
+**Added Dec 29 (resort pages, step 4):**
+- Each resort page has saved drive times from seven city centres (only those within 2.5 h, rounded to 5 minutes). ORS licenses its results CC BY-SA 4.0 and requires credit, so saving and publishing them is allowed.
+- The credit "© openrouteservice by HeiGIT" now shows wherever a drive time or route does. It was missing from the map until now.
+
 ---
 
 ## Needed by Phase 8 (busyness)
