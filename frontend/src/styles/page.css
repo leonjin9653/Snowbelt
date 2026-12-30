@@ -439,38 +439,14 @@ body {
   isolation: isolate; /* keeps Leaflet's high z-indexes inside */
 }
 
-/* Leaflet's own stylesheet arrives with the map, after ours, so these need to be more
-   specific than its rules to keep the palette (night above all) */
-.there__map .leaflet-container {
-  background: var(--map-land);
-  font-family: var(--font);
-}
-
-.there__map .leaflet-container .leaflet-control-attribution {
-  background: color-mix(in srgb, var(--panel) 85%, transparent);
-  color: var(--muted);
+.there__map .leaflet-control-attribution {
   font-size: 0.6875rem;
 }
 
-.there__map .leaflet-control-attribution a {
-  color: var(--ink);
-}
-
-.there__map .leaflet-container .leaflet-bar a {
+.there__map .leaflet-bar a {
   width: 40px;
   height: 40px;
-  border-bottom-color: var(--line);
-  background: var(--panel);
-  color: var(--ink);
   line-height: 40px;
-}
-
-.there__map .leaflet-container .leaflet-bar a:hover {
-  background: var(--hover);
-}
-
-.there__map .leaflet-container .leaflet-bar a.leaflet-disabled {
-  color: var(--muted);
 }
 
 /* Touch screens only: one finger scrolls the page, two move the map (TripMap.jsx) */

@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 
 // Fonts are bundled with the app (no request to Google)
 import '@fontsource-variable/jost'
-import 'leaflet/dist/leaflet.css'
+import './styles/leaflet.css'
 import './styles/tokens.css'
 import './styles/app.css'
 import './styles/effects.css'

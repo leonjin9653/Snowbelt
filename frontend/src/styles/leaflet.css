@@ -1,0 +1,3 @@
+/* Leaflet's own styles, in a cascade layer: anything outside a layer beats it, so our
+   palette wins whichever stylesheet the browser happens to load last. */
+@import 'leaflet/dist/leaflet.css' layer(leaflet);

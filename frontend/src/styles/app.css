@@ -719,18 +719,6 @@ a:hover {
   height: 100%;
 }
 
-/* The SVG holding the filter takes no space */
-.map-tint-defs {
-  position: absolute;
-  width: 0;
-  height: 0;
-}
-
-/* The colour map filter (MapTint.jsx) */
-.map-frame .leaflet-tile-pane {
-  filter: url(#map-tint);
-}
-
 /* Leaflet's zoom buttons and credit line, in the palette for both themes */
 .leaflet-container {
   font-family: var(--font);
@@ -1096,17 +1084,11 @@ a:hover {
   color: var(--ink);
   font-size: var(--size-small);
   line-height: 1.35;
-  animation: note-fade 6s ease both;
+  animation: note-in 0.3s ease both;
 }
 
-.locate-control__note.is-lingering {
-  animation: none;
-}
-
-@keyframes note-fade {
-  0% { opacity: 0; transform: translateX(-6px); }
-  6%, 85% { opacity: 1; transform: none; }
-  100% { opacity: 0; visibility: hidden; }
+@keyframes note-in {
+  from { opacity: 0; transform: translateX(-6px); }
 }
 
 /* ---------- The location snowman (LocationSnowman.jsx) ---------- */

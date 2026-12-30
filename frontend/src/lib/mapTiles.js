@@ -1,6 +1,6 @@
 // The map tiles, shared by the main map and the resort pages' small map.
 // CARTO's Positron tiles (light_all), recoloured to our day or night palette by
-// MapTint.jsx (D23). Since Sept 2026 they need a free key
+// TintedTiles.jsx (D23). Since Sept 2026 they need a free key
 // (carto.com/basemaps/apikey). The key is public by design (every tile URL carries it);
 // restrict it to our domain in CARTO's dashboard. Without a key the tiles show an
 // "API KEY REQUIRED" watermark.

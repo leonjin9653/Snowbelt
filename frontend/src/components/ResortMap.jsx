@@ -1,15 +1,14 @@
 import L from 'leaflet'
 import { useEffect, useMemo, useState } from 'react'
-import { AttributionControl, MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet'
+import { AttributionControl, MapContainer, Marker, useMap, useMapEvents } from 'react-leaflet'
 import { statusOf } from '../lib/format.js'
 import { estimateNoteWidth, estimateSignWidth, placeLabels } from '../lib/mapLabels.js'
 import { useReducedMotion } from '../lib/useReducedMotion.js'
-import { useTheme } from '../lib/useTheme.js'
 import { mapSnow } from '../lib/mapSnow.js'
-import { TILE_CREDIT, TILES } from '../lib/mapTiles.js'
-import { MapTintFilter } from './MapTint.jsx'
+import { TILE_CREDIT } from '../lib/mapTiles.js'
 import { MapWeather, PinGlows } from './MapWeather.jsx'
 import { RouteLayer } from './RouteLayer.jsx'
+import { TintedTiles } from './TintedTiles.jsx'
 
 const ATTRIBUTION = `${TILE_CREDIT}, weather <a href="https://open-meteo.com/">Open-Meteo</a>`
 
@@ -187,11 +186,9 @@ export function ResortMap({ resorts, selectedSlug, onSelect, phone = false, orig
     [resorts],
   )
   const selected = resorts.find((r) => r.slug === selectedSlug)
-  const theme = useTheme()
 
   return (
     <div className="map-frame">
-      <MapTintFilter key={theme} />
       <MapContainer
         className="map"
         {...view}
@@ -211,7 +208,7 @@ export function ResortMap({ resorts, selectedSlug, onSelect, phone = false, orig
         {/* On phones the sheet covers the bottom, so the credits go top right */}
         <AttributionControl key={phone ? 'top' : 'bottom'} position={phone ? 'topright' : 'bottomright'} />
         <KeepSize />
-        <TileLayer url={TILES} attribution={ATTRIBUTION} subdomains="abcd" />
+        <TintedTiles credit={ATTRIBUTION} />
         <RouteLayer origin={origin} route={route?.slug === selectedSlug ? route : null} />
         <PinGlows resorts={resorts} />
         <MapWeather intensity={mapSnow(selected)} resorts={resorts} />
