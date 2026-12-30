@@ -19,12 +19,15 @@ import { ResortPage } from './ResortPage.jsx'
 startThemeClock()
 
 // The build puts {page, slug, nearby} in a JSON script tag. In development there's
-// no built HTML, so /resort.html?resort=<slug> draws the page from scratch instead.
+// no built HTML, so the page is drawn from scratch for /resorts/<slug> (or
+// /resort.html?resort=<slug>), and /resorts gets the list.
 function readPageData() {
   try {
     return { built: true, ...JSON.parse(document.getElementById('page-data').textContent) }
   } catch {
-    const slug = new URLSearchParams(location.search).get('resort')
+    const slug =
+      location.pathname.match(/^\/resorts\/([a-z-]+)/)?.[1] ??
+      new URLSearchParams(location.search).get('resort')
     const facts = factsFor(slug)
     if (!facts) return { built: false, page: 'index' }
     return { built: false, page: 'resort', slug, nearby: nearestHills(facts, RESORT_FACTS) }

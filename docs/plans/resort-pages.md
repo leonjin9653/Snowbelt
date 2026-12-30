@@ -16,7 +16,16 @@ Leon's answers (Dec 29):
 - **What the page adds beyond the panel:** a season-so-far chart, an open-day record, an hour-by-hour forecast with a facts-only note, a side-by-side comparison of nearby hills, "what changed since yesterday", and a surface guess (freeze-thaw).
 - **The forecast note states facts only**, such as "8 cm expected overnight, then clearing". It never says "best", because ranking is Leon's to write.
 
-**Timing:** after Blue Mountain (see the order above). One branch per step. Check the current branch before each commit.
+**Timing:** started Dec 29 (Blue Mountain is blocked, D10). One branch per step. Check the current branch before each commit.
+
+**Leon's answers for step 1 (Dec 29):**
+- **Desktop:** two columns, each its own block (Today and Weather left; Nearby hills and Official links right). One column on phones.
+- **Header:** the sky with the aurora (Leon asked for it back after the first look).
+- **Hour by hour:** one fold-out per day.
+- **Descriptions:** Claude drafts 1–2 factual sentences per hill with sources in `resortFacts.js`; Leon checks them. Blue Mountain and Horseshoe get only their area line (D10, D27). Sir Sam's has none until a source is found.
+- **Trail map and webcam links:** step 3, with the facts.
+- **Held hills:** a neutral note on their page and the map panel, linking to the resort's report.
+- **The forecast note** is in step 1.
 
 ## How the pages work
 - **The template:** `frontend/resort.html` is a second Vite entry. It gets its own small bundle with no Leaflet. The `themeBeforePaint` plugin in `vite.config.js` already runs on every HTML entry, so the day and night themes work with no flash.
@@ -77,7 +86,7 @@ Leon's own review of each hill comes later, and there's no placeholder for it.
   - "© OpenStreetMap contributors" beside drive times and routes
   - OpenRouteService credit
 - **Saved city drive times:** read the ORS terms before step 4, and ask Leon if they're unclear.
-- **Resort website terms:** Leon reads each one before launch (launch gate).
+- **Resort website terms:** ✅ Leon read them all on Dec 29. Each allows this use or has no policy on it, except Blue Mountain (D10) and Horseshoe (D27).
 - **Google:**
   - `noindex` and out of the sitemap until a hill's section 5 is checked
   - breadcrumb structured data only
@@ -93,6 +102,7 @@ Leon's own review of each hill comes later, and there's no placeholder for it.
 2. **Being found:** titles, descriptions, canonical links, link previews, `sitemap.xml`, `public/robots.txt`, `404.html`, breadcrumb JSON-LD, `noindex` until checked.
 3. **Hours and good to know:** Claude drafts the facts with sources, Leon checks them all, the panel reads the file, and D5 is updated.
 4. **Getting there:** check the ORS terms first. `scripts/city-drive-times.py` is run by Leon, by hand. The swap to the visitor's own time doesn't make the page jump, and screen readers are told (`aria-live`).
+   - **Minimap (Leon, Dec 29):** once the visitor turns on their location, a small map shows their road route to the hill, like the main map's route (D25). Plan it at step 4. The pages don't load Leaflet today, so the likely shape is to load it only after "Use my location" is pressed, keeping the page fast for everyone else.
 5. **History:**
    - `GET /resorts/{slug}/history`: one row per Toronto day (last status, base, runs, lifts, snowfall total, partial flag), plus the last 48 h of hourly observations
    - read-only SQL that Claude writes and explains

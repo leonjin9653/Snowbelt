@@ -7,7 +7,7 @@ export function ResortIndex({ resorts }) {
   const sorted = [...resorts].sort((a, b) => a.name.localeCompare(b.name))
   return (
     <div className="page">
-      <SkyHeader className="sky--page" aurora={false}>
+      <SkyHeader className="sky--page">
         <div className="sky__top">
           <SiteLogo />
           <ThemeSwitch />

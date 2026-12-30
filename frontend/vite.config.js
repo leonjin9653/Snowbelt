@@ -30,9 +30,30 @@ document.querySelector('meta[name="theme-color"]').setAttribute('content', color
   }
 }
 
+// Dev only: the built site serves /resorts and /resorts/<slug> (scripts/build-pages.mjs),
+// but the dev server has no built pages, so it would show the map there. This sends
+// those addresses to the page template instead, so the map's links work in dev too.
+function resortPagesInDev() {
+  return {
+    name: 'resort-pages-in-dev',
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        const match = req.url.match(/^\/resorts(?:\/([a-z-]+))?\/?(?:\?(.*))?$/)
+        if (match) {
+          const params = new URLSearchParams(match[2] ?? '')
+          if (match[1]) params.set('resort', match[1])
+          const query = params.toString()
+          req.url = `/resort.html${query ? `?${query}` : ''}`
+        }
+        next()
+      })
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), themeBeforePaint()],
+  plugins: [react(), themeBeforePaint(), resortPagesInDev()],
   // Two pages: the map (index.html) and the template every resort page is built
   // from (resort.html, filled in by scripts/build-pages.mjs). Each gets its own bundle,
   // so the resort pages never load Leaflet.

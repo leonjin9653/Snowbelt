@@ -6,6 +6,7 @@
 
   /* Panel, sheet and text */
   --panel: #f7f6fd;
+  --card: #ffffff;           /* blocks on the resort pages */
   --ink: #1d2752;            /* main text, resort name, focus ring */
   --muted: #525d88;          /* secondary text */
   --line: #dcdff2;           /* dividers */
@@ -86,6 +87,7 @@
   color-scheme: dark;
 
   --panel: #171d42;
+  --card: #1d2450;
   --ink: #f3f1fc;
   --muted: #b5bbde;
   --line: #2b3365;

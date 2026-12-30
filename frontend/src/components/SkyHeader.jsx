@@ -8,12 +8,11 @@ import { Aurora } from './Aurora.jsx'
 // A snowbank along the bottom covers the trees' feet and marks where the sky ends.
 // It stretches to any height; the content keeps clear of the lowest part, where the
 // night text colour has too little contrast.
-// The resort pages leave the aurora out (aurora={false}), so they open fast.
-export function SkyHeader({ className = '', aurora = true, children }) {
+export function SkyHeader({ className = '', children }) {
   return (
     <header className={`sky ${className}`}>
       <div className="sky__art" aria-hidden="true" dangerouslySetInnerHTML={{ __html: skyArt }} />
-      {aurora && <Aurora className="sky__aurora" />}
+      <Aurora className="sky__aurora" />
       <div className="sky__bank" aria-hidden="true" dangerouslySetInnerHTML={{ __html: bankArt }} />
       <div className="sky__content">{children}</div>
     </header>

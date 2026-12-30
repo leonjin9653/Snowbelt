@@ -168,7 +168,7 @@ Blue Mountain's report is loaded from a third-party JSON feed (MTNPowder) using 
 - **Decision:** don't collect Blue Mountain's report, by the feed or by any other automated means. The headless-browser option above is ruled out by the same sentence.
 - **Why:** reading the feed from its own domain might dodge the wording, but not its intent, and the project shouldn't rely on that.
 - **What was done:** the adapter was built and merged on Dec 29 (`b4fab7a`), then reverted (`9bbb48c`) before any scheduled scrape ran it. The work stays in git history.
-- **On the map:** Blue Mountain stays, shown as "not reported", with a link to the resort's own report.
+- **On the map:** Blue Mountain stays, shown as "not reported", with a link to the resort's own report. Its panel and resort page say "snowbelt doesn’t show Blue Mountain’s snow report", linked to their report, and its page has only an area line, no description.
 - **Next step:** Leon asks Blue Mountain for written permission. If they say yes, revert the revert (`git revert 9bbb48c`), check the feed still works, and record the permission here.
 
 ### D9. Webcam terms of use 🟡
@@ -376,7 +376,7 @@ A one-request-per-page check on Dec 29 showed the October audit was out of date:
 
 - **What:** Leon read Horseshoe's terms of use. They allow use of the site for personal, non-commercial purposes. snowbelt is non-commercial, but showing the report publicly to other people goes beyond personal use.
 - **Decision (Leon):** stop scraping Horseshoe and email them for permission, together with the Blue Mountain request (D10). Horseshoe is taken out of `ADAPTERS` in `run_scrape.py`. Its adapter, fixtures and tests stay in the repo, so adding it back is one line. A test checks that neither hill is in the scrape list.
-- **On the map:** Horseshoe stays, with a link to its own report. Its reports collected until Dec 29 stay in the database and stay on the map (Leon). After two days the panel marks them "Report out of date", with their date.
+- **On the map:** Horseshoe stays, with a link to its own report. Its panel and resort page say "snowbelt has paused Horseshoe’s snow report", linked to their site, and its page has only an area line, no description. Its reports collected until Dec 29 stay in the database and stay on the map (Leon). After two days the panel marks them "Report out of date", with their date.
 - **Next step:** if Horseshoe says yes in writing, add it back to `ADAPTERS` and note the permission here.
 
 **Why:** the same reasoning as D10. When a resort's terms limit how its information can be used, snowbelt asks first instead of relying on a loose reading.

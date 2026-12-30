@@ -72,7 +72,10 @@ Hills are open, so scheduled collection moves up from the last phase to this wee
 ## Week 3: Finish, deploy, ship (Jan 5 – Jan 11)
 
 - [x] Sidebar with conditions, weather, "last updated" and closed / no-report states (in slice 1, D19)
-- [ ] Resort pages at `/resorts/<slug>` (second to cut): React Router, pre-rendered at build time, `sitemap.xml` (D19), in the design-v2 look. Claude compares the pre-render tools first; Leon picks the tool and where the build gets the resort facts
+- [ ] Resort pages at `/resorts/<slug>` (second to cut), built by a script after `vite build` with the facts in `frontend/src/data/resortFacts.js` (plan: `docs/plans/resort-pages.md`)
+  - [x] Step 1: pages with live data, `/resorts` list, links from the map (Dec 29)
+  - [ ] Step 2: being found · Step 3: hours and good to know · Step 4: getting there (with the minimap) · Step 5: season so far · Step 6: record it
+- [x] Resort terms read (Leon, Dec 29): allowed or silent, except Blue Mountain (D10) and Horseshoe (D27)
 - [ ] Design follow-ups: whatever the design session deferred, plus an Impeccable audit of the live site
 - [x] Production CARTO key, restricted to snowbeltski.com, www and snowbelt.pages.dev (Leon). Still to read: CARTO's basemap terms
 - [x] D14: Vercel (backend), Cloudflare Pages (frontend), cron-job.org triggering `workflow_dispatch` (scheduler). Render dropped (free hours shared with the to-do app); Koyeb dropped (free tier closed)

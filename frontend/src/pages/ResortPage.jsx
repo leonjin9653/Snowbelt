@@ -91,7 +91,7 @@ export function ResortPage({ facts, nearby, loadResort = fetchResort, loadResort
 
   return (
     <div className={stale ? 'page is-stale' : 'page'}>
-      <SkyHeader className="sky--page" aurora={false}>
+      <SkyHeader className="sky--page">
         <div className="sky__top">
           <SiteLogo />
           <ThemeSwitch />

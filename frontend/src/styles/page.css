@@ -90,8 +90,30 @@ body {
 @media (min-width: 900px) {
   .page__main {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-    gap: 0 48px;
+    gap: 0 var(--space-6);
   }
+}
+
+@media (max-width: 520px) {
+  .page__main {
+    padding-inline: var(--space-3);
+  }
+
+  .page__left,
+  .page__right {
+    padding-inline: var(--space-4);
+  }
+}
+
+/* Each column is its own block, so the eye can follow one side at a time */
+.page__left,
+.page__right {
+  align-self: start;
+  margin-bottom: var(--space-6);
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
 }
 
 .page h2 {
