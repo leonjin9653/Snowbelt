@@ -1,7 +1,7 @@
 // A small snowman, drawn for snowbelt: two snowballs, a hat, a scarf and stick arms.
 // He asks about location on the map (LocationSnowman.jsx) and rides a snowboard on the
 // loading screen (`riding`: a board under him, and his scarf streaming behind). The body,
-// head and hat are separate groups, so they can come apart in his jump (loading.css).
+// head and hat are separate groups, so they can come apart in his jump (rideMotion.js).
 export function Snowman({ riding = false }) {
   return (
     <svg className="snowman__art" viewBox="0 0 80 100" aria-hidden="true">
@@ -30,10 +30,13 @@ export function Snowman({ riding = false }) {
           d={`M27 46 Q40 54 53 46 L53 51 Q40 59 27 51 Z${riding ? '' : ' M45 51 L49 63 L44 64 L41 53 Z'}`}
         />
         <g className="snowman__face">
-          <circle className="snowman__eye" cx="35" cy="33" r="1.9" />
-          <circle className="snowman__eye" cx="45" cy="33" r="1.9" />
+          <g className="snowman__eyes">
+            <circle className="snowman__eye" cx="35" cy="33" r="1.9" />
+            <circle className="snowman__eye" cx="45" cy="33" r="1.9" />
+          </g>
           <path className="snowman__nose" d="M40 37 L51 39.5 L40 41 Z" />
           <path className="snowman__smile" d="M35 43 Q40 46 45 43" />
+          {riding && <ellipse className="snowman__oh" cx="39" cy="45" rx="2.4" ry="3" />}
         </g>
       </g>
       <g className="snowman__cap">

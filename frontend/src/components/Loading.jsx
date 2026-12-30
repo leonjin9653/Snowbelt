@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import skyArt from '../assets/sky-header.svg?raw'
+import { PUFFS, RAMP, RUN, rideStyles } from '../lib/rideMotion.js'
 import { Aurora } from './Aurora.jsx'
 import { SnowCanvas } from './SnowCanvas.jsx'
 import { Snowman } from './Snowman.jsx'
@@ -37,23 +38,27 @@ function Ridge({ name, d }) {
   )
 }
 
-const RUN = 1400 // px of hill that pass in one loop of the ride (loading.css)
 const COPIES = [0, 1, 2, 3]
+const RIDE_STYLES = rideStyles()
+const { start, lip, height } = RAMP
+// A parabola from flat snow up to the lip, the same curve he follows in rideMotion.js
+const GROUND = `M-1 600 V0 H${start} Q${(start + lip) / 2} 0 ${lip} ${-height} C${lip + 14} ${-height + 6} ${lip + 24} 0 ${lip + 70} 0 H${RUN + 1} V600 Z`
+const SHADE = `M${lip - 90} 6 Q${lip - 40} ${-height * 0.45} ${lip - 2} ${-height + 6} C${lip + 10} ${-height * 0.5} ${lip + 22} 4 ${lip + 58} 8 C${lip + 20} 16 ${lip - 50} 14 ${lip - 90} 6 Z`
 
-// The hill he rides, with one small ramp per loop. The ramp's lip is 35% along, which
-// reaches him 35% through the loop, exactly when his jump starts.
+// The hill he rides, with one ramp per loop
 function Hill() {
   return (
-    <svg className="hill__snow" viewBox={`0 -100 ${RUN * 4} 700`} width={RUN * 4} height="700">
+    <svg className="hill__snow" style={{ left: -2 * RUN }} viewBox={`0 -100 ${RUN * 4} 700`} width={RUN * 4} height="700">
       {COPIES.map((i) => (
         <g key={i} transform={`translate(${i * RUN} 0)`}>
           <g className="hill__pines">
             <path d="M930 4 L947 -50 L964 4 Z M933 -14 L947 -62 L961 -14 Z" />
             <path d="M972 4 L984 -34 L996 4 Z" />
+            <path d="M1440 4 L1455 -44 L1470 4 Z M1482 4 L1500 -62 L1518 4 Z" />
             <path d="M190 4 L203 -38 L216 4 Z" />
           </g>
-          <path className="hill__ground" d={`M-1 600 V0 H330 C400 0 440 -10 490 -20 C500 -14 508 0 540 0 H${RUN + 1} V600 Z`} />
-          <path className="hill__shade" d="M424 4 C450 -1 470 -8 489 -17 C497 -10 506 4 532 6 C500 12 450 10 424 4 Z" />
+          <path className="hill__ground" d={GROUND} />
+          <path className="hill__shade" d={SHADE} />
           <g className="hill__marks">
             <path d="M60 46 Q130 34 210 46 Q130 52 60 46 Z M640 70 Q740 54 850 70 Q740 78 640 70 Z M1080 40 Q1150 30 1230 40 Q1150 46 1080 40 Z" />
             <path d="M250 150 Q380 130 520 150 Q380 160 250 150 Z M900 170 Q1050 148 1210 170 Q1050 182 900 170 Z" />
@@ -65,9 +70,9 @@ function Hill() {
 }
 
 // Full screen, first visit only: covers the page until /resorts arrives. The snowman
-// rides down a hill, and every few seconds he does a backflip in which he comes apart and
-// lands back in one piece. A moment later he's on the map, asking about location. The first frame already looks finished, because the data often
-// arrives in a fraction of a second.
+// rides down a hill and backflips off a ramp; he flies apart, and lands piece by piece. A
+// moment later he's on the map, asking about location. The first frame already looks
+// finished, because the data often arrives in a fraction of a second.
 export function LoadingScreen() {
   const [slow, setSlow] = useState(false)
 
@@ -78,6 +83,7 @@ export function LoadingScreen() {
 
   return (
     <div className="loading-screen">
+      <style>{RIDE_STYLES}</style>
       <div className="ride" aria-hidden="true">
         <svg
           className="ride__stars"
@@ -103,10 +109,15 @@ export function LoadingScreen() {
               <i />
             </span>
             <div className="rider__jump">
-              <div className="rider__spin">
-                <Snowman riding />
-              </div>
+              <Snowman riding />
             </div>
+            {PUFFS.map(({ place, size }, i) => (
+              <i
+                key={i}
+                className={`rider__puff rider__puff--${place}`}
+                style={{ width: size, height: size, animationName: `ride-puff-${i}` }}
+              />
+            ))}
           </div>
         </div>
       </div>
