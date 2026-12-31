@@ -72,7 +72,7 @@ Neither writes a snow report, so bad data never replaces good data. If any resor
 
 | Source | How often | Why |
 |---|---|---|
-| Snow reports | 3×/day: 12:00, 17:00 and 21:00 UTC (7 AM, noon and 4 PM Toronto in winter) | Resorts update about once or twice a day. Polite scraping. |
+| Snow reports | 3×/day: 7 AM, noon and 4 PM Toronto time | Resorts update about once or twice a day. Polite scraping. |
 | Weather observations | Hourly, at :15 | Cheap, and the API allows it |
 | Weather forecast | Every 6 hours, at :45 | Keeps forecast history without storing mostly duplicate rows (D6) |
 | Webcam busyness (later) | Frequent during operating hours only | See `DECISIONS.md` |

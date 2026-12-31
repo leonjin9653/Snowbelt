@@ -76,6 +76,21 @@ def get_latest_base_depth(conn, resort_id: int, since) -> int | None:
     return row[0] if row else None
 
 
+def get_recent_statuses(conn, resort_id: int, limit: int) -> list[str]:
+    """This resort's last few report statuses, newest first."""
+    rows = conn.execute(
+        """
+        SELECT status
+        FROM snow_reports
+        WHERE resort_id = %s
+        ORDER BY scraped_at DESC, id DESC
+        LIMIT %s
+        """,
+        (resort_id, limit),
+    ).fetchall()
+    return [row[0] for row in rows]
+
+
 def get_active_resorts(conn) -> list[tuple]:
     return conn.execute(
         "SELECT id, slug, latitude, longitude FROM resorts WHERE active ORDER BY slug"

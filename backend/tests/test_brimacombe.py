@@ -62,7 +62,7 @@ def test_open_park_is_not_a_run():
 
 @pytest.mark.parametrize("text, opens", [
     ("Open", True), ("OPEN", True), ("Open - groomed", True),
-    ("Opening at noon", False), ("On hold", False),
+    ("Opening at noon", False), ("Open Jan 9", False), ("On hold", False),
 ])
 def test_status_words(text, opens):
     report = parse(set_status(load(), "Trail", 3, "Day", text), NOW)

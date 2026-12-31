@@ -1,31 +1,20 @@
-import re
 from datetime import datetime
 
-import httpx
 from bs4 import BeautifulSoup
 
-from collectors.identity import USER_AGENT
 from collectors.numbers import first_amount
+from collectors.parsing import fetch_page, says_closed, says_open
 from collectors.snow_report import ResortStatus, SnowReport
 
 SLUG = "dagmar"
 REPORT_URL = "https://www.skidagmar.com/trailmap/"
 
-# A status like "OPEN" or "OPEN - NIGHT ONLY", but not "OPENS AT NOON"
-_OPEN = re.compile(r"^OPEN\b", re.IGNORECASE)
 # Rows with this difficulty icon are terrain parks, which aren't counted as runs
 _PARK_ICON = "terrainpark"
 
 
 def fetch() -> str:
-    response = httpx.get(
-        REPORT_URL,
-        headers={"User-Agent": USER_AGENT},
-        timeout=20,
-        follow_redirects=True,
-    )
-    response.raise_for_status()
-    return response.text
+    return fetch_page(REPORT_URL)
 
 
 def parse(html: str, scraped_at: datetime) -> SnowReport:
@@ -40,7 +29,7 @@ def parse(html: str, scraped_at: datetime) -> SnowReport:
     runs = _statuses(soup, "RUNS", skip_parks=True)
     conditions = _conditions(soup)
 
-    runs_open = sum(1 for s in runs if _OPEN.match(s))
+    runs_open = sum(says_open(s) for s in runs)
     return SnowReport(
         resort_slug=SLUG,
         status=_status(runs_open, runs),
@@ -50,7 +39,7 @@ def parse(html: str, scraped_at: datetime) -> SnowReport:
         new_snow_24h_cm=first_amount(conditions.get("new snow"), unit="cm"),
         runs_open=runs_open,
         runs_total=len(runs),
-        lifts_open=sum(1 for s in lifts if _OPEN.match(s)),
+        lifts_open=sum(says_open(s) for s in lifts),
         lifts_total=len(lifts),
     )
 
@@ -92,6 +81,6 @@ def _conditions(soup):
 def _status(runs_open, runs):
     if runs_open > 0:
         return ResortStatus.OPEN
-    if all(s.upper() == "CLOSED" for s in runs):
+    if all(says_closed(s) for s in runs):
         return ResortStatus.CLOSED
     return ResortStatus.UNKNOWN  # e.g. "ON HOLD" everywhere, or "OPENS AT NOON"

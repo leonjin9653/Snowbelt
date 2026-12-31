@@ -46,6 +46,11 @@ def validate(report: SnowReport, previous_base_depth_cm: int | None = None) -> l
     problems += _open_not_above_total(report.runs_open, report.runs_total, "runs")
     problems += _open_not_above_total(report.lifts_open, report.lifts_total, "lifts")
 
+    # Every hill has runs and lifts, open or not: a total of 0 means the list wasn't found
+    for field in ("runs_total", "lifts_total"):
+        if getattr(report, field) == 0:
+            problems.append(f"{field} is 0")
+
     problems += _not_above(report.base_depth_cm, MAX_BASE_DEPTH_CM, "base_depth_cm")
     problems += _not_above(report.new_snow_24h_cm, MAX_NEW_SNOW_24H_CM, "new_snow_24h_cm")
     problems += _not_above(report.new_snow_7d_cm, MAX_NEW_SNOW_7D_CM, "new_snow_7d_cm")

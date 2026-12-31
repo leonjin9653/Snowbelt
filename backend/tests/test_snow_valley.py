@@ -8,6 +8,7 @@ from collectors.adapters.snow_valley import parse
 from collectors.snow_report import ResortStatus
 
 FIXTURE = Path(__file__).parent / "fixtures" / "snow_valley_print.html"  # saved Dec 21, 2026 (closed)
+OPEN_DAY = FIXTURE.parent / "snow_valley_2026-12-30_open.html"  # from a scrape
 NOW = datetime(2026, 12, 21, 22, 0, tzinfo=timezone.utc)
 
 
@@ -29,21 +30,50 @@ def test_parse_closed_page():
     assert report.reported_at == datetime(2026, 12, 11, 5, 0, tzinfo=timezone.utc)
 
 
-def test_open_day():
-    cell = '<span class="uael-table__text-inner">{}</span>'
-    html = (load()
-            .replace("0/21 open", "14/21 open")
-            .replace("0/8 open", "5/8 open")
-            # New Snow is listed before Base Depth, so the first cell is new snow
-            .replace(cell.format("0cm"), cell.format("5cm"), 1)
-            .replace(cell.format("0cm"), cell.format("45cm"), 1))
-    report = parse(html, NOW)
+def test_parse_real_open_day():
+    # Operating Day 3. The headings still say "0/21 open" and "0/8 open"
+    report = parse(OPEN_DAY.read_text(encoding="utf-8"),
+                   datetime(2026, 12, 30, 22, 0, tzinfo=timezone.utc))
 
     assert report.status == ResortStatus.OPEN
-    assert (report.runs_open, report.runs_total) == (14, 21)
-    assert (report.lifts_open, report.lifts_total) == (5, 8)
-    assert report.new_snow_24h_cm == 5
-    assert report.base_depth_cm == 45
+    assert (report.runs_open, report.runs_total) == (3, 21)     # family, front, alc 1
+    assert (report.lifts_open, report.lifts_total) == (2, 8)    # wide load, snowflake express
+    assert report.base_depth_cm == 20
+    assert report.new_snow_24h_cm == 0
+    assert report.reported_at == datetime(2026, 12, 30, 5, 0, tzinfo=timezone.utc)
+
+
+def edit_row(name, day=None, night=None):
+    """The open-day page with one run's or lift's icons changed ('' removes the text)."""
+    soup = BeautifulSoup(OPEN_DAY.read_text(encoding="utf-8"), "html.parser")
+    row = next(r for r in soup.select("div.run-row")
+               if r.select_one(".run-name").get_text(strip=True) == name)
+    icons = row.select("img")[-2:]
+    for icon, alt in zip(icons, (day, night)):
+        if alt is not None:
+            icon["alt"] = alt
+    return parse(str(soup), NOW)
+
+
+def test_night_only_counts_as_open():
+    assert edit_row("racer", night="Open Night").runs_open == 4
+
+
+def test_tubing_is_not_a_lift():
+    report = edit_row("summit zone", day="Open", night="Open")
+    assert (report.lifts_open, report.lifts_total) == (2, 8)
+
+
+def test_row_without_an_icon_raises():
+    with pytest.raises(ValueError, match="layout"):
+        edit_row("racer", day="", night="")
+
+
+def test_a_missing_row_raises():
+    soup = BeautifulSoup(OPEN_DAY.read_text(encoding="utf-8"), "html.parser")
+    soup.select_one("div.run-row").decompose()
+    with pytest.raises(ValueError, match="found 20 runs"):
+        parse(str(soup), NOW)
 
 
 def test_missing_table_raises():
@@ -65,6 +95,9 @@ def _with_skiing_status(text):
     ("Closed", ResortStatus.CLOSED),
     ("Open", ResortStatus.OPEN),
     ("Open 9am - 9pm", ResortStatus.OPEN),
+    ("900AM - 900PM", ResortStatus.OPEN),   # just the hours, as on Dec 28
+    ("9:30 am to 4 pm", ResortStatus.OPEN),
+    ("Closed until 4pm", ResortStatus.CLOSED),
     ("Opening December 26", ResortStatus.UNKNOWN),
     ("Opening soon", ResortStatus.UNKNOWN),
     ("Reopens Saturday", ResortStatus.UNKNOWN),

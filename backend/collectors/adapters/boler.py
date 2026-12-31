@@ -1,11 +1,9 @@
-import re
 from datetime import datetime
 
-import httpx
 from bs4 import BeautifulSoup
 
-from collectors.identity import USER_AGENT
 from collectors.numbers import first_amount
+from collectors.parsing import fetch_page, open_and_total, says_closed
 from collectors.snow_report import ResortStatus, SnowReport
 
 SLUG = "boler"
@@ -15,14 +13,7 @@ REPORT_URL = "https://www.bolermountain.com/trailmap/"
 
 
 def fetch() -> str:
-    response = httpx.get(
-        REPORT_URL,
-        headers={"User-Agent": USER_AGENT},
-        timeout=20,
-        follow_redirects=True,
-    )
-    response.raise_for_status()
-    return response.text
+    return fetch_page(REPORT_URL)
 
 
 def parse(html: str, scraped_at: datetime) -> SnowReport:
@@ -56,9 +47,8 @@ def _count(soup, label):
     for line in soup.select(".conditionsCon .conditions-line"):
         text = line.get_text(" ", strip=True)
         if text.lower().startswith(label.lower()):
-            match = re.search(r"(\d+)\s*/\s*(\d+)", text)
-            if match:
-                return int(match.group(1)), int(match.group(2))
+            if counts := open_and_total(text):
+                return counts
     raise ValueError(f"'{label} - X/Y' not found; page layout may have changed")
 
 
@@ -80,8 +70,8 @@ def _status(soup, runs_open):
     if runs_open > 0:
         return ResortStatus.OPEN
     trails = soup.select("table.skiSnowTable tbody tr")
-    statuses = [row.find_all("td")[-1].get_text(strip=True).lower()
+    statuses = [row.find_all("td")[-1].get_text(strip=True)
                 for row in trails if row.find_all("td")]
-    if statuses and all(s == "closed" for s in statuses):
+    if statuses and all(says_closed(s) for s in statuses):
         return ResortStatus.CLOSED
     return ResortStatus.UNKNOWN

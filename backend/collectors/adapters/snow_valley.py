@@ -1,28 +1,24 @@
 import re
 from datetime import datetime
 
-import httpx
 from bs4 import BeautifulSoup
 
-from collectors.identity import USER_AGENT
 from collectors.numbers import first_amount
-from collectors.snow_report import ResortStatus, SnowReport
-from collectors.timeutil import toronto_date_to_utc
+from collectors.parsing import (
+    fetch_page, open_and_total, report_date, says_closed, says_open, status_with_counts,
+)
+from collectors.snow_report import SnowReport
 
 SLUG = "snow-valley"
 # The print version of the conditions page: same data, much simpler HTML.
 REPORT_URL = "https://www.skisnowvalley.com/plan/weather-webcams/print/"
+# "900AM - 900PM", "9am - 9pm", "9:30 AM to 4 PM"
+_TIME = r"\d{1,2}:?(\d{2})?\s*[ap]\.?m\.?"
+_HOURS = re.compile(rf"\s*{_TIME}\s*(-|–|to)\s*{_TIME}\s*", re.IGNORECASE)
 
 
 def fetch() -> str:
-    response = httpx.get(
-        REPORT_URL,
-        headers={"User-Agent": USER_AGENT},
-        timeout=20,
-        follow_redirects=True,
-    )
-    response.raise_for_status()
-    return response.text
+    return fetch_page(REPORT_URL)
 
 
 def parse(html: str, scraped_at: datetime) -> SnowReport:
@@ -34,14 +30,18 @@ def parse(html: str, scraped_at: datetime) -> SnowReport:
 
     runs_open, runs_total = _open_and_total(soup, "Runs")
     lifts_open, lifts_total = _open_and_total(soup, "Lifts")
+    today = table.get("skiing & boarding")  # "Closed", "Open", or the hours: "900AM - 900PM"
+    status, runs_open = status_with_counts(
+        runs_open, lifts_open, closed=says_closed(today),
+        open_=says_open(today) or bool(_HOURS.fullmatch(today or "")))
 
     return SnowReport(
         resort_slug=SLUG,
-        status=_status(table, runs_open),
+        status=status,
         scraped_at=scraped_at,
-        reported_at=_reported_at(table.get("report date")),
-        base_depth_cm=_cm(table.get("base depth")),
-        new_snow_24h_cm=_cm(table.get("new snow")),
+        reported_at=report_date(table.get("report date"), scraped_at),
+        base_depth_cm=first_amount(table.get("base depth"), unit="cm"),
+        new_snow_24h_cm=first_amount(table.get("new snow"), unit="cm"),
         runs_open=runs_open,
         runs_total=runs_total,
         lifts_open=lifts_open,
@@ -64,47 +64,40 @@ def _report_table(soup) -> dict[str, str]:
 
 
 def _open_and_total(soup, name):
-    """Read a row like 'Runs | 0/21 open' and return (0, 21)."""
-    for row in soup.select("div.lead-row"):
-        label = row.select_one(".lead-name")
-        count = row.select_one(".lead-count")
-        if label and count and label.get_text(strip=True).lower() == name.lower():
-            match = re.search(r"(\d+)\s*/\s*(\d+)", count.get_text())
-            if match:
-                return int(match.group(1)), int(match.group(2))
-    raise ValueError(f"'{name}' open/total count not found; page layout may have changed")
+    """How many runs (or lifts) are open today, day or night, and how many there are.
+
+    Each one is a row with a day and a night icon ("Open Day", "Closed Night"), listed
+    under headings like "Runs | 0/21 open". The heading's total is right, but its open
+    count stays at 0 on open days, so the rows are counted instead.
+    """
+    tubing = set(map(id, _tubing_rows(soup)))
+    opened, total, headline = 0, 0, None
+    current = None
+    for element in soup.select("div.lead-row, div.run-row"):
+        if "lead-row" in element["class"]:
+            label = element.select_one(".lead-name")
+            current = label.get_text(strip=True).lower() if label else None
+            if current == name.lower() and headline is None:
+                headline = open_and_total(element.get_text(" ", strip=True))
+        elif current == name.lower() and id(element) not in tubing:
+            total += 1
+            opened += _is_open(element)
+    if headline is None or total != headline[1]:
+        raise ValueError(f"found {total} {name.lower()}, but the heading says {headline}; "
+                         "page layout may have changed")
+    return opened, total
 
 
-def _cm(text):
-    return first_amount(text, unit="cm")
+def _tubing_rows(soup):
+    """The tubing zones are listed last, also under "Lifts", but aren't ski lifts."""
+    heading = soup.find(string=re.compile(r"^\s*Tubing Zones\s*$"))
+    return heading.find_all_next("div", class_="run-row") if heading else []
 
 
-def _reported_at(text):
-    """'December 11, 2026' -> midnight Toronto that day, in UTC."""
-    if not text:
-        return None
-    try:
-        return toronto_date_to_utc(datetime.strptime(text.strip(), "%B %d, %Y").date())
-    except ValueError:
-        return None
-
-
-# The whole text must say "open now": "Open", "Open today", "Open 9am - 9pm".
-# Text that only mentions opening ("Not open today", "Open Dec 26", "Will open
-# Saturday", "Opening soon") proves nothing, so it gives UNKNOWN, never OPEN.
-_OPEN_NOW = re.compile(
-    r"open(\s+(today|now|daily))?"                       # "open", "open today"
-    r"(\s*[:,-]?\s*\d{1,2}(:\d{2})?\s*(am|pm)\b.*)?"     # optional hours: "9am - 9pm"
-    r"[.!]?"
-)
-
-
-def _status(table, runs_open):
-    if runs_open:
-        return ResortStatus.OPEN
-    skiing = " ".join(table.get("skiing & boarding", "").lower().split())
-    if re.search(r"\bclosed\b", skiing):
-        return ResortStatus.CLOSED
-    if _OPEN_NOW.fullmatch(skiing):
-        return ResortStatus.OPEN
-    return ResortStatus.UNKNOWN
+def _is_open(row) -> bool:
+    states = [img.get("alt", "").lower() for img in row.select("img")]
+    states = [s for s in states if s.startswith(("open", "closed"))]
+    if not states:  # reading this as closed would hide an open hill
+        raise ValueError(f"no open or closed icon for {row.get_text(' ', strip=True)!r}; "
+                         "page layout may have changed")
+    return any(s.startswith("open") for s in states)

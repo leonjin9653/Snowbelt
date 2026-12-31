@@ -26,6 +26,8 @@ def fake_db(monkeypatch, fake_conn):
                         lambda conn, report, resort_id, run_id: calls.reports.append(report))
     monkeypatch.setattr(run_scrape.db, "get_latest_base_depth",
                         lambda conn, resort_id, since: None)
+    monkeypatch.setattr(run_scrape.db, "get_recent_statuses",
+                        lambda conn, resort_id, limit: ["open"])
     monkeypatch.setattr(run_scrape.raw_store, "save_raw",
                         lambda slug, fetched_at, content: f"{slug}/raw.html")
     monkeypatch.setattr(run_scrape.validate, "validate", lambda report, previous: [])
@@ -105,9 +107,37 @@ def test_failed_report_insert_still_logs_the_attempt(fake_db, monkeypatch):
     # The "success" row was rolled back with the report; a "failed" row replaces it
     assert status == "failed"
     assert fake_db.runs == [{"status": "failed",
-                             "error": "could not save the report: "
+                             "error": "could not check or save the report: "
                                       "ValueError: integer out of range",
                              "raw": "test/raw.html"}]
+
+
+def test_failed_baseline_lookup_still_logs_the_attempt(fake_db, monkeypatch):
+    def lookup_fails(conn, resort_id, since):
+        raise ConnectionError("gone")
+
+    monkeypatch.setattr(run_scrape.db, "get_latest_base_depth", lookup_fails)
+    status = run_scrape.scrape(make_adapter(lambda: "<html>", lambda h, scraped_at: "REPORT"))
+
+    assert status == "failed"
+    assert [run["status"] for run in fake_db.runs] == ["failed"]
+    assert fake_db.reports == []
+
+
+@pytest.mark.parametrize("newest_first, warns", [
+    (["unknown"] * 3, True),                       # its first three reports
+    (["unknown"] * 3 + ["closed"], True),          # the third in a row
+    (["unknown"] * 4, False),                      # already warned last time
+    (["unknown", "unknown", "open", "open"], False),
+    (["open"], False),
+])
+def test_warns_once_when_the_status_goes_unknown(fake_db, monkeypatch, newest_first, warns):
+    monkeypatch.setattr(run_scrape.db, "get_recent_statuses",
+                        lambda conn, resort_id, limit: newest_first[:limit])
+    adapter = make_adapter(lambda: "<html>", lambda h, scraped_at: "REPORT")
+
+    assert run_scrape.scrape_all([adapter], delay=0) == (["test"] if warns else [])
+    assert fake_db.reports == ["REPORT"]           # the report is saved either way
 
 
 def test_suspicious_report_is_logged_but_not_saved(fake_db, monkeypatch):

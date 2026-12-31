@@ -1,26 +1,18 @@
 import re
 from datetime import datetime
 
-import httpx
 from bs4 import BeautifulSoup
 
-from collectors.identity import USER_AGENT
 from collectors.numbers import first_amount
-from collectors.snow_report import SnowReport, ResortStatus
+from collectors.parsing import fetch_page, open_and_total, status_with_counts
+from collectors.snow_report import SnowReport
 
 SLUG = "moonstone"
-REPORT_URL = "https://www.mountstlouis.com/status/" 
+REPORT_URL = "https://www.mountstlouis.com/status/"
 
 
 def fetch() -> str:
-    response = httpx.get(
-        REPORT_URL,
-        headers={"User-Agent": USER_AGENT},
-        timeout=20,
-        follow_redirects=True,
-    )
-    response.raise_for_status()  # raises an error on 404, 500, etc.
-    return response.text
+    return fetch_page(REPORT_URL)
 
 
 def parse(html: str, scraped_at: datetime) -> SnowReport:
@@ -28,10 +20,12 @@ def parse(html: str, scraped_at: datetime) -> SnowReport:
     soup = BeautifulSoup(html, "html.parser")
     runs_open, runs_total = _open_and_total(soup, "open-slopes")
     lifts_open, lifts_total = _open_and_total(soup, "open-lifts")
+    # Not closed, but no run open yet, is "unknown": e.g. early morning, hours listed
+    status, runs_open = status_with_counts(runs_open, lifts_open, closed=_closed_today(soup))
 
     return SnowReport(
         resort_slug=SLUG,
-        status=_status(soup, runs_open),
+        status=status,
         scraped_at=scraped_at,
         base_depth_cm=_base_depth_cm(soup),
         runs_open=runs_open,
@@ -54,23 +48,22 @@ def _require(soup, selector, what):
 def _open_and_total(soup, section_id):
     """Read a heading like '0/37 Open Slopes' and return (0, 37)."""
     link = _require(soup, f'a[href="#{section_id}"]', f"{section_id} heading")
-    match = re.search(r"(\d+)\s*/\s*(\d+)", link.get_text())
-    if match is None:
+    counts = open_and_total(link.get_text())
+    if counts is None:
         raise ValueError(f"no 'open/total' count in {section_id} heading "
                          f"{link.get_text(' ', strip=True)!r}; page layout may have changed")
-    return int(match.group(1)), int(match.group(2))
+    return counts
 
 
 def _base_depth_cm(soup):
-    section = _require(soup, "div#base", "base depth box")
-    # The box is there all season, but its number can be blank (no snow yet): None, not 0
-    return first_amount(section.get_text())
+    text = _require(soup, "div#base", "base depth box").get_text(" ", strip=True)
+    # Early in the season the box says "Base Depth: 0" with no unit. Any other number needs
+    # "cm", so a date or inches is never read as a depth. A blank box is None, not 0.
+    if re.search(r":\s*0$", text):
+        return 0
+    return first_amount(text, unit="cm")
 
 
-def _status(soup, runs_open):
-    today = _require(soup, "table.hours tr.active td", "today's row in the hours table")
-    if runs_open:  # at least one run open
-        return ResortStatus.OPEN
-    if "closed" in today.get_text().lower():
-        return ResortStatus.CLOSED
-    return ResortStatus.UNKNOWN  # e.g. early morning: hours listed, nothing open yet
+def _closed_today(soup):
+    hours = _require(soup, "table.hours tr.active td", "today's row in the hours table")
+    return "closed" in hours.get_text().lower()

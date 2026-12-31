@@ -1,31 +1,19 @@
-import re
 from datetime import datetime
 
-import httpx
 from bs4 import BeautifulSoup
 
-from collectors.identity import USER_AGENT
+from collectors.parsing import fetch_page, report_date, says_closed, says_open
 from collectors.snow_report import ResortStatus, SnowReport
-from collectors.timeutil import toronto_date_to_utc
 
 SLUG = "brimacombe"
 REPORT_URL = "https://brimacombe.ca/at-the-brim/snow-conditions-and-trails/"
 
-# "Open", "Open - groomed"; not "Opening at noon"
-_OPEN = re.compile(r"^open\b", re.IGNORECASE)
-# A session that doesn't run for that trail, or a closed one
-_NOT_OPEN = {"closed", "n/a", ""}
+# A session that doesn't run for that trail
+_NO_SESSION = {"n/a", ""}
 
 
 def fetch() -> str:
-    response = httpx.get(
-        REPORT_URL,
-        headers={"User-Agent": USER_AGENT},
-        timeout=20,
-        follow_redirects=True,
-    )
-    response.raise_for_status()
-    return response.text
+    return fetch_page(REPORT_URL)
 
 
 def parse(html: str, scraped_at: datetime) -> SnowReport:
@@ -40,18 +28,19 @@ def parse(html: str, scraped_at: datetime) -> SnowReport:
     soup = BeautifulSoup(html, "html.parser")
     runs = _sessions(soup, "Trail")
     lifts = _sessions(soup, "Lift")
+    date = soup.select_one(".sb-date")
 
-    runs_open = sum(1 for sessions in runs if any(_OPEN.match(s) for s in sessions))
+    runs_open = sum(any(says_open(s) for s in sessions) for sessions in runs)
     return SnowReport(
         resort_slug=SLUG,
         status=_status(runs_open, runs),
         scraped_at=scraped_at,
-        reported_at=_reported_at(soup.select_one(".sb-date")),
+        reported_at=report_date(date.get_text(" ", strip=True) if date else None, scraped_at),
         base_depth_cm=None,
         new_snow_24h_cm=None,
         runs_open=runs_open,
         runs_total=len(runs),
-        lifts_open=sum(1 for sessions in lifts if any(_OPEN.match(s) for s in sessions)),
+        lifts_open=sum(any(says_open(s) for s in sessions) for sessions in lifts),
         lifts_total=len(lifts),
     )
 
@@ -73,21 +62,10 @@ def _sessions(soup, name):
     raise ValueError(f"'{name} Information' table not found; page layout may have changed")
 
 
-def _reported_at(element):
-    """'December 28, 2026' -> midnight Toronto that day, in UTC."""
-    if element is None:
-        return None
-    try:
-        day = datetime.strptime(element.get_text(" ", strip=True), "%B %d, %Y").date()
-    except ValueError:
-        return None
-    return toronto_date_to_utc(day)
-
-
 def _status(runs_open, runs):
     if runs_open > 0:
         return ResortStatus.OPEN
-    if all(s.lower() in _NOT_OPEN for sessions in runs for s in sessions) and any(
-            s.lower() == "closed" for sessions in runs for s in sessions):
+    listed = [s for sessions in runs for s in sessions if s.lower() not in _NO_SESSION]
+    if listed and all(says_closed(s) for s in listed):
         return ResortStatus.CLOSED
     return ResortStatus.UNKNOWN  # e.g. "On hold", or "Opening at noon"

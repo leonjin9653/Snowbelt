@@ -44,6 +44,11 @@ def test_more_lifts_open_than_exist():
     assert problems == ["lifts_open (13) is more than lifts_total (12)"]
 
 
+def test_a_total_of_zero_means_the_list_was_missed():
+    assert validate(report(runs_open=0, runs_total=0, lifts_total=0)) == [
+        "runs_total is 0", "lifts_total is 0"]
+
+
 def test_open_count_without_total_is_fine():
     assert validate(report(runs_open=12)) == []
 

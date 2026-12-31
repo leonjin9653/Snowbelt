@@ -45,10 +45,16 @@ def test_closed_day():
 @pytest.mark.parametrize("status, opens", [
     ("OPEN", True), ("Open", True), ("OPEN - NIGHT ONLY", True),
     ("OPENS AT NOON", False), ("ON HOLD", False), ("CLOSED", False),
+    ("OPEN SATURDAY", False), ("OPEN JAN 9", False),
 ])
 def test_status_words(status, opens):
     report = parse(all_statuses(load(), status), NOW)
     assert report.runs_open == (14 if opens else 0)
+
+
+@pytest.mark.parametrize("status", ["CLOSED FOR SEASON", "CLOSED - WEATHER"])
+def test_closed_with_a_reason_is_closed(status):
+    assert parse(all_statuses(load(), status), NOW).status == ResortStatus.CLOSED
 
 
 def test_on_hold_everywhere_is_unknown_not_closed():

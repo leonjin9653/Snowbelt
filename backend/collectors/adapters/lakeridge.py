@@ -1,11 +1,10 @@
 import re
 from datetime import date, datetime
 
-import httpx
 from bs4 import BeautifulSoup
 
-from collectors.identity import USER_AGENT
 from collectors.numbers import first_amount
+from collectors.parsing import fetch_page, says_closed
 from collectors.snow_report import ResortStatus, SnowReport
 from collectors.timeutil import TORONTO, toronto_date_to_utc
 
@@ -17,14 +16,7 @@ _MONTHS = {m: i for i, m in enumerate(
 
 
 def fetch() -> str:
-    response = httpx.get(
-        REPORT_URL,
-        headers={"User-Agent": USER_AGENT},
-        timeout=20,
-        follow_redirects=True,
-    )
-    response.raise_for_status()
-    return response.text
+    return fetch_page(REPORT_URL)
 
 
 def parse(html: str, scraped_at: datetime) -> SnowReport:
@@ -104,8 +96,8 @@ def _reported_at(element, scraped_at):
 def _status(soup, runs_open):
     if runs_open > 0:
         return ResortStatus.OPEN
-    statuses = [row.select("td.amount")[-1].get_text(" ", strip=True).upper()
+    statuses = [row.select("td.amount")[-1].get_text(" ", strip=True)
                 for row in soup.select("tr.price") if row.select("td.amount")]
-    if statuses and all(s == "CLOSED" for s in statuses):
+    if statuses and all(says_closed(s) for s in statuses):
         return ResortStatus.CLOSED
     return ResortStatus.UNKNOWN

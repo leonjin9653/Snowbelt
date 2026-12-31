@@ -83,10 +83,32 @@ def test_parse_december_page_with_zero_base():
     assert (report.lifts_open, report.lifts_total) == (0, 12)
 
 
-def test_open_slopes_means_open():
-    html = (FIXTURE.parent / "moonstone_2026-12-21.html").read_text(encoding="utf-8")
-    html = html.replace("0/37", "18/37", 1)
-    report = parse(html, datetime.now(timezone.utc))
+def _open_day(hours=None, lifts=None, base=None):
+    html = OPEN_DAY.read_text(encoding="utf-8")
+    if lifts:
+        html = html.replace("8/12", lifts, 1)
+    soup = BeautifulSoup(html, "html.parser")
+    if hours:
+        for row in soup.select("table.hours tr.active"):
+            row.find_all("td")[-1].string = hours
+    if base is not None:
+        soup.select_one("div#base").string = f"Base Depth: {base}"
+    return parse(str(soup), datetime(2026, 12, 27, 17, 40, tzinfo=timezone.utc))
 
-    assert report.status == ResortStatus.OPEN
-    assert report.runs_open == 18
+
+def test_closed_today_beats_yesterdays_slope_list():
+    report = _open_day(hours="Closed", lifts="0/12")
+    assert report.status == ResortStatus.CLOSED
+    assert report.runs_open is None      # 21 is left over, and 0 would be a guess
+
+
+def test_closed_but_lifts_running_is_unknown():
+    assert _open_day(hours="Closed").status == ResortStatus.UNKNOWN
+
+
+@pytest.mark.parametrize("text, depth", [
+    ("25-50cm", 25), ("30 cm", 30), ("0", 0), ("", None),
+    ("Dec 30: 25-50cm", 25), ("10-20 inches", None), ("2 ft", None),
+])
+def test_base_depth_needs_its_unit(text, depth):
+    assert _open_day(base=text).base_depth_cm == depth

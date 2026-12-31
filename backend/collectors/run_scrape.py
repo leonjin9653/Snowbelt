@@ -15,12 +15,16 @@ ADAPTERS = [
     moonstone, snow_valley, glen_eden, dagmar, boler, lakeridge, chicopee, brimacombe,
 ]
 DELAY_BETWEEN_RESORTS_S = 10  # politeness: some resorts ask for a 10 s crawl delay
+# A page can change so that the parser still runs but can no longer tell open from closed
+# (Snow Valley, Dec 28 to 31). Three reports is one day of scrapes.
+UNKNOWN_STREAK = 3
 # Response headers worth keeping when a site refuses a request (cf-* come from Cloudflare)
 EVIDENCE_HEADERS = ("server", "cf-ray", "cf-mitigated")
 
 
 def scrape_all(adapters=ADAPTERS, delay=DELAY_BETWEEN_RESORTS_S) -> list[str]:
-    """Scrape every adapter. Returns the slugs that were failed or suspicious."""
+    """Scrape every adapter. Returns the slugs that need a look: failed,
+    suspicious, or unknown for a while."""
     not_ok = []
     for i, adapter in enumerate(adapters):
         if i > 0:
@@ -39,8 +43,9 @@ def scrape_all(adapters=ADAPTERS, delay=DELAY_BETWEEN_RESORTS_S) -> list[str]:
 def scrape(adapter) -> str:
     """Scrape one resort and log the run.
 
-    Returns "success", "failed", "suspicious", or "skipped" for a resort marked
-    inactive (it isn't fetched at all, like the weather jobs and the API skip it).
+    Returns "success", "failed", "suspicious", "unknown" (saved, but the hill's status
+    has been unreadable for a while, see _status_went_unknown), or "skipped" for a resort
+    marked inactive (it isn't fetched at all, like the weather jobs and the API skip it).
     """
     started_at = datetime.now(timezone.utc)
 
@@ -51,6 +56,16 @@ def scrape(adapter) -> str:
             return "skipped"
         raw_path = None
 
+        def log_run(status, message=None):
+            """One row in scrape_runs. Uses raw_path as it is when called."""
+            return db.save_scrape_run(conn, resort_id, "snow_report", started_at,
+                                      datetime.now(timezone.utc), status, message, raw_path)
+
+        def give_up(status, message):
+            log_run(status, message)
+            print(f"{adapter.SLUG}: {status.upper()} - {message}")
+            return status
+
         try:
             html = adapter.fetch()
             raw_path = _save_raw(adapter.SLUG, started_at, html)
@@ -59,40 +74,37 @@ def scrape(adapter) -> str:
             if isinstance(e, httpx.HTTPStatusError):
                 # Keep the error page as well: it shows *why* the site refused us
                 raw_path = _save_raw(adapter.SLUG, started_at, e.response.text)
-            message = _describe_error(e)
-            db.save_scrape_run(conn, resort_id, "snow_report", started_at,
-                               datetime.now(timezone.utc), "failed", message, raw_path)
-            print(f"{adapter.SLUG}: FAILED - {message}")
-            return "failed"
-
-        previous_depth = db.get_latest_base_depth(
-            conn, resort_id, since=started_at - validate.DEPTH_JUMP_WINDOW)
-        problems = validate.validate(report, previous_depth)
-        if problems:
-            message = "; ".join(problems)
-            db.save_scrape_run(conn, resort_id, "snow_report", started_at,
-                               datetime.now(timezone.utc), "suspicious", message, raw_path)
-            print(f"{adapter.SLUG}: SUSPICIOUS - {message}")
-            return "suspicious"
+            return give_up("failed", _describe_error(e))
 
         try:
-            # The run row and its report are saved together or not at all, so there's
-            # never a "success" run without a report (or a report without its run)
-            with conn.transaction():
-                run_id = db.save_scrape_run(conn, resort_id, "snow_report", started_at,
-                                            datetime.now(timezone.utc), "success", None,
-                                            raw_path)
-                db.save_snow_report(conn, report, resort_id, run_id)
+            previous_depth = db.get_latest_base_depth(
+                conn, resort_id, since=started_at - validate.DEPTH_JUMP_WINDOW)
+            problems = validate.validate(report, previous_depth)
+            if not problems:
+                # The run row and its report are saved together or not at all, so there's
+                # never a "success" run without a report (or a report without its run)
+                with conn.transaction():
+                    run_id = log_run("success")
+                    db.save_snow_report(conn, report, resort_id, run_id)
         except Exception as e:
-            # Both rows were rolled back; still log the attempt
-            message = f"could not save the report: {_describe_error(e)}"
-            db.save_scrape_run(conn, resort_id, "snow_report", started_at,
-                               datetime.now(timezone.utc), "failed", message, raw_path)
-            print(f"{adapter.SLUG}: FAILED - {message}")
-            return "failed"
+            # Anything half-saved was rolled back; still log the attempt
+            return give_up("failed", f"could not check or save the report: {_describe_error(e)}")
+        if problems:
+            return give_up("suspicious", "; ".join(problems))
 
         print(f"{adapter.SLUG}: saved {report}")
+        if _status_went_unknown(db.get_recent_statuses(conn, resort_id, UNKNOWN_STREAK + 1)):
+            print(f"{adapter.SLUG}: WARNING - status unknown {UNKNOWN_STREAK} times in a row. "
+                  "Compare its page with what the adapter reads.")
+            return "unknown"
         return "success"
+
+
+def _status_went_unknown(newest_first: list[str]) -> bool:
+    """True when the newest reports are the UNKNOWN_STREAK-th "unknown" in a row, and only
+    then: the run turns red once (one email), not on every scrape after it."""
+    streak, before = newest_first[:UNKNOWN_STREAK], newest_first[UNKNOWN_STREAK:]
+    return streak == ["unknown"] * UNKNOWN_STREAK and before != ["unknown"]
 
 
 def _describe_error(e: Exception) -> str:
@@ -128,4 +140,4 @@ if __name__ == "__main__":
     not_ok = scrape_all([by_slug[s] for s in wanted] if wanted else ADAPTERS)
     if not_ok:
         # A non-zero exit marks the GitHub Actions run as failed, which emails the owner
-        sys.exit(f"Not every resort succeeded: {', '.join(not_ok)}")
+        sys.exit(f"These resorts need a look (see above): {', '.join(not_ok)}")

@@ -392,3 +392,15 @@ A one-request-per-page check on Dec 29 showed the October audit was out of date:
 - **Next step:** Leon has emailed Horseshoe. If they say yes in writing, add it back to `ADAPTERS`, take it out of `REPORTS_ON_HOLD` in `backend/app/history.py`, and note the permission here.
 
 **Why:** the same reasoning as D10. When a resort's terms limit how its information can be used, snowbelt asks first instead of relying on a loose reading.
+
+### D28. Fixes from the pre-launch audit ✅ (Dec 31, 2026)
+
+*A review of the whole codebase on Dec 30, fixed in five branches. What changed and why, by area.*
+
+**Reading resort pages**
+- **Snow Valley was open for four days while snowbelt said 0 of 21 runs.** Its "0/21 open" headings stay at 0 on open days, and its status cell held only hours ("900AM - 900PM"). The adapter now counts the icons in the run and lift lists, and only checks the headings' totals. An open-day page is saved as a fixture, because a closed page edited to look open can't show this kind of surprise.
+- **A resort's own "Closed" beats leftover run counts** when no lift runs; the run count is then "not reported". Closed with lifts running is a contradiction, so the status is unknown.
+- **"Open" must mean now.** "Open Saturday" or "Open Jan 9" doesn't count as open.
+- **Shared code:** fetching, `X / Y` counts, dates and open/closed wording live in `collectors/parsing.py`, not in each adapter. A timeout or server error gets one retry after 10 s; a refusal (403) never does.
+- **Third "unknown" in a row turns the run red, once.** The report is still saved. This is how a page that changed quietly gets noticed.
+- **Scrape times** are 7 AM, noon and 4 PM Toronto time, set in Toronto time at cron-job.org. From Dec 28 to 31 they ran at noon, 5 PM and 9 PM, because the UTC hours had been entered as Toronto time.

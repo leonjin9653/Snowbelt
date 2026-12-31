@@ -1,13 +1,10 @@
-import re
 from datetime import datetime
 
-import httpx
 from bs4 import BeautifulSoup
 
-from collectors.identity import USER_AGENT
 from collectors.numbers import first_amount
+from collectors.parsing import fetch_page, report_date
 from collectors.snow_report import ResortStatus, SnowReport
-from collectors.timeutil import toronto_date_to_utc
 
 SLUG = "horseshoe"
 REPORT_URL = "https://horseshoeresort.com/ski-report-trails/"
@@ -20,14 +17,7 @@ TERRAIN_PARK = "terrain park"  # counted separately from runs, as Moonstone does
 
 
 def fetch() -> str:
-    response = httpx.get(
-        REPORT_URL,
-        headers={"User-Agent": USER_AGENT},
-        timeout=20,
-        follow_redirects=True,
-    )
-    response.raise_for_status()
-    return response.text
+    return fetch_page(REPORT_URL)
 
 
 def parse(html: str, scraped_at: datetime) -> SnowReport:
@@ -51,12 +41,14 @@ def parse(html: str, scraped_at: datetime) -> SnowReport:
     if not run_rows or not lift_rows:
         raise ValueError("no run or lift rows found; page layout may have changed")
     runs_open = sum(_is_open_today(row) for row in run_rows)
+    # "Updated: Monday, December 21, 2026"
+    updated = soup.select_one("div.updated")
 
     return SnowReport(
         resort_slug=SLUG,
         status=_status(alpine, runs_open),
         scraped_at=scraped_at,
-        reported_at=_reported_at(soup),
+        reported_at=report_date(updated.get_text() if updated else None, scraped_at),
         base_depth_cm=_base_depth_cm(alpine),
         new_snow_24h_cm=_snowfall_24h_cm(soup),
         runs_open=runs_open,
@@ -106,21 +98,6 @@ def _base_depth_cm(alpine):
 def _snowfall_24h_cm(soup):
     data = soup.select_one("div.weather-entry.snowfall .measurement .data")
     return first_amount(data.get_text()) if data else None
-
-
-def _reported_at(soup):
-    """'Updated: Monday, December 21, 2026' -> midnight Toronto that day, in UTC."""
-    updated = soup.select_one("div.updated")
-    if updated is None:
-        return None
-    match = re.search(r"([A-Z][a-z]+ \d{1,2}, \d{4})", updated.get_text())
-    if match is None:
-        return None
-    try:
-        day = datetime.strptime(match.group(1), "%B %d, %Y").date()
-    except ValueError:
-        return None  # e.g. a typo like "Decembr": an optional field, so not worth failing the scrape
-    return toronto_date_to_utc(day)
 
 
 def _status(alpine, runs_open):

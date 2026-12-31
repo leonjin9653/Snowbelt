@@ -1,11 +1,10 @@
 import re
 from datetime import datetime
 
-import httpx
 from bs4 import BeautifulSoup
 
-from collectors.identity import USER_AGENT
 from collectors.numbers import first_amount
+from collectors.parsing import fetch_page
 from collectors.snow_report import ResortStatus, SnowReport
 
 SLUG = "glen-eden"
@@ -13,14 +12,7 @@ REPORT_URL = "https://gleneden.on.ca/at-glen-eden/slope-conditions/"
 
 
 def fetch() -> str:
-    response = httpx.get(
-        REPORT_URL,
-        headers={"User-Agent": USER_AGENT},
-        timeout=20,
-        follow_redirects=True,
-    )
-    response.raise_for_status()
-    return response.text
+    return fetch_page(REPORT_URL)
 
 
 def parse(html: str, scraped_at: datetime) -> SnowReport:
