@@ -57,6 +57,16 @@ def test_missing_numbers_stay_null(client, monkeypatch):
     assert day["snowfall_cm"] is None  # not measured, never 0
 
 
+@pytest.mark.parametrize("slug", ["horseshoe", "blue-mountain"])
+def test_a_hill_on_hold_gives_its_weather_but_no_reports(client, slug):
+    # No permission to publish these yet (D10, D27)
+    day = client.get(f"/resorts/{slug}/history").json()["days"][0]
+
+    assert day == {"date": "2026-12-27", "snowfall_cm": 1.33, "partial": False,
+                   "status": None, "base_depth_cm": None, "runs_open": None,
+                   "runs_total": None, "lifts_open": None, "lifts_total": None}
+
+
 def test_unknown_slug_is_404_and_not_cached(client, monkeypatch):
     monkeypatch.setattr(queries, "resort_id", lambda conn, slug: None)
 

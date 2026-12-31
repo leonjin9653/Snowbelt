@@ -10,6 +10,17 @@ SEASON_STARTS = (8, 1)  # August 1: well after one ski season and before the nex
 # many hours of weather means the day's snowfall total is missing some.
 FULL_DAY_HOURS = 23
 
+# Hills whose reports snowbelt may not publish as history until they give permission
+# (Blue Mountain D10, Horseshoe D27). Their days carry only the weather, which is ours to
+# show. Take a hill out of here once it says yes in writing.
+REPORTS_ON_HOLD = {"blue-mountain", "horseshoe"}
+REPORT_FIELDS = ("status", "base_depth_cm", "runs_open", "runs_total", "lifts_open", "lifts_total")
+
+
+def without_report(row: dict) -> dict:
+    """The same day with everything the resort reported removed."""
+    return {**row, **dict.fromkeys(REPORT_FIELDS)}
+
 
 def season_start(now: datetime) -> datetime:
     """The start of the ski season `now` falls in: the last August 1, Toronto time."""

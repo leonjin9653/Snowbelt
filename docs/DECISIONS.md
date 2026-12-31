@@ -388,6 +388,7 @@ A one-request-per-page check on Dec 29 showed the October audit was out of date:
 - **What:** Leon read Horseshoe's terms of use. They allow use of the site for personal, non-commercial purposes. snowbelt is non-commercial, but showing the report publicly to other people goes beyond personal use.
 - **Decision (Leon):** stop scraping Horseshoe and email them for permission, together with the Blue Mountain request (D10). Horseshoe is taken out of `ADAPTERS` in `run_scrape.py`. Its adapter, fixtures and tests stay in the repo, so adding it back is one line. A test checks that neither hill is in the scrape list.
 - **On the map:** Horseshoe stays, with a link to its own report. Its panel and resort page say "snowbelt has paused Horseshoe’s snow report", linked to their site, and its page has only an area line, no description. Its reports collected until Dec 29 stay in the database and stay on the map (Leon). After two days the panel marks them "Report out of date", with their date.
-- **Next step:** if Horseshoe says yes in writing, add it back to `ADAPTERS` and note the permission here.
+- **History (Dec 30, Leon):** `GET /resorts/{slug}/history` returns only the weather for Horseshoe and Blue Mountain, never their reports, and their pages show no season section.
+- **Next step:** Leon has emailed Horseshoe. If they say yes in writing, add it back to `ADAPTERS`, take it out of `REPORTS_ON_HOLD` in `backend/app/history.py`, and note the permission here.
 
 **Why:** the same reasoning as D10. When a resort's terms limit how its information can be used, snowbelt asks first instead of relying on a loose reading.

@@ -100,15 +100,20 @@ def get_resort(slug: str, conn=Depends(get_conn)):
 
 @app.get("/resorts/{slug}/history", response_model=ResortHistory)
 def get_resort_history(slug: str, conn=Depends(get_conn)):
-    """One row per day of this season so far, plus the last 48 h of weather by the hour."""
+    """One row per day of this season so far, plus the last 48 h of weather by the hour.
+
+    A hill whose reports are on hold gets its weather only (history.REPORTS_ON_HOLD).
+    """
     resort_id = queries.resort_id(conn, slug)
     if resort_id is None:
         raise HTTPException(status_code=404,
                             detail=f"No active resort with slug '{slug}'")
     since = history.season_start(datetime.now(timezone.utc))
+    days = queries.history_days(conn, resort_id, since)
+    if slug in history.REPORTS_ON_HOLD:
+        days = [history.without_report(row) for row in days]
     return {"slug": slug,
-            "days": [HistoryDay.from_row(row)
-                     for row in queries.history_days(conn, resort_id, since)],
+            "days": [HistoryDay.from_row(row) for row in days],
             "recent_hours": queries.recent_hours(conn, resort_id)}
 
 
