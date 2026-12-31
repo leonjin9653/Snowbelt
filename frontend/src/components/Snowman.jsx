@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import { FLIGHT_BOX } from '../lib/rideMotion.js'
 
 // The snowbelt snowman: two snowballs, a hat, a scarf and stick arms, drawn with light and
 // volume. The light comes from the upper right. He rides a snowboard on the loading screen
@@ -72,7 +73,11 @@ function Eye({ cx }) {
 export function Snowman({ riding = false }) {
   const prefix = riding ? 'rider' : 'snowman'
   return (
-    <svg className="snowman__art" viewBox="0 0 80 100" aria-hidden="true">
+    <svg
+      className={riding ? 'snowman__art snowman__art--riding' : 'snowman__art'}
+      viewBox={riding ? FLIGHT_BOX.join(' ') : '0 0 80 100'}
+      aria-hidden="true"
+    >
       <Paints prefix={prefix} />
       <PaintPrefix.Provider value={prefix}>
         <Pieces riding={riding} />

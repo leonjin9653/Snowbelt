@@ -2,16 +2,24 @@
    slides past him. His jump is worked out in lib/rideMotion.js, which writes the
    `ride-…` keyframes and --loop used here. Only transform and opacity move, so phones stay smooth. */
 
+/* A hundredth of the height you can really see: iPhone Safari's vh ignores its address bar */
 .loading-screen {
+  --vh: 1vh;
   position: fixed;
   inset: 0;
   overflow: hidden;
   background: linear-gradient(var(--sky-top), var(--sky-middle) 45%, var(--sky-bottom) 70%);
 }
 
+@supports (height: 1svh) {
+  .loading-screen {
+    --vh: 1svh;
+  }
+}
+
 .loading-brand {
   position: absolute;
-  top: max(7vh, 28px);
+  top: max(calc(7 * var(--vh)), 28px);
   right: 0;
   left: 0;
   display: flex;
@@ -28,7 +36,7 @@
 .loading-message {
   position: absolute;
   right: var(--space-4);
-  bottom: 12vh;
+  bottom: calc(12 * var(--vh));
   left: var(--space-4);
   max-width: 34ch;
   margin: 0 auto;
@@ -43,7 +51,7 @@
   --slope-lit: #ffffff;
   --slope-deep: #d3dbf6;
   --slope-shade: #a9b7e8;
-  --ground: 36vh;      /* the snow line at the middle of the screen */
+  --ground: calc(36 * var(--vh));      /* the snow line at the middle of the screen */
   --tile: max(620px, 60vw);
   position: absolute;
   inset: 0;
@@ -54,12 +62,12 @@
   top: 0;
   left: 0;
   width: 100%;
-  height: 60vh;
+  height: calc(60 * var(--vh));
 }
 
 .ride__aurora {
   --aurora-strength: 0.6;
-  height: 60vh;
+  height: calc(60 * var(--vh));
 }
 
 /* What lights the scene: a low, warm sun behind the hills by day, the moon at night */
@@ -71,16 +79,16 @@
 
 .ride__sun {
   --sun: max(110vw, 760px);
-  bottom: calc(var(--ground) - 30vh);
+  bottom: calc(var(--ground) - calc(30 * var(--vh)));
   left: calc(84% - var(--sun) / 2);
   width: var(--sun);
-  height: 70vh;
+  height: calc(70 * var(--vh));
   background: radial-gradient(closest-side, #fff4e6, rgb(255 226 214 / 0.75) 22%, rgb(255 214 226 / 0.3) 55%, transparent);
   opacity: calc(1 - var(--glow));
 }
 
 .ride__moon {
-  top: 19vh;
+  top: calc(19 * var(--vh));
   right: 9vw;
   width: 46px;
   height: 46px;
@@ -135,7 +143,7 @@
 
 /* The hill and the rider tilt together. Its origin is the point under his board. */
 .hill {
-  --size: min(176px, 34vw, 21vh); /* how wide he is */
+  --size: min(176px, 34vw, calc(21 * var(--vh))); /* how wide he is */
   position: absolute;
   bottom: var(--ground);
   left: 50%;
@@ -194,6 +202,17 @@
   height: 100%;
   transform-origin: 50% 97%;
   animation: ride-ramp var(--loop) linear infinite;
+}
+
+/* FLIGHT_BOX in rideMotion.js, as a share of the 80 x 100 he takes up standing: big enough
+   that no piece ever leaves it */
+.snowman__art--riding {
+  position: absolute;
+  top: -120%;
+  left: -112.5%;
+  width: 325%;
+  max-width: none;
+  height: 240%;
 }
 
 /* The trick: a backflip in which he flies apart, then lands piece by piece */

@@ -18,6 +18,10 @@ const HEAD_ON = 3.16
 const HAT_LANDS = 3.72
 const HAT_FIXED = 4.22
 
+// The drawing's box while he rides: x, y, width, height, with room for every piece at its
+// furthest. iPhones cut off whatever flies outside it.
+export const FLIGHT_BOX = [-90, -120, 260, 240]
+
 const HEIGHT = 63 // how high the middle of him flies
 const MIDDLE = 60 // the point he flips around
 
