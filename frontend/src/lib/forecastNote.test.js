@@ -6,10 +6,11 @@ const at = (hoursAhead, snowfall_cm) => ({
   valid_at: new Date(NOW.getTime() + hoursAhead * 3600_000).toISOString(),
   snowfall_cm,
 })
-// 72 hours of forecast, with `soon` cm spread over the first day and `later` over the rest
+// 72 hours of forecast from 7 am: `soon` cm over the first day, `later` over the 41 hours
+// left of the 3 days shown
 function forecast(soon, later) {
   return Array.from({ length: 72 }, (_, i) =>
-    at(i + 1, i < 24 ? soon / 24 : later / 48),
+    at(i + 1, i < 24 ? soon / 24 : later / 41),
   )
 }
 
@@ -34,6 +35,11 @@ describe('forecastNote', () => {
 
   it('says when little or no snow is expected', () => {
     expect(forecastNote(forecast(0, 0.4), NOW)).toBe('Little or no snow expected in the forecast.')
+  })
+
+  it('leaves out snow past the 3 days shown under it', () => {
+    const hours = forecast(0, 0).map((h, i) => (i >= 66 ? { ...h, snowfall_cm: 2 } : h))
+    expect(forecastNote(hours, NOW)).toBe('Little or no snow expected in the forecast.')
   })
 
   it('says nothing without a forecast or without any amounts', () => {

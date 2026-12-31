@@ -23,7 +23,12 @@ describe('openDayRecord', () => {
   })
   it('says when some days have no report, and never calls them closed', () => {
     const gap = week.map((d, i) => (i === 4 ? { ...d, status: null } : d))
-    expect(openDayRecord(gap)).toBe('Reported open on 4 of 7 days with a report since Dec 22.')
+    expect(openDayRecord(gap)).toBe('Reported open on 4 of 7 days with a clear report since Dec 22.')
+  })
+  it('leaves out days whose status was unclear', () => {
+    const unclear = week.map((d, i) => (i === 4 ? { ...d, status: 'unknown' } : d))
+    expect(openDayRecord(unclear)).toBe('Reported open on 4 of 7 days with a clear report since Dec 22.')
+    expect(hasEnoughHistory(unclear.slice(1))).toBe(false)
   })
   it('has wording for a hill that hasn’t opened, and none without reports', () => {
     expect(openDayRecord(week.slice(0, 3))).toBe('Not reported open on any of 3 days since Dec 22.')
@@ -37,8 +42,10 @@ describe('openDayRecord', () => {
 })
 
 describe('sinceYesterday', () => {
+  // The report on the page, read at noon unless `more` says otherwise
+  const report = (status, more = {}) => ({ ...day('2026-12-29', status, more), scraped_at: '2026-12-29T17:00:00Z', reported_at: null, ...more })
   const compare = (yesterday, today, now = NOW) =>
-    sinceYesterday([day('2026-12-28', ...yesterday), day('2026-12-29', ...today)], now)
+    sinceYesterday([day('2026-12-28', ...yesterday), day('2026-12-29', 'closed')], report(...today), now)
 
   it('lists what changed', () => {
     expect(compare(['open'], ['open', { runs_open: 22, lifts_open: 6, base_depth_cm: 30 }])).toBe(
@@ -48,17 +55,28 @@ describe('sinceYesterday', () => {
   it('says when nothing did', () => {
     expect(compare(['open'], ['open'])).toBe('Same runs, lifts and base as yesterday.')
   })
-  it('leads with opening and closing', () => {
+  it('leads with opening', () => {
     expect(compare(['closed'], ['open'])).toBe('Open today, after being closed yesterday.')
-    expect(compare(['open'], ['closed'])).toBe('Closed today, after being open yesterday.')
+  })
+  it('says nothing unless today’s report says open', () => {
+    expect(compare(['open'], ['closed'])).toBeNull()
+    expect(compare(['open'], ['unknown'])).toBeNull()
+  })
+  it('waits until 10 am, when the numbers are today’s', () => {
+    expect(compare(['open'], ['open', { runs_open: 0, scraped_at: '2026-12-29T14:59:00Z' }])).toBeNull()
+    expect(compare(['open'], ['open', { scraped_at: '2026-12-29T15:00:00Z' }])).toBe('Same runs, lifts and base as yesterday.')
+  })
+  it('says nothing when the resort dated its report before today', () => {
+    expect(compare(['open'], ['open', { reported_at: '2026-12-28T05:00:00Z' }])).toBeNull()
+    expect(compare(['open'], ['open', { reported_at: '2026-12-29T05:00:00Z' }])).not.toBeNull()
   })
   it('says nothing when closed both days, unclear, or without a report from each day', () => {
     expect(compare(['closed'], ['closed'])).toBeNull()
     expect(compare(['unknown'], ['open'])).toBeNull()
-    expect(compare(['open'], [null])).toBeNull()
+    expect(sinceYesterday([day('2026-12-28')], null, NOW)).toBeNull()
     expect(compare(['open'], ['open'], new Date('2026-12-30T18:00:00Z'))).toBeNull()
-    expect(sinceYesterday([day('2026-12-27'), day('2026-12-29')], NOW)).toBeNull()
-    expect(sinceYesterday([], NOW)).toBeNull()
+    expect(sinceYesterday([day('2026-12-27'), day('2026-12-29')], report('open'), NOW)).toBeNull()
+    expect(sinceYesterday([], report('open'), NOW)).toBeNull()
   })
   it('doesn’t invent a change from a missing number', () => {
     expect(compare(['open', { base_depth_cm: null }], ['open'])).toBe('Same runs, lifts and base as yesterday.')
@@ -94,6 +112,33 @@ describe('surfaceGuess', () => {
   it('mentions rain', () => {
     const rain = hours((ago) => (ago >= 20 && ago < 26 ? { temperature_c: 4, precipitation_mm: 1 } : {}))
     expect(surfaceGuess(rain, NOW).reason).toBe('It rained, then froze after 5 pm on Dec 28, and it’s −5°C now.')
+  })
+  it('counts rain below zero: freezing rain is the iciest', () => {
+    const icy = hours((ago) => (ago >= 5 && ago < 15 ? { temperature_c: -1, precipitation_mm: 1.5 } : {}))
+    expect(surfaceGuess(icy, NOW)).toEqual({
+      label: 'Firm, maybe icy',
+      reason: 'Freezing rain fell until 8 am today, and it’s −5°C now.',
+    })
+  })
+  it('counts rain just above zero, and never says it froze when it didn’t', () => {
+    const drizzle = hours((ago) => (ago < 10 ? { temperature_c: 0.8, precipitation_mm: 0.5 } : {}))
+    expect(surfaceGuess(drizzle, NOW)).toEqual({ label: 'Soft or wet snow', reason: 'It’s around freezing, after rain.' })
+    const cooling = hours((ago) => (ago < 5 ? { temperature_c: 0.7 } : ago < 12 ? { temperature_c: 4 } : {}))
+    expect(surfaceGuess(cooling, NOW)).toEqual({ label: 'Soft or wet snow', reason: 'It’s around freezing, after a thaw.' })
+  })
+  it('stays firm when it froze and is now back near zero', () => {
+    const back = hours((ago) => (ago >= 30 ? { temperature_c: 3 } : ago < 2 ? { temperature_c: 0.2 } : {}))
+    expect(surfaceGuess(back, NOW).label).toBe('Firm, maybe icy')
+  })
+  it('doesn’t call an hour with no snowfall reading rain', () => {
+    const noReading = hours((ago) => (ago < 10 ? { precipitation_mm: 1, snowfall_cm: null } : {}))
+    expect(surfaceGuess(noReading, NOW).label).toBe('Packed snow')
+  })
+  it('only says "no thaw" when it never went above zero', () => {
+    expect(surfaceGuess(hours(() => ({})), NOW).reason).toBe('Little new snow and no thaw in the last 48 hours.')
+    expect(surfaceGuess(hours(() => ({ temperature_c: 0.8 })), NOW).reason).toBe(
+      'Little new snow and little or no thaw in the last 48 hours.',
+    )
   })
   it('fresh or packed when it stayed cold', () => {
     expect(surfaceGuess(hours(() => ({ snowfall_cm: 0.2 })), NOW).label).toBe('Fresh, soft snow')

@@ -1,13 +1,15 @@
-import { forecastDays, formatCm, formatHour, formatTemp, formatWind } from '../../lib/format.js'
+import { forecastAgeText, forecastDays, formatCm, formatHour, formatTemp, formatWind } from '../../lib/format.js'
 
 // The resort page's forecast: one fold-out per day (<details>, so it opens without
 // JavaScript and with the keyboard). The closed row is the day's summary; opening it
 // shows each hour. Missing amounts show as a dash, never 0.
-export function HourlyForecast({ forecast }) {
+export function HourlyForecast({ forecast, fetchedAt }) {
   const days = forecastDays(forecast)
   if (days.length === 0) return <p className="muted">No forecast yet.</p>
+  const age = forecastAgeText(fetchedAt)
   return (
     <div className="hourly">
+      {age && <p className="muted">{age}</p>}
       {days.map((day) => (
         <details key={day.date} className="hourly__day">
           <summary>

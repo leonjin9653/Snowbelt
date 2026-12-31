@@ -30,8 +30,8 @@ function breadcrumbs(steps) {
 export const isListed = (facts) => Boolean(facts.checkedOn)
 
 export function resortMeta(facts) {
-  // Only promise the report where snowbelt shows today's (not Blue Mountain, D10, etc.)
-  const hasReport = !facts.reportNote && facts.reportCollected !== false
+  // Only promise the report where snowbelt shows today's (the others have a note)
+  const hasReport = !facts.reportNote
   return {
     title: `${facts.name}: ${hasReport ? 'snow conditions' : 'weather'} and forecast | snowbelt`,
     description: hasReport

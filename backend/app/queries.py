@@ -10,8 +10,9 @@ an index straight to the newest row (LIMIT 1) instead of ranking every row in th
 table. LEFT JOIN ... ON true keeps a resort that has no report or weather yet,
 with NULLs in those columns.
 
-The 24 h snowfall is SUM() without GROUP BY: over zero rows it returns one row
-holding NULL, so a resort with no observations in the last 24 h gets NULL, never 0.
+The 24 h snowfall is SUM() without GROUP BY, so it always gives one row. COUNT(column)
+skips NULLs, so it says how many hours have a reading. Under 20 of the 24, a total would
+leave out too much: CASE without ELSE gives NULL ("not reported") instead, never 0.
 
 Indexes these rely on (see db/schema.sql): snow_reports_latest,
 weather_obs_one_per_hour (observations) and weather_forecast_latest (forecasts).
@@ -56,7 +57,7 @@ SELECT
 FROM resorts AS r
 {_REPORT_AND_WEATHER}
 LEFT JOIN LATERAL (
-    SELECT SUM(snowfall_cm) AS snow_24h_cm
+    SELECT CASE WHEN COUNT(snowfall_cm) >= 20 THEN SUM(snowfall_cm) END AS snow_24h_cm
     FROM weather_observations
     WHERE resort_id = r.id
       AND is_forecast = false
@@ -81,7 +82,7 @@ WHERE r.slug = %(slug)s
 # All rows of one forecast run share a fetched_at. The subquery finds the newest
 # run that still covers a future hour; the outer query returns that run's hours.
 FORECAST_SQL = """
-SELECT valid_at, temperature_c, precipitation_mm, snowfall_cm, wind_kmh
+SELECT fetched_at, valid_at, temperature_c, precipitation_mm, snowfall_cm, wind_kmh
 FROM weather_observations
 WHERE is_forecast = true
   AND resort_id = %(resort_id)s
@@ -191,7 +192,7 @@ weather AS (
     FROM weather_observations
     WHERE resort_id = %(resort_id)s
       AND is_forecast = false
-      AND valid_at >= %(since)s
+      AND valid_at > %(since)s
       AND valid_at <= NOW()
     GROUP BY day
 )

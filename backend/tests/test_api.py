@@ -12,7 +12,7 @@ from app.main import app
 SCRAPED = datetime(2026, 12, 25, 18, 0, tzinfo=timezone.utc)
 HOUR = datetime(2026, 12, 25, 17, 0, tzinfo=timezone.utc)
 
-RESORT = {"id": 2, "slug": "horseshoe", "name": "Horseshoe Resort",
+RESORT = {"id": 2, "slug": "moonstone", "name": "Mount St. Louis Moonstone",
           "latitude": 44.55, "longitude": -79.67, "website_url": "https://example.com/"}
 REPORT = {"scraped_at": SCRAPED, "reported_at": None, "status": "open",
           "base_depth_cm": 40, "new_snow_24h_cm": 5, "new_snow_7d_cm": None,
@@ -23,7 +23,8 @@ WEATHER = {"weather_valid_at": HOUR, "temperature_c": -4.5, "precipitation_mm": 
 NO_WEATHER = {key: None for key in WEATHER}
 SNOW_24H = {"snowfall_24h_cm": 1.5}      # list query only
 DETAIL_EXTRA = {"report_url": None, "pricing_url": None, "hours_text": None, "notes": None}
-FORECAST = [{"valid_at": HOUR, "temperature_c": -5.0, "precipitation_mm": 0.0,
+FETCHED = datetime(2026, 12, 25, 16, 45, tzinfo=timezone.utc)
+FORECAST = [{"fetched_at": FETCHED, "valid_at": HOUR, "temperature_c": -5.0, "precipitation_mm": 0.0,
              "snowfall_cm": 1.0, "wind_kmh": 20.0}]
 
 
@@ -43,7 +44,7 @@ def test_list_nests_report_and_weather(client, monkeypatch):
 
     assert len(body) == 1
     resort = body[0]
-    assert resort["slug"] == "horseshoe"
+    assert resort["slug"] == "moonstone"
     assert "id" not in resort  # internal, not part of the API
     assert resort["latest_report"]["status"] == "open"
     assert resort["latest_report"]["runs_open"] == 10
@@ -96,17 +97,39 @@ def test_detail_includes_forecast(client, monkeypatch):
     monkeypatch.setattr(queries, "get_resort", get_resort)
     monkeypatch.setattr(queries, "get_forecast", get_forecast)
 
-    response = client.get("/resorts/horseshoe")
+    response = client.get("/resorts/moonstone")
 
     assert response.status_code == 200
     body = response.json()
-    assert asked == {"slug": "horseshoe", "resort_id": 2}
+    assert asked == {"slug": "moonstone", "resort_id": 2}
     assert body["latest_report"]["base_depth_cm"] == 40
     assert body["pricing_url"] is None
     assert "snowfall_24h_cm" not in body  # list-only field
     assert body["forecast"] == [{"valid_at": "2026-12-25T17:00:00Z", "temperature_c": -5.0,
                                  "precipitation_mm": 0.0, "snowfall_cm": 1.0,
                                  "wind_kmh": 20.0}]
+
+
+def test_detail_says_when_the_forecast_was_fetched(client, monkeypatch):
+    monkeypatch.setattr(queries, "get_resort", lambda conn, slug: RESORT | DETAIL_EXTRA | REPORT | WEATHER)
+    monkeypatch.setattr(queries, "get_forecast", lambda conn, resort_id: FORECAST)
+    assert client.get("/resorts/moonstone").json()["forecast_fetched_at"] == "2026-12-25T16:45:00Z"
+
+    monkeypatch.setattr(queries, "get_forecast", lambda conn, resort_id: [])
+    assert client.get("/resorts/moonstone").json()["forecast_fetched_at"] is None
+
+
+@pytest.mark.parametrize("slug", ["horseshoe", "blue-mountain"])
+def test_a_hill_on_hold_shows_its_weather_but_no_report(client, monkeypatch, slug):
+    # No permission to publish these yet (D10, D27), though old reports are in the database
+    row = RESORT | {"slug": slug} | REPORT | WEATHER
+    monkeypatch.setattr(queries, "list_resorts", lambda conn: [row | SNOW_24H])
+    monkeypatch.setattr(queries, "get_resort", lambda conn, slug: row | DETAIL_EXTRA)
+    monkeypatch.setattr(queries, "get_forecast", lambda conn, resort_id: [])
+
+    for resort in (client.get("/resorts").json()[0], client.get(f"/resorts/{slug}").json()):
+        assert resort["latest_report"] is None
+        assert resort["weather"]["temperature_c"] == -4.5
 
 
 def test_unknown_slug_is_404(client, monkeypatch):
@@ -133,7 +156,7 @@ def test_resort_responses_are_cacheable_on_the_cdn(client, monkeypatch):
     monkeypatch.setattr(queries, "get_resort", lambda conn, slug: RESORT | DETAIL_EXTRA | REPORT | WEATHER)
     monkeypatch.setattr(queries, "get_forecast", lambda conn, resort_id: [])
 
-    for path in ("/resorts", "/resorts/horseshoe"):
+    for path in ("/resorts", "/resorts/moonstone"):
         cache = client.get(path).headers["cache-control"]
         assert "s-maxage=300" in cache and "max-age=0" in cache
 

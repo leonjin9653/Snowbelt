@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { fetchResort, NotFoundError } from '../api.js'
 import { factsFor } from '../data/resortFacts.js'
-import { reportIsStale, statusOf, weatherHeading } from '../lib/format.js'
+import { heldStatusOf, reportIsStale, weatherHeading } from '../lib/format.js'
 import { tripText } from '../lib/distance.js'
 import { ErrorNote } from './resort/ErrorNote.jsx'
 import { Forecast } from './resort/Forecast.jsx'
@@ -105,8 +105,9 @@ export function ResortPanel({ slug, summary, refreshedAt, distance, route, onClo
   const weather = resort.weather
   const snowfall24h = summary?.snowfall_24h_cm
   const stale = report && reportIsStale(report)
-  const status = statusOf(resort)
   const facts = factsFor(slug)
+  const held = Boolean(facts?.reportNote)
+  const status = heldStatusOf(resort, held)
 
   return (
     <section className={stale ? 'panel is-stale' : 'panel'} aria-labelledby="panel-title">
@@ -132,14 +133,14 @@ export function ResortPanel({ slug, summary, refreshedAt, distance, route, onClo
         )}
         <ReportNote note={facts?.reportNote} reportUrl={facts?.reportUrl} />
 
-        <ReportFacts report={report} snowfall24h={snowfall24h} />
+        <ReportFacts report={report} snowfall24h={snowfall24h} explained={held} />
 
         <h3>{weatherHeading(weather)}</h3>
         <WeatherFacts weather={weather} />
 
         <h3>Next 3 days</h3>
         {detail ? (
-          <Forecast forecast={detail.forecast} />
+          <Forecast forecast={detail.forecast} fetchedAt={detail.forecast_fetched_at} />
         ) : error ? (
           <ErrorNote onRetry={retry} />
         ) : (

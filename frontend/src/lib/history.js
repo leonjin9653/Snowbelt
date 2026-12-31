@@ -1,13 +1,14 @@
 // What a hill's collected history says (GET /resorts/<slug>/history): the open-day
 // record, what changed since yesterday, a guess at the snow surface, and the shape of the
 // season chart. Facts and estimates only; it never says which hill is better.
-import { formatCm, formatHour, formatTemp, nextDateKey, torontoDateKey } from './format.js'
+import { formatCm, formatHour, formatTemp, nextDateKey, TIME_ZONE, torontoDateKey } from './format.js'
 
 const HOUR_MS = 60 * 60 * 1000
 // The season section stays hidden until there's this much to show
 const ENOUGH_DAYS = 7
 
-const reported = (days) => days.filter((d) => d.status != null)
+// Days whose report said clearly open or closed
+const reported = (days) => days.filter((d) => d.status === 'open' || d.status === 'closed')
 
 export function hasEnoughHistory(days) {
   return reported(days).length >= ENOUGH_DAYS
@@ -24,30 +25,35 @@ export function shortDate(key) {
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 
-// "Reported open on 5 of 8 days since Dec 22." Days with no report aren't counted as
-// closed; if there are any, it says so.
+// "Reported open on 5 of 8 days since Dec 22." Days with no report, or an unclear one,
+// aren't counted as closed; if there are any, it says so.
 export function openDayRecord(days) {
   const known = reported(days)
   if (known.length === 0) return null
   const open = known.filter((d) => d.status === 'open').length
   const since = shortDate(known[0].date)
-  const all = seasonDays(known).length === known.length ? 'days' : 'days with a report'
+  const all = seasonDays(known).length === known.length ? 'days' : 'days with a clear report'
   if (open === 0) return `Not reported open on any of ${known.length} ${all} since ${since}.`
   return `Reported open on ${open} of ${known.length} ${all} since ${since}.`
 }
 
-// One sentence comparing today's report with yesterday's, or null when there isn't one of
-// each, or neither day was open (nothing a skier would act on)
-export function sinceYesterday(days, now = new Date()) {
-  const today = days.at(-1)
-  const yesterday = days.at(-2)
-  if (!today?.status || !yesterday?.status) return null
-  if (today.date !== torontoDateKey(now) || nextDateKey(yesterday.date) !== today.date) return null
-  if (today.status === 'open' && yesterday.status === 'closed') return 'Open today, after being closed yesterday.'
-  if (today.status === 'closed' && yesterday.status === 'open') return 'Closed today, after being open yesterday.'
-  if (today.status !== 'open' || yesterday.status !== 'open') return null
+// One sentence comparing `report` (the one the page shows) with yesterday's, or null when
+// there's nothing sure to say. Only an open report from today counts, and only one read
+// after 10 am: before that a hill's page can still show last night's numbers.
+const SETTLED_HOUR = 10
+const hourFormat = new Intl.DateTimeFormat('en-US', { timeZone: TIME_ZONE, hour: 'numeric', hourCycle: 'h23' })
 
-  const change = (key) => (today[key] == null || yesterday[key] == null ? 0 : today[key] - yesterday[key])
+export function sinceYesterday(days, report, now = new Date()) {
+  if (report?.status !== 'open') return null
+  const today = torontoDateKey(now)
+  const isToday = (iso) => torontoDateKey(new Date(iso)) === today
+  if (!isToday(report.scraped_at) || (report.reported_at && !isToday(report.reported_at))) return null
+  if (Number(hourFormat.format(new Date(report.scraped_at))) < SETTLED_HOUR) return null
+  const yesterday = days.find((d) => nextDateKey(d.date) === today)
+  if (yesterday?.status === 'closed') return 'Open today, after being closed yesterday.'
+  if (yesterday?.status !== 'open') return null
+
+  const change = (key) => (report[key] == null || yesterday[key] == null ? 0 : report[key] - yesterday[key])
   const count = (n, word) => n && `${plural(Math.abs(n), n > 0 ? `more ${word}` : `fewer ${word}`)} open`
   const base = change('base_depth_cm')
   const parts = [
@@ -60,11 +66,12 @@ export function sinceYesterday(days, now = new Date()) {
 }
 
 // ---------- Surface guess ----------
-// From temperatures and snowfall over the last 48 h. Snow that thaws and freezes again
-// turns hard; new snow on top softens it. Returns {label, reason}, or null when too much
-// of the weather is missing to say.
+// From temperatures, rain and snowfall over the last 48 h. Snow that thaws or gets rained
+// on and then freezes turns hard; new snow on top softens it. Returns {label, reason}, or
+// null when too much of the weather is missing to say.
 const THAW_C = 1 // a little above zero, so a brief touch of 0 °C doesn't count
-const THAW_HOURS = 2
+const FROZEN_C = -0.5 // shown as −1°C or colder, so "froze" never sits beside "0°C"
+const THAW_HOURS = 2 // and as many hours below FROZEN_C to call it frozen again
 const FRESH_CM = 5
 const DUSTING_CM = 1
 const RAIN_MM = 1
@@ -76,29 +83,44 @@ export function surfaceGuess(hours, now = new Date()) {
   const latest = known.at(-1)
   if (known.length < 36 || now - new Date(latest.valid_at) > 3 * HOUR_MS) return null
 
+  // Precipitation with no snow in it is rain, even below zero: freezing rain is the iciest
+  const isRain = (h) => h.snowfall_cm === 0 && h.precipitation_mm > 0
+  const rained = sum(known.filter(isRain), 'precipitation_mm') >= RAIN_MM
   const warm = known.filter((h) => h.temperature_c >= THAW_C)
-  const rain = sum(warm.filter((h) => !h.snowfall_cm), 'precipitation_mm')
   const thawed = warm.length >= THAW_HOURS
   const nowText = formatTemp(latest.temperature_c)
 
   if (latest.temperature_c >= THAW_C) {
     return {
       label: 'Soft or wet snow',
-      reason: rain >= RAIN_MM ? `It’s ${nowText}, and it has rained in the last 48 hours.` : `It’s ${nowText} at the hill.`,
+      reason: rained ? `It’s ${nowText}, and it has rained in the last 48 hours.` : `It’s ${nowText} at the hill.`,
     }
   }
-  if (thawed) {
-    const end = warm.at(-1).valid_at
-    const fresh = sum(known.filter((h) => h.valid_at > end), 'snowfall_cm')
-    const when = `${formatHour(end)}${torontoDateKey(new Date(end)) === torontoDateKey(now) ? ' today' : ` on ${shortDate(torontoDateKey(new Date(end)))}`}`
-    const froze = `${rain >= RAIN_MM ? 'It rained, then froze' : 'It was above freezing'} ${rain >= RAIN_MM ? 'after' : 'until'} ${when}, and it’s ${nowText} now`
+  if (thawed || rained) {
+    const last = known.findLast((h) => h.temperature_c >= THAW_C || (rained && isRain(h)))
+    const after = known.filter((h) => h.valid_at > last.valid_at)
+    const icyRain = last.temperature_c < 0 // it was still raining, and already below zero
+    if (!icyRain && after.filter((h) => h.temperature_c <= FROZEN_C).length < THAW_HOURS) {
+      return { label: 'Soft or wet snow', reason: `It’s around freezing, after ${rained ? 'rain' : 'a thaw'}.` }
+    }
+    const day = torontoDateKey(new Date(last.valid_at))
+    const when = `${formatHour(last.valid_at)}${day === torontoDateKey(now) ? ' today' : ` on ${shortDate(day)}`}`
+    const story = icyRain
+      ? `Freezing rain fell until ${when}`
+      : rained
+        ? `It rained, then froze after ${when}`
+        : `It was above freezing until ${when}`
+    const froze = `${story}, and it’s ${nowText} now`
+    const fresh = sum(after, 'snowfall_cm')
     if (fresh >= FRESH_CM) return { label: 'New snow on a firm base', reason: `${froze}, with ${formatCm(fresh)} of snow since.` }
     if (fresh >= DUSTING_CM) return { label: 'Firm, with a little new snow', reason: `${froze}, with ${formatCm(fresh)} of snow since.` }
     return { label: 'Firm, maybe icy', reason: `${froze}.` }
   }
   const fresh = sum(known, 'snowfall_cm')
-  if (fresh >= FRESH_CM) return { label: 'Fresh, soft snow', reason: `${formatCm(fresh)} of snow in 48 hours, with no thaw.` }
-  return { label: 'Packed snow', reason: 'No thaw and little new snow in the last 48 hours.' }
+  // An hour or two just above zero isn't a thaw, but "no thaw" would be too sure
+  const thaw = known.some((h) => h.temperature_c > 0) ? 'little or no thaw' : 'no thaw'
+  if (fresh >= FRESH_CM) return { label: 'Fresh, soft snow', reason: `${formatCm(fresh)} of snow in 48 hours, with ${thaw}.` }
+  return { label: 'Packed snow', reason: `Little new snow and ${thaw} in the last 48 hours.` }
 }
 
 // ---------- The season chart ----------

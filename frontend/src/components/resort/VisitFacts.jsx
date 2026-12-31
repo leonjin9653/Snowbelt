@@ -1,4 +1,5 @@
-import { formatDateKey } from '../../lib/format.js'
+import { useSyncExternalStore } from 'react'
+import { formatDateKey, torontoDateKey } from '../../lib/format.js'
 
 const OFFERS = {
   night: 'Night skiing',
@@ -8,11 +9,17 @@ const OFFERS = {
   lessons: 'Lessons',
 }
 
+// Today's Toronto date in the browser, and null in the built page. React first draws what
+// was built, then draws again with the date, so the two always match.
+const useToday = () => useSyncExternalStore(() => () => {}, () => torontoDateKey(new Date()), () => null)
+
 // Usual opening hours and what the hill offers, from resortFacts.js (D5). Shared by the
 // page and the map's panel. Anything their site doesn't say is left out, never "no".
 export function VisitFacts({ facts }) {
   const { visit } = facts
-  const hours = visit?.hours
+  const today = useToday()
+  const expired = visit?.hoursUntil && today > visit.hoursUntil
+  const hours = expired ? null : visit?.hours
   const offers = Object.keys(OFFERS).filter((key) => visit?.offers.includes(key))
   return (
     <>

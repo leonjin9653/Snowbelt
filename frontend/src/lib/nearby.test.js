@@ -17,7 +17,7 @@ describe('nearestHills', () => {
     }
   })
 
-  it('marks the hills on hold, whose numbers the page leaves out', () => {
+  it('marks the hills whose report snowbelt doesn’t show', () => {
     const near = nearestHills(factsFor('moonstone'), RESORT_FACTS)
     expect(near.find((h) => h.slug === 'horseshoe').held).toBe(true)
     expect(near.find((h) => h.slug === 'snow-valley').held).toBe(false)

@@ -30,7 +30,6 @@ export function ReportFacts({ report, snowfall24h, explained = false }) {
       <dl className="facts">
         <Fact label="Base depth" value={formatCm(report.base_depth_cm)} />
         <Fact label="Reported new snow, 24 h" value={formatCm(report.new_snow_24h_cm)} />
-        <Fact label="Reported new snow, 7 days" value={formatCm(report.new_snow_7d_cm)} />
         {snowfall24h !== undefined && <Fact label={SNOWFALL_24H} value={formatCm(snowfall24h)} />}
       </dl>
     </>

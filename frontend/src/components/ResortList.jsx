@@ -3,12 +3,13 @@ import {
   formatCm,
   formatCount,
   formatTemp,
+  heldStatusOf,
   openCountText,
   sortResorts,
   STATUS_LABELS,
-  statusOf,
   weatherIsStale,
 } from '../lib/format.js'
+import { factsFor } from '../data/resortFacts.js'
 import { formatDistance } from '../lib/distance.js'
 import { StatusDot } from './Sign.jsx'
 import { SiteLogo } from './SiteLogo.jsx'
@@ -19,7 +20,8 @@ import { ThemeSwitch } from './ThemeSwitch.jsx'
 // The snow in 24 h has its own column on the right.
 function rowFacts(resort, status, distance) {
   const facts = [STATUS_LABELS[status]]
-  const report = resort.latest_report
+  // An out-of-date report's numbers would read as today's
+  const report = status === 'stale' ? null : resort.latest_report
   const runs = report && formatCount(report.runs_open, report.runs_total)
   if (runs) facts.push(`${runs} runs`)
 
@@ -81,7 +83,7 @@ export function ResortList({ resorts, onSelect, distances = null, locationStatus
       <p className="resort-list__caption" aria-hidden="true">24 h snow</p>
       <ul className="resort-list">
         {sortResorts(resorts, undefined, distances).map((resort) => {
-          const status = statusOf(resort)
+          const status = heldStatusOf(resort, Boolean(factsFor(resort.slug)?.reportNote))
           return (
             <li key={resort.slug}>
               <button

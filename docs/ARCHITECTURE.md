@@ -130,8 +130,8 @@ scrape_runs                 -- one row per attempt, success or failure
 |---|---|---|
 | `GET /health` | `{"status": "ok"}` | Built |
 | `GET /health/freshness` | The missed-run alert (D21). For each scheduled job, the newest saved row's time, its age and its limit (observations 3 h, forecast 13 h, snow reports 24 h). 200 when all are within their limits; 503 with `"status": "stale"` when one isn't, or has no rows at all, and 503 `"error"` when the query fails. GET and HEAD, never cached | Built |
-| `GET /resorts` | All active resorts, each with `latest_report` and `weather` (the newest past hour), or `null` if there's none yet, plus `snowfall_24h_cm` (the sum of the past 24 hourly observations; `null` with no observations, `0` when none fell); for the map and list | Built |
-| `GET /resorts/{slug}` | Everything above, plus links, hours, notes and `forecast` (the newest forecast run's next 72 h); 404 for an unknown or inactive slug | Built |
+| `GET /resorts` | All active resorts, each with `latest_report` and `weather` (the newest past hour), or `null` if there's none yet, plus `snowfall_24h_cm` (the sum of the past 24 hourly observations; `null` when fewer than 20 hours have one, `0` when none fell); for the map and list. Hills on hold (D10, D27) always have `latest_report: null` | Built |
+| `GET /resorts/{slug}` | Everything above, plus links, hours, notes `forecast` (the newest forecast run's next 72 h) and `forecast_fetched_at`; 404 for an unknown or inactive slug | Built |
 | `GET /drive-times?lat=&lng=` | Driving time and road distance from a point to every active resort, from OpenRouteService's matrix API at `api.heigit.org` (D7). The point is rounded to 2 decimals (~1 km) and never stored; points outside a southern Ontario box get 422; an ORS failure is 502, and the site falls back to straight-line km. Cached on the CDN for a day per rounded point, because the free plan allows 500 matrix requests | Built |
 | `GET /resorts/{slug}/history` | One row per Toronto day of the season (status, base, runs, lifts, snowfall), plus the last 48 h of weather by the hour | Built |
 

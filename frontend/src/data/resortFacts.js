@@ -15,12 +15,15 @@
 //   trailMapUrl, webcamsUrl  links to the resort's own pages, never copies
 //   visit                    usual hours and what the hill offers (D5), read by hand from the
 //                            resort's site on `readOn`. `hours` is null when the site gives no
-//                            clear usual week. `offers` lists only what the site says it has.
+//                            clear usual week, and hidden after `hoursUntil`. `offers` lists only what the site says it has.
 //                            Blue Mountain and Horseshoe have none of these (D10, D27).
-//   reportCollected: false   snowbelt has no adapter for this hill's snow report
+//   reportNote               why the page has no snow report, with a link to theirs: on hold
+//                            (D10, D27), or snowbelt has no adapter for it yet
 
 const BLUE_MOUNTAIN_NOTE = 'snowbelt doesn’t show Blue Mountain’s snow report. See it on their site.'
 const HORSESHOE_NOTE = 'snowbelt has paused Horseshoe’s snow report. See their site for today’s.'
+const BATAWA_NOTE = 'snowbelt doesn’t collect Batawa’s snow report. See it on their site.'
+const SIR_SAMS_NOTE = 'snowbelt doesn’t collect Sir Sam’s snow report. See it on their site.'
 
 export const RESORT_FACTS = [
   {
@@ -46,7 +49,7 @@ export const RESORT_FACTS = [
       offers: ['night', 'park', 'rentals', 'lessons'],
       readOn: '2026-12-29',
     },
-    reportCollected: false,
+    reportNote: BATAWA_NOTE,
   },
   {
     slug: 'blue-mountain',
@@ -187,7 +190,6 @@ export const RESORT_FACTS = [
     websiteUrl: 'https://horseshoeresort.com/',
     reportUrl: 'https://horseshoeresort.com/ski-report-trails/',
     pricingUrl: 'https://horseshoeresort.com/ski/lift-ticket-and-rentals-pricing/',
-    oldReport: true, // from before the hold (D27); shown as past
     reportNote: HORSESHOE_NOTE,
   },
   {
@@ -210,6 +212,7 @@ export const RESORT_FACTS = [
     visit: {
       hours: [['Every day', '9 am to 9:30 pm']],
       hoursNote: 'Posted for January 5 to 30.',
+      hoursUntil: '2027-01-30',
       hoursUrl: 'https://ski-lakeridge.com/skiing-snowboarding/hours-ticket-prices/',
       offers: ['night', 'park', 'tubing', 'rentals', 'lessons'],
       readOn: '2026-12-29',
@@ -261,11 +264,12 @@ export const RESORT_FACTS = [
         ['Monday', 'Closed'],
       ],
       hoursNote: 'Posted for January 6 to March 13.',
+      hoursUntil: '2027-03-13',
       hoursUrl: 'https://www.sirsams.ca/contact',
       offers: ['rentals', 'lessons'],
       readOn: '2026-12-29',
     },
-    reportCollected: false,
+    reportNote: SIR_SAMS_NOTE,
   },
   {
     slug: 'snow-valley',

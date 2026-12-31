@@ -226,13 +226,9 @@ body {
 
 /* Live parts keep their final height while they load, so nothing below them jumps.
    Measured from the loaded pages: phones first, where long lines wrap more. */
-/* An open hill's report, with the snow surface under it; a paused hill has no surface */
+/* An open hill's report, with the snow surface under it */
 .page__pending--report {
   min-height: 529px;
-}
-
-.page__pending--old-report {
-  min-height: 383px;
 }
 
 .page__pending--weather {
@@ -242,10 +238,6 @@ body {
 @media (min-width: 900px) {
   .page__pending--report {
     min-height: 463px;
-  }
-
-  .page__pending--old-report {
-    min-height: 362px;
   }
 
   .page__pending--weather {

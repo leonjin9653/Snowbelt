@@ -1,4 +1,4 @@
-"""A hill's season so far, for GET /resorts/{slug}/history."""
+"""A hill's season so far, for GET /resorts/{slug}/history, and the hills on hold."""
 
 from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo
@@ -10,9 +10,10 @@ SEASON_STARTS = (8, 1)  # August 1: well after one ski season and before the nex
 # many hours of weather means the day's snowfall total is missing some.
 FULL_DAY_HOURS = 23
 
-# Hills whose reports snowbelt may not publish as history until they give permission
-# (Blue Mountain D10, Horseshoe D27). Their days carry only the weather, which is ours to
-# show. Take a hill out of here once it says yes in writing.
+# Hills whose reports snowbelt may not publish until they give permission (Blue Mountain
+# D10, Horseshoe D27). Every endpoint gives only their weather, which is ours to show; the
+# reports collected before the hold stay in the database. Take a hill out of here once it
+# says yes in writing.
 REPORTS_ON_HOLD = {"blue-mountain", "horseshoe"}
 REPORT_FIELDS = ("status", "base_depth_cm", "runs_open", "runs_total", "lifts_open", "lifts_total")
 

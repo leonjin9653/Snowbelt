@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, field_validator
 
-from app.history import FULL_DAY_HOURS
+from app.history import FULL_DAY_HOURS, REPORTS_ON_HOLD
 
 
 class ReportOut(BaseModel):
@@ -38,7 +38,7 @@ class Resort(BaseModel):
     latitude: float
     longitude: float
     website_url: str | None
-    latest_report: ReportOut | None      # None: no report scraped yet
+    latest_report: ReportOut | None      # None: no report scraped, or the hill is on hold
     weather: WeatherHour | None          # None: no observation yet
 
     @classmethod
@@ -51,7 +51,7 @@ class ResortListItem(Resort):
 
     List-only, because only LIST_SQL computes it; the panel reads it from the list.
     """
-    snowfall_24h_cm: float | None        # None: no observations in the last 24 h
+    snowfall_24h_cm: float | None        # None: too few of the last 24 hours were measured
 
     @field_validator("snowfall_24h_cm")
     @classmethod
@@ -67,10 +67,12 @@ class ResortDetail(Resort):
     hours_text: str | None
     notes: str | None
     forecast: list[WeatherHour]          # newest forecast run, next 72 h, oldest hour first
+    forecast_fetched_at: datetime | None  # when that run was fetched
 
     @classmethod
     def from_row(cls, row: dict, forecast: list[dict]) -> "ResortDetail":
-        return cls(**row, **_nested_from_row(row), forecast=forecast)
+        return cls(**row, **_nested_from_row(row), forecast=forecast,
+                   forecast_fetched_at=forecast[0]["fetched_at"] if forecast else None)
 
 
 class HistoryDay(BaseModel):
@@ -103,10 +105,10 @@ def _nested_from_row(row: dict) -> dict:
     """The SQL returns one flat row; group its report and weather columns.
 
     scraped_at and valid_at are NOT NULL in their tables, so NULL here means
-    the LEFT JOIN found no row at all.
+    the LEFT JOIN found no row at all. A hill on hold never shows its report.
     """
     report = None
-    if row["scraped_at"] is not None:
+    if row["scraped_at"] is not None and row["slug"] not in REPORTS_ON_HOLD:
         report = ReportOut(**row)
 
     weather = None

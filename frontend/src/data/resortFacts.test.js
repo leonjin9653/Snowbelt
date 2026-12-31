@@ -57,7 +57,8 @@ describe('resort facts', () => {
 
   it('says when and where every other hill’s hours were read, on its own site', () => {
     const site = (url) => new URL(url).hostname.replace(/^www\./, '')
-    for (const facts of RESORT_FACTS.filter((f) => !f.reportNote)) {
+    const others = RESORT_FACTS.filter((f) => !['blue-mountain', 'horseshoe'].includes(f.slug))
+    for (const facts of others) {
       expect(facts.visit.readOn).toMatch(/^20\d\d-\d\d-\d\d$/)
       expect(facts.visit.hours === null || facts.visit.hours.length > 0).toBe(true)
       for (const key of facts.visit.offers) {
@@ -66,6 +67,12 @@ describe('resort facts', () => {
       for (const url of [facts.visit.hoursUrl, facts.trailMapUrl, facts.webcamsUrl].filter(Boolean)) {
         expect(site(url)).toBe(site(facts.websiteUrl))
       }
+    }
+  })
+
+  it('has an end date wherever the hours were posted for certain weeks', () => {
+    for (const { visit } of RESORT_FACTS) {
+      if (/^Posted for/.test(visit?.hoursNote)) expect(visit.hoursUntil).toMatch(/^20\d\d-\d\d-\d\d$/)
     }
   })
 

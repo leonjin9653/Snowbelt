@@ -387,8 +387,9 @@ A one-request-per-page check on Dec 29 showed the October audit was out of date:
 
 - **What:** Leon read Horseshoe's terms of use. They allow use of the site for personal, non-commercial purposes. snowbelt is non-commercial, but showing the report publicly to other people goes beyond personal use.
 - **Decision (Leon):** stop scraping Horseshoe and email them for permission, together with the Blue Mountain request (D10). Horseshoe is taken out of `ADAPTERS` in `run_scrape.py`. Its adapter, fixtures and tests stay in the repo, so adding it back is one line. A test checks that neither hill is in the scrape list.
-- **On the map:** Horseshoe stays, with a link to its own report. Its panel and resort page say "snowbelt has paused Horseshoe’s snow report", linked to their site, and its page has only an area line, no description. Its reports collected until Dec 29 stay in the database and stay on the map (Leon). After two days the panel marks them "Report out of date", with their date.
+- **On the map:** Horseshoe stays, with a link to its own report. Its panel and resort page say "snowbelt has paused Horseshoe’s snow report", linked to their site, and its page has only an area line, no description.
 - **History (Dec 30, Leon):** `GET /resorts/{slug}/history` returns only the weather for Horseshoe and Blue Mountain, never their reports, and their pages show no season section.
+- **Its last report is hidden (Dec 31, Leon):** `/resorts` and `/resorts/{slug}` give no report for either hill, whatever is in the database. The reports collected until Dec 29 stay there. The list, panel and page say "Report on their site".
 - **Next step:** Leon has emailed Horseshoe. If they say yes in writing, add it back to `ADAPTERS`, take it out of `REPORTS_ON_HOLD` in `backend/app/history.py`, and note the permission here.
 
 **Why:** the same reasoning as D10. When a resort's terms limit how its information can be used, snowbelt asks first instead of relying on a loose reading.
@@ -404,3 +405,14 @@ A one-request-per-page check on Dec 29 showed the October audit was out of date:
 - **Shared code:** fetching, `X / Y` counts, dates and open/closed wording live in `collectors/parsing.py`, not in each adapter. A timeout or server error gets one retry after 10 s; a refusal (403) never does.
 - **Third "unknown" in a row turns the run red, once.** The report is still saved. This is how a page that changed quietly gets noticed.
 - **Scrape times** are 7 AM, noon and 4 PM Toronto time, set in Toronto time at cron-job.org. From Dec 28 to 31 they ran at noon, 5 PM and 9 PM, because the UTC hours had been entered as Toronto time.
+
+**Only claims the data supports**
+- **"4 hills reported open"** replaces "4 of 12 hills open today" (Leon). Hills with no report here may be open too. With no current report at all it says "No current reports".
+- **Out-of-date reports lose their numbers** in the map's list and in nearby hills; they only say "Report out of date".
+- **The surface guess counts rain at any temperature.** Precipitation in an hour with 0 cm of snowfall is rain, so freezing rain now gives "Firm, maybe icy". It says "froze" only when it was −0.5 °C or colder for 2 hours after, and "no thaw" only when it never went above 0 °C.
+- **An hour's snowfall fell before its timestamp**, so the midnight hour counts for the day that just ended, in the forecast as in the season chart. The forecast sentence covers only the 3 days shown under it, and a forecast over 12 hours old says how old it is.
+- **"Since yesterday" compares the report on the page**, and only when it says open and was read after 10 AM. Earlier than that, a page can still show last night's numbers.
+- **"Snowfall, 24 h" needs 20 of the 24 hours**, or it's "Not reported": a total with hours missing is too low.
+- **Hours posted for certain weeks disappear after their last day** (Lakeridge Jan 30, Sir Sam's Mar 13).
+- **Batawa and Sir Sam's say snowbelt doesn't collect their report**, instead of "No report yet".
+- The "Reported new snow, 7 days" row is gone from the pages: hardly any hill posts it. The API still returns it.

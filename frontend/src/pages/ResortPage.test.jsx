@@ -77,6 +77,13 @@ describe('a built resort page', () => {
     expect(horseshoe).not.toContain('page__description')
     expect(horseshoe).not.toContain('about-title')
   })
+
+  it('says so for the hills snowbelt doesn’t collect, with a link', () => {
+    const batawa = renderResort('batawa')
+    expect(text(batawa)).toContain('snowbelt doesn’t collect Batawa’s snow report.')
+    expect(batawa).toContain('href="https://www.batawaskihill.com/"')
+    expect(text(renderResort('sir-sams'))).toContain('snowbelt doesn’t collect Sir Sam’s snow report.')
+  })
 })
 
 describe('the list of all pages', () => {

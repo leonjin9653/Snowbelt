@@ -2,11 +2,10 @@ import { formatReportDate, formatReportTime, reportIsStale } from '../../lib/for
 
 // Where the numbers come from and when they were read. `show` picks 'report',
 // 'weather' or both (the resort page credits each in its own section).
-// `stale` forces the out-of-date wording (a paused hill's old report).
-export function Source({ resort, show = 'both', stale: forcedStale }) {
+export function Source({ resort, show = 'both' }) {
   const report = resort.latest_report
   const reportLink = resort.report_url ?? resort.website_url
-  const stale = forcedStale || (report && reportIsStale(report))
+  const stale = report && reportIsStale(report)
   const showReport = show !== 'weather' && report
   const showWeather = show !== 'report' && resort.weather
   if (!showReport && !showWeather) return null

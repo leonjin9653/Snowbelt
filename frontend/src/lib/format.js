@@ -7,6 +7,7 @@ export const TIME_ZONE = 'America/Toronto'
 export const STALE_AFTER_HOURS = 36
 // Observations arrive hourly; two hours without one means the weather job is behind
 export const WEATHER_STALE_AFTER_HOURS = 2
+const FORECAST_OLD_AFTER_HOURS = 12
 
 const HOUR_MS = 60 * 60 * 1000
 const DAY_MS = 24 * HOUR_MS
@@ -26,21 +27,13 @@ export const STATUS_LABELS = {
   unknown: 'Status not reported',
   stale: 'Report out of date',
   none: 'No report yet',
-  paused: 'Report paused',
   held: 'Report on their site',
 }
 
-// Hills whose report snowbelt doesn't read (Blue Mountain D10, Horseshoe D27; they
-// have a reportNote). Their last report is never shown as today's: 'paused' when we
-// still hold an old one, 'held' when we have none.
+// The same, or 'held' for a hill whose report snowbelt doesn't read: the ones with a
+// reportNote in resortFacts.js (on hold, or not collected)
 export function heldStatusOf(resort, held, now = new Date()) {
-  if (!held) return statusOf(resort, now)
-  return resort.latest_report ? 'paused' : 'held'
-}
-
-// "Last report: Open, Dec 29" for a paused hill's header
-export function lastReportText(report) {
-  return `Last report: ${STATUS_LABELS[report.status]}, ${dayFormat.format(new Date(report.scraped_at))}`
+  return held ? 'held' : statusOf(resort, now)
 }
 
 // Open resorts first, then nearest first when we know distances (D19, D7), then A–Z.
@@ -59,11 +52,14 @@ export function sortResorts(resorts, now = new Date(), distances = null) {
   })
 }
 
-// "5 of 12 hills open today", counted from the live data (the list's sky header)
+// "4 hills reported open", from the reports that are still current (the list's sky header).
+// No total: some hills have no report here, and those may be open too.
 export function openCountText(resorts, now = new Date()) {
-  const open = resorts.filter((r) => statusOf(r, now) === 'open').length
-  if (open === 0) return 'No hills open today'
-  return `${open} of ${resorts.length} hills open today`
+  const statuses = resorts.map((r) => statusOf(r, now))
+  if (statuses.every((s) => s === 'none' || s === 'stale')) return 'No current reports'
+  const open = statuses.filter((s) => s === 'open').length
+  if (open === 0) return 'No hills reported open'
+  return `${open} ${open === 1 ? 'hill' : 'hills'} reported open`
 }
 
 const clockFormat = new Intl.DateTimeFormat('en-US', {
@@ -149,6 +145,13 @@ export function formatReportDate(iso) {
   return dayFormat.format(new Date(iso))
 }
 
+// "This forecast is from 1:45 am, 14 h ago." once it's over 12 h old, or null. A new one
+// is fetched every 6 hours, so 12 means two were missed.
+export function forecastAgeText(fetchedAt, now = new Date()) {
+  if (!fetchedAt || now - new Date(fetchedAt) <= FORECAST_OLD_AFTER_HOURS * HOUR_MS) return null
+  return `This forecast is from ${formatReportTime(fetchedAt, now)}.`
+}
+
 // The latest weather hour is too old to call "now"
 export function weatherIsStale(weather, now = new Date()) {
   return now - new Date(weather.valid_at) > WEATHER_STALE_AFTER_HOURS * HOUR_MS
@@ -220,11 +223,15 @@ export function dailySummaries(forecast, now = new Date(), days = 3) {
   return forecastDays(forecast, now, days).map(({ hours: _hours, ...summary }) => summary)
 }
 
-// The same summaries, each with its own hours, for the resort page's hour-by-hour view
+// The same summaries, each with its own hours, for the resort page's hour-by-hour view.
+// An hour's snowfall is what fell in the 60 minutes before it, so the midnight hour
+// belongs to the day that just ended (the season chart counts it the same way).
+const dayOf = (hour) => new Date(Date.parse(hour.valid_at) - HOUR_MS)
+
 export function forecastDays(forecast, now = new Date(), days = 3) {
   const byDay = new Map()
   for (const hour of forecast) {
-    const key = torontoDateKey(new Date(hour.valid_at))
+    const key = torontoDateKey(dayOf(hour))
     if (!byDay.has(key)) byDay.set(key, [])
     byDay.get(key).push(hour)
   }
@@ -233,7 +240,7 @@ export function forecastDays(forecast, now = new Date(), days = 3) {
   const tomorrowKey = nextDateKey(todayKey)
 
   return [...byDay.entries()].slice(0, days).map(([key, hours]) => {
-    let label = weekdayFormat.format(new Date(hours[0].valid_at))
+    let label = weekdayFormat.format(dayOf(hours[0]))
     if (key === todayKey) label = 'Rest of today'
     else if (key === tomorrowKey) label = 'Tomorrow'
     return {

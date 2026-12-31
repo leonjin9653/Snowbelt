@@ -1,7 +1,9 @@
 // One plain sentence about the snow in the forecast, for the resort page:
 // "About 8 cm of snow expected in the next 24 hours, then little or none."
-// Facts only: amounts and timing. It never judges a day as good or bad, because
+// It covers the days shown under it, no more. Facts only: amounts and timing. It never judges a day as good or bad, because
 // ranking is Leon's to write.
+
+import { forecastDays } from './format.js'
 
 const HOUR_MS = 60 * 60 * 1000
 const NOTICEABLE_CM = 1 // under this, it reads as "little or no snow"
@@ -16,8 +18,9 @@ function total(hours) {
 export function forecastNote(forecast, now = new Date()) {
   if (!forecast?.length) return null
   const cutoff = now.getTime() + 24 * HOUR_MS
-  const soonHours = forecast.filter((h) => new Date(h.valid_at).getTime() <= cutoff)
-  const laterHours = forecast.filter((h) => new Date(h.valid_at).getTime() > cutoff)
+  const shown = forecastDays(forecast, now).flatMap((day) => day.hours)
+  const soonHours = shown.filter((h) => new Date(h.valid_at).getTime() <= cutoff)
+  const laterHours = shown.filter((h) => new Date(h.valid_at).getTime() > cutoff)
   const soon = total(soonHours)
   const later = total(laterHours)
   if (soon == null && later == null) return null

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   dailySummaries,
+  forecastAgeText,
   forecastDays,
   formatHour,
   formatCm,
@@ -10,7 +11,6 @@ import {
   formatClock,
   heldStatusOf,
   isStale,
-  lastReportText,
   nextDateKey,
   openCountText,
   reportIsStale,
@@ -163,8 +163,7 @@ describe('sortResorts', () => {
 describe('heldStatusOf', () => {
   const fresh = { latest_report: { status: 'open', scraped_at: '2026-12-26T12:40:00Z', reported_at: null } }
 
-  it('never calls a held hill\'s report today\'s, however recent', () => {
-    expect(heldStatusOf(fresh, true, NOW)).toBe('paused')
+  it('sends people to the resort for a hill snowbelt doesn’t read', () => {
     expect(heldStatusOf({ latest_report: null }, true, NOW)).toBe('held')
   })
 
@@ -174,12 +173,11 @@ describe('heldStatusOf', () => {
   })
 })
 
-describe('lastReportText', () => {
-  it('names the old status and the Toronto day it was read', () => {
-    // 3:30 am UTC on Dec 30 is still Dec 29 in Toronto
-    expect(lastReportText({ status: 'open', scraped_at: '2026-12-30T03:30:00Z' })).toBe(
-      'Last report: Open, Dec 29',
-    )
+describe('forecastAgeText', () => {
+  it('speaks up only once the forecast is over 12 hours old', () => {
+    expect(forecastAgeText('2026-12-26T03:40:00Z', NOW)).toBeNull()
+    expect(forecastAgeText('2026-12-26T03:39:00Z', NOW)).toBe('This forecast is from Dec 25, 10:39 pm, 12 h ago.')
+    expect(forecastAgeText(null, NOW)).toBeNull()
   })
 })
 
@@ -292,17 +290,17 @@ describe('openCountText', () => {
     latest_report: status ? { status, scraped_at, reported_at: null } : null,
   })
 
-  it('counts open hills out of all of them', () => {
-    const resorts = [resort('open'), resort('open'), resort('closed'), resort(null)]
-    expect(openCountText(resorts, NOW)).toBe('2 of 4 hills open today')
+  it('counts the hills reported open', () => {
+    expect(openCountText([resort('open'), resort('open'), resort('closed'), resort(null)], NOW)).toBe('2 hills reported open')
   })
 
   it("doesn't count an out-of-date open report", () => {
-    expect(openCountText([resort('open', old), resort('open')], NOW)).toBe('1 of 2 hills open today')
+    expect(openCountText([resort('open', old), resort('open')], NOW)).toBe('1 hill reported open')
   })
 
-  it('says so when none are open', () => {
-    expect(openCountText([resort('closed'), resort(null)], NOW)).toBe('No hills open today')
+  it('tells "none open" apart from "nothing current to go on"', () => {
+    expect(openCountText([resort('closed'), resort(null)], NOW)).toBe('No hills reported open')
+    expect(openCountText([resort('open', old), resort(null)], NOW)).toBe('No current reports')
   })
 })
 
@@ -318,6 +316,11 @@ describe('forecastDays', () => {
     const days = forecastDays(forecast, NOW)
     expect(days.map((d) => d.hours.length)).toEqual([2, 1])
     expect(days[0].hours[1].valid_at).toBe('2026-12-27T03:00:00Z')
+  })
+
+  it('gives the midnight hour to the day that just ended: its snow fell before midnight', () => {
+    const days = forecastDays([...forecast, hour('2026-12-28T05:00:00Z', 4), hour('2026-12-28T06:00:00Z', 1)], NOW)
+    expect(days.map((d) => [d.label, d.snowfall_cm])).toEqual([['Rest of today', 1.5], ['Tomorrow', 6], ['Monday', 1]])
   })
 
   it('matches dailySummaries apart from the hours', () => {

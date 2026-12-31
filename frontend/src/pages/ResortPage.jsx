@@ -19,7 +19,6 @@ import { forecastNote } from '../lib/forecastNote.js'
 import {
   formatCm,
   heldStatusOf,
-  lastReportText,
   reportIsStale,
   STATUS_LABELS,
   weatherHeading,
@@ -105,19 +104,17 @@ function LiveBlock({ live, error, retry, main = false, size, rows, fallback, chi
 }
 
 // One of the nearby hills: name and distance are built in, the conditions load live.
-// "Snowfall" is our weather reading; a hill on hold shows no numbers at all.
+// "Snowfall" is our weather reading. An out-of-date report's base isn't shown.
 function NearbyHill({ hill, summary }) {
   let facts = null
   let status = null
   if (summary) {
     status = heldStatusOf(summary, hill.held)
     const parts = [STATUS_LABELS[status]]
-    if (!hill.held) {
-      const snow = formatCm(summary.snowfall_24h_cm)
-      if (snow) parts.push(`${snow} snowfall in 24 h`)
-      const base = formatCm(summary.latest_report?.base_depth_cm)
-      if (base) parts.push(`${base} base`)
-    }
+    const snow = formatCm(summary.snowfall_24h_cm)
+    if (snow) parts.push(`${snow} snowfall in 24 h`)
+    const base = status === 'stale' ? null : formatCm(summary.latest_report?.base_depth_cm)
+    if (base) parts.push(`${base} base`)
     facts = parts.join(', ')
   }
   return (
@@ -177,18 +174,14 @@ export function ResortPage({
   const detail = live?.detail
   const summary = live?.bySlug.get(facts.slug)
   const report = detail?.latest_report
+  // Snowbelt doesn't show this hill's report, and a note says why
   const held = Boolean(facts.reportNote)
   const status = detail ? heldStatusOf(detail, held) : null
-  // A paused hill's report is always shown as past, however recent it is
-  const stale = report && (held || reportIsStale(report))
-  // A hill on hold shows none of its collected reports as history (D10, D27)
-  const history = held ? null : live?.history
-  const change = history && sinceYesterday(history.days)
+  const stale = report && reportIsStale(report)
+  const history = live?.history
+  const change = history && sinceYesterday(history.days, report)
   const surface = history && status === 'open' ? surfaceGuess(history.recent_hours) : null
   const snowfall24h = summary?.snowfall_24h_cm
-  // How much to hold room for under Today: a report, one line saying there isn't one,
-  // or nothing (a hill on hold already has its note)
-  const hasReport = facts.oldReport || (!held && facts.reportCollected !== false)
 
   return (
     <div className={stale ? 'page is-stale' : 'page'}>
@@ -214,9 +207,7 @@ export function ResortPage({
         </h1>
         <p className="page__area">{facts.area}</p>
         <div className="page__status">
-          {status && (
-            <StatusSign status={status} label={status === 'paused' ? lastReportText(report) : undefined} />
-          )}
+          {status && <StatusSign status={status} />}
         </div>
         <a className="page__map-link" href={`/?resort=${facts.slug}`}>
           See it on the map
@@ -232,8 +223,8 @@ export function ResortPage({
             error={error}
             retry={retry}
             main
-            size={held && hasReport ? 'old-report' : hasReport ? 'report' : 'none'}
-            rows={hasReport ? 6 : held ? 0 : 1}
+            size={held ? 'none' : 'report'}
+            rows={held ? 0 : 6}
             fallback={<a href={facts.reportUrl}>See {facts.name}’s own snow report</a>}
           >
             {() => (
@@ -241,7 +232,7 @@ export function ResortPage({
                 {change && <p className="since-yesterday">{change}</p>}
                 <ReportFacts report={report} explained={held} />
                 {surface && <Surface {...surface} />}
-                <Source resort={detail} show="report" stale={held} />
+                <Source resort={detail} show="report" />
               </>
             )}
           </LiveBlock>
@@ -314,7 +305,7 @@ export function ResortPage({
                   <WeatherFacts weather={detail.weather} snowfall24h={snowfall24h} />
                   <h3>Next 3 days, hour by hour</h3>
                   {note && <p className="forecast-note">{note}</p>}
-                  <HourlyForecast forecast={detail.forecast} />
+                  <HourlyForecast forecast={detail.forecast} fetchedAt={detail.forecast_fetched_at} />
                   <Source resort={detail} show="weather" />
                 </>
               )
