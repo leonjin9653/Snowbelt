@@ -1,3 +1,4 @@
+import { CheckFirst } from '../components/CheckFirst.jsx'
 import { SiteLogo } from '../components/SiteLogo.jsx'
 import { SkyHeader } from '../components/SkyHeader.jsx'
 import { ThemeSwitch } from '../components/ThemeSwitch.jsx'
@@ -37,10 +38,8 @@ export function ResortIndex({ resorts }) {
         </p>
       </main>
       <footer className="page__footer">
-        <p>
-          snowbelt isn’t affiliated with any of these resorts. Conditions change, so check with the
-          resort before you drive.
-        </p>
+        <CheckFirst />
+        <p>snowbelt isn’t affiliated with any of these resorts.</p>
       </footer>
     </div>
   )

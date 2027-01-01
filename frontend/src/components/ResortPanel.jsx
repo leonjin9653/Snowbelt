@@ -11,6 +11,7 @@ import { ReportNote } from './resort/ReportNote.jsx'
 import { Source } from './resort/Source.jsx'
 import { VisitFacts } from './resort/VisitFacts.jsx'
 import { WeatherFacts } from './resort/WeatherFacts.jsx'
+import { CheckFirst } from './CheckFirst.jsx'
 import { LoadingRows } from './LoadingRows.jsx'
 import { StatusSign } from './Sign.jsx'
 import { SiteLogo } from './SiteLogo.jsx'
@@ -169,6 +170,7 @@ export function ResortPanel({ slug, summary, refreshedAt, distance, route, onClo
         )}
 
         <Source resort={resort} />
+        <CheckFirst />
       </div>
     </section>
   )

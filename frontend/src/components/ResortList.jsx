@@ -10,6 +10,7 @@ import {
 } from '../lib/format.js'
 import { formatDistance } from '../lib/distance.js'
 import { listStatus } from '../lib/listStatus.js'
+import { CheckFirst } from './CheckFirst.jsx'
 import { StatusDot } from './Sign.jsx'
 import { SiteLogo } from './SiteLogo.jsx'
 import { SkyHeader } from './SkyHeader.jsx'
@@ -77,36 +78,39 @@ export function ResortList({ resorts, onSelect, distances = null, locationStatus
     return <p className="muted side__note">No resorts to show right now. Check back later.</p>
   }
   return (
-    <nav aria-label="Resorts">
-      {notice && <p className="resort-list__notice" role="status">{notice}</p>}
-      <SortNote status={locationStatus} />
-      {/* Screen readers hear "new snow in 24 hours" on each row instead */}
-      <p className="resort-list__caption" aria-hidden="true">24 h snow</p>
-      <ul className="resort-list">
-        {sortResorts(resorts, undefined, distances).map((resort) => {
-          const status = listStatus(resort)
-          return (
-            <li key={resort.slug}>
-              <button
-                type="button"
-                className="resort-row"
-                data-slug={resort.slug}
-                onClick={() => onSelect(resort.slug)}
-              >
-                <StatusDot status={status} />
-                <span className="resort-row__name">{resort.name}</span>
-                <span className="resort-row__facts">
-                  {rowFacts(resort, status, distances?.[resort.slug])}
-                </span>
-                <Snow24h cm={resort.snowfall_24h_cm} />
-              </button>
-            </li>
-          )
-        })}
-      </ul>
-      <p className="resort-list__pages">
-        <a href="/resorts">All resort pages</a>
-      </p>
-    </nav>
+    <>
+      <nav aria-label="Resorts">
+        {notice && <p className="resort-list__notice" role="status">{notice}</p>}
+        <SortNote status={locationStatus} />
+        {/* Screen readers hear "new snow in 24 hours" on each row instead */}
+        <p className="resort-list__caption" aria-hidden="true">24 h snow</p>
+        <ul className="resort-list">
+          {sortResorts(resorts, undefined, distances).map((resort) => {
+            const status = listStatus(resort)
+            return (
+              <li key={resort.slug}>
+                <button
+                  type="button"
+                  className="resort-row"
+                  data-slug={resort.slug}
+                  onClick={() => onSelect(resort.slug)}
+                >
+                  <StatusDot status={status} />
+                  <span className="resort-row__name">{resort.name}</span>
+                  <span className="resort-row__facts">
+                    {rowFacts(resort, status, distances?.[resort.slug])}
+                  </span>
+                  <Snow24h cm={resort.snowfall_24h_cm} />
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+        <p className="resort-list__pages">
+          <a href="/resorts">All resort pages</a>
+        </p>
+      </nav>
+      <CheckFirst />
+    </>
   )
 }

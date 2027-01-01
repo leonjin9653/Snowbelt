@@ -711,6 +711,35 @@ a:hover {
   margin: 0 0 6px;
 }
 
+/* Check with the resort, and who to tell about a mistake (CheckFirst.jsx) */
+.check-first {
+  color: var(--muted);
+  font-size: var(--size-small);
+}
+
+.check-first p {
+  margin: 0 0 6px;
+}
+
+.panel .check-first {
+  margin-top: var(--space-3);
+}
+
+/* At the end of the list, lined up with the rows */
+.side > .check-first {
+  margin: var(--space-4) 0;
+  padding: 0 var(--space-6);
+}
+
+/* Touch screens: a taller target around the address */
+@media (pointer: coarse) {
+  .check-first a {
+    display: inline-block;
+    padding: 12px 0;
+    margin: -12px 0;
+  }
+}
+
 .error-note p {
   margin: var(--space-2) 0;
 }

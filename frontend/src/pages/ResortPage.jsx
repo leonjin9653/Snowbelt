@@ -8,6 +8,7 @@ import { ReportFacts } from '../components/resort/ReportFacts.jsx'
 import { ReportNote } from '../components/resort/ReportNote.jsx'
 import { SeasonChart } from '../components/resort/SeasonChart.jsx'
 import { Source } from '../components/resort/Source.jsx'
+import { CheckFirst } from '../components/CheckFirst.jsx'
 import { VisitFacts } from '../components/resort/VisitFacts.jsx'
 import { WeatherFacts } from '../components/resort/WeatherFacts.jsx'
 import { LoadingRows } from '../components/LoadingRows.jsx'
@@ -323,10 +324,8 @@ export function ResortPage({ facts, nearby }) {
         </ErrorBoundary>
       </main>
       <footer className="page__footer">
-        <p>
-          snowbelt isn’t affiliated with {facts.name}. Conditions change, so check with the resort
-          before you drive.
-        </p>
+        <CheckFirst />
+        <p>snowbelt isn’t affiliated with {facts.name}.</p>
         <p>
           Weather from <a href="https://open-meteo.com/">Open-Meteo</a> (CC BY 4.0). Snow reports
           from each resort’s website.
