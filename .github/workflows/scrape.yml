@@ -1,14 +1,8 @@
 name: Scrape snow reports
 
 on:
-  # GitHub's own cron is best-effort and skips runs (D15). It stays as a fallback
-  # until cron-job.org takes over; see EXTERNAL_SCHEDULER below.
-  schedule:
-    # Times are UTC (GitHub cron can't follow daylight saving). 12:00, 17:00, 21:00 UTC
-    # = 7 AM, noon, 4 PM in Toronto in winter (EST); 8 AM, 1 PM, 5 PM from Mar 14 (EDT)
-    - cron: "0 12,17,21 * * *"
-  # cron-job.org starts runs through GitHub's API at the same three times (D14).
-  # Also the "Run workflow" button in the Actions tab.
+  # cron-job.org starts a run at 7 AM, noon and 4 PM Toronto time, through GitHub's API
+  # (D14). Also the "Run workflow" button in the Actions tab.
   workflow_dispatch: {}
 
 # The job only needs to read the repo. It writes to Neon with its own secret.
@@ -22,9 +16,6 @@ concurrency:
 
 jobs:
   scrape:
-    # Once cron-job.org is set up, set the repository variable EXTERNAL_SCHEDULER to
-    # "true" and GitHub's cron runs skip themselves, so nothing runs twice.
-    if: github.event_name != 'schedule' || vars.EXTERNAL_SCHEDULER != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:

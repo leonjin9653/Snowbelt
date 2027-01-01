@@ -10,6 +10,7 @@ import { ResortIndex } from './ResortIndex.jsx'
 import { ResortPage } from './ResortPage.jsx'
 
 export * from './head.js'
+export * from './headers.js'
 export { RESORT_FACTS }
 
 // What the browser needs to pick up where the built HTML left off

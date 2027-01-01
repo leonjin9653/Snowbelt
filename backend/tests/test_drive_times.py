@@ -4,9 +4,8 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app import drive_times, queries
-from app.database import get_conn
-from app.main import app
+from app import drive_times, main
+from app import ors as ors_client
 
 RESORTS = [
     {"slug": "horseshoe", "latitude": 44.55, "longitude": -79.67},
@@ -43,7 +42,7 @@ def ors(monkeypatch):
 
     fake = Fake()
     fake.calls = calls
-    monkeypatch.setattr(drive_times.httpx, "post", fake.post)
+    monkeypatch.setattr(ors_client.httpx, "post", fake.post)
     return fake
 
 
@@ -74,7 +73,7 @@ def test_converts_seconds_to_minutes_and_keeps_no_route_as_none(ors):
 
 def test_missing_key_is_unavailable(ors, monkeypatch):
     monkeypatch.delenv("ORS_API_KEY")
-    with pytest.raises(drive_times.DriveTimesUnavailable, match="ORS_API_KEY"):
+    with pytest.raises(ors_client.Unavailable, match="ORS_API_KEY"):
         drive_times.drive_times(43.65, -79.38, RESORTS)
     assert ors.calls == []
 
@@ -83,11 +82,13 @@ def test_missing_key_is_unavailable(ors, monkeypatch):
     httpx.ConnectTimeout("slow"),
     FakeResponse({"error": "quota"}, status=429),
     FakeResponse({"unexpected": True}),
+    FakeResponse({"durations": [None], "distances": [None]}),
+    FakeResponse(["not", "an", "object"]),
     FakeResponse({"durations": [[60.0]], "distances": [[1.0]]}),  # one result for two resorts
 ])
 def test_ors_problems_become_unavailable(ors, reply):
     ors.reply = reply
-    with pytest.raises(drive_times.DriveTimesUnavailable):
+    with pytest.raises(ors_client.Unavailable):
         drive_times.drive_times(43.65, -79.38, RESORTS)
 
 
@@ -100,10 +101,8 @@ def test_no_resorts_needs_no_request(ors):
 
 @pytest.fixture
 def client(monkeypatch):
-    app.dependency_overrides[get_conn] = lambda: "fake-conn"
-    monkeypatch.setattr(queries, "resort_points", lambda conn: RESORTS)
-    yield TestClient(app)
-    app.dependency_overrides.clear()
+    monkeypatch.setattr(main, "_resort_points", lambda: RESORTS)
+    return TestClient(main.app)
 
 
 def test_route_rounds_the_location_before_using_it(client, ors):

@@ -3,14 +3,15 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from urllib.parse import urlencode
 
+import psycopg
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 
-from app import driving_route, drive_times, freshness, history, queries
+from app import driving_route, drive_times, freshness, history, ors, queries
 from app.database import get_conn, pool
-from app.models import (DriveTimes, DrivingRoute, HistoryDay, ResortDetail, ResortHistory,
-                        ResortListItem)
+from app.models import (DriveTimes, DrivingRoute, HistoryDay, Resort, ResortDetail,
+                        ResortHistory)
 
 
 @asynccontextmanager
@@ -24,12 +25,9 @@ app = FastAPI(title="snowbelt API", lifespan=lifespan)
 
 # Browsers only let a page call an API on another origin if the API allows it (CORS).
 # Comma-separated list; the default is Vite's dev server.
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[origin.strip() for origin in
-                   os.environ.get("CORS_ORIGINS", "http://localhost:5173").split(",")],
-    allow_methods=["GET"],
-)
+ALLOWED_ORIGINS = [origin.strip() for origin in
+                   os.environ.get("CORS_ORIGINS", "http://localhost:5173").split(",")]
+app.add_middleware(CORSMiddleware, allow_origins=ALLOWED_ORIGINS, allow_methods=["GET"])
 
 # Successful resort responses may be cached by Vercel's CDN for 5 minutes and then
 # served stale for up to 10 more while one request refreshes them in the background.
@@ -44,9 +42,23 @@ RESORTS_CACHE_CONTROL = "public, max-age=0, s-maxage=300, stale-while-revalidate
 DRIVE_TIMES_CACHE_CONTROL = "public, max-age=0, s-maxage=86400"
 
 
+def _turned_away(request: Request) -> JSONResponse | RedirectResponse | None:
+    """An answer that needs no database, for requests that would sidestep the CDN's cache.
+
+    The CDN keeps one copy per address and per Origin header. Made-up origins and extra
+    query strings would each miss it, and a script could send every request on to Neon.
+    """
+    origin = request.headers.get("origin")
+    if origin is not None and origin not in ALLOWED_ORIGINS:
+        return JSONResponse(status_code=403, content={"detail": "This origin isn't allowed"})
+    if request.url.path.startswith("/resorts") and request.url.query:
+        return RedirectResponse(request.url.path, status_code=308)
+    return None
+
+
 @app.middleware("http")
 async def cache_headers(request: Request, call_next):
-    response = await call_next(request)
+    response = _turned_away(request) or await call_next(request)
     path = request.url.path
     if response.status_code != 200:
         response.headers["Cache-Control"] = "no-store"
@@ -57,6 +69,12 @@ async def cache_headers(request: Request, call_next):
     else:
         response.headers["Cache-Control"] = "no-store"
     return response
+
+
+@app.exception_handler(psycopg.OperationalError)
+def database_down(request: Request, error: psycopg.OperationalError):
+    """Neon didn't answer in time, or dropped the connection (PoolTimeout is one of these)."""
+    return JSONResponse(status_code=503, content={"detail": "The database isn't answering right now"})
 
 
 @app.api_route("/health", methods=["GET", "HEAD"])  # some uptime monitors send HEAD
@@ -81,10 +99,10 @@ def health_freshness(conn=Depends(get_conn)):
                         content={"status": "ok" if ok else "stale", "checks": checks})
 
 
-@app.get("/resorts", response_model=list[ResortListItem])
+@app.get("/resorts", response_model=list[Resort])
 def list_resorts(conn=Depends(get_conn)):
     """Every active resort with its latest snow report, weather and 24 h snowfall, sorted by name."""
-    return [ResortListItem.from_row(row) for row in queries.list_resorts(conn)]
+    return [Resort.from_row(row) for row in queries.list_resorts(conn)]
 
 
 @app.get("/resorts/{slug}", response_model=ResortDetail)
@@ -117,8 +135,13 @@ def get_resort_history(slug: str, conn=Depends(get_conn)):
             "recent_hours": queries.recent_hours(conn, resort_id)}
 
 
-# A generous box around southern Ontario. Anything outside it is almost certainly a
-# typo or a bot, and would only burn the ORS quota.
+def _resort_points() -> list[dict]:
+    """Where the resorts are. Gives the connection back before the slow call to ORS, so
+    a few drive-time requests can't tie up every connection in the pool."""
+    with pool.connection() as conn:
+        return queries.resort_points(conn)
+
+
 def _coord(value: float) -> str:
     """A rounded coordinate written the way the site's JavaScript writes it (43.47, -80.5, 43)."""
     return f"{value:g}"
@@ -137,6 +160,8 @@ def _canonical(request: Request, params: dict) -> RedirectResponse | None:
     return RedirectResponse(f"{request.url.path}?{query}", status_code=308)
 
 
+# A generous box around southern Ontario. Anything outside it is almost certainly a
+# typo or a bot, and would only burn the ORS quota.
 LAT_RANGE = (41.5, 47.0)
 LNG_RANGE = (-84.0, -74.0)
 
@@ -146,7 +171,6 @@ def get_drive_times(
     request: Request,
     lat: float = Query(ge=LAT_RANGE[0], le=LAT_RANGE[1], description="Latitude, rounded to 2 decimals"),
     lng: float = Query(ge=LNG_RANGE[0], le=LNG_RANGE[1], description="Longitude, rounded to 2 decimals"),
-    conn=Depends(get_conn),
 ):
     """Driving time and distance from a point to every active resort (D7).
 
@@ -157,8 +181,8 @@ def get_drive_times(
     if redirect := _canonical(request, {"lat": _coord(lat), "lng": _coord(lng)}):
         return redirect
     try:
-        times = drive_times.drive_times(lat, lng, queries.resort_points(conn))
-    except drive_times.DriveTimesUnavailable:
+        times = drive_times.drive_times(lat, lng, _resort_points())
+    except ors.Unavailable:
         # 502: the problem is upstream. The site falls back to straight-line distance.
         raise HTTPException(status_code=502, detail="Drive times are unavailable right now")
     return {"latitude": lat, "longitude": lng, "resorts": times}
@@ -170,7 +194,6 @@ def get_route(
     lat: float = Query(ge=LAT_RANGE[0], le=LAT_RANGE[1], description="Latitude, rounded to 2 decimals"),
     lng: float = Query(ge=LNG_RANGE[0], le=LNG_RANGE[1], description="Longitude, rounded to 2 decimals"),
     resort: str = Query(max_length=64, description="The resort's slug"),
-    conn=Depends(get_conn),
 ):
     """The road route by car from a point to one resort, with its time and distance (D25).
 
@@ -180,12 +203,12 @@ def get_route(
     lat, lng = round(lat, 2), round(lng, 2)
     if redirect := _canonical(request, {"lat": _coord(lat), "lng": _coord(lng), "resort": resort}):
         return redirect
-    point = next((r for r in queries.resort_points(conn) if r["slug"] == resort), None)
+    point = next((r for r in _resort_points() if r["slug"] == resort), None)
     if point is None:
         raise HTTPException(status_code=404, detail=f"No active resort with slug '{resort}'")
     try:
         route = driving_route.driving_route(lat, lng, point)
-    except driving_route.RouteUnavailable:
+    except ors.Unavailable:
         # 502: the problem is upstream. The site still shows the drive time it has.
         raise HTTPException(status_code=502, detail="The route is unavailable right now")
     return {"latitude": lat, "longitude": lng, "slug": resort, **route}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { fetchHistory, fetchResort, fetchResorts } from '../api.js'
+import { ErrorBoundary } from '../components/ErrorBoundary.jsx'
 import { ErrorNote } from '../components/resort/ErrorNote.jsx'
 import { GettingThere } from '../components/resort/GettingThere.jsx'
 import { HourlyForecast } from '../components/resort/HourlyForecast.jsx'
@@ -34,12 +35,16 @@ import {
 // Coming back to the tab after this long reloads the conditions (the map does the same)
 const REFRESH_AFTER_MS = 15 * 60 * 1000
 
-// Loads today's conditions for this hill, the list (for the nearby hills) and the season
-// so far. The history is an extra: if only it fails, the page shows without it.
+// Loads three things on their own, so a slow or failed one never holds up the others:
+// this hill's conditions and forecast, the list (for the nearby hills) and the season so
+// far. Only the first can show an error; without the other two, the page just leaves
+// those parts out.
 // Nothing live is built into the page: it would soon be wrong. It reloads when the
 // tab comes back after a while, and re-renders each minute so "2 h ago" stays true.
 function useLiveConditions(slug, loadResort, loadResorts, loadHistory) {
-  const [live, setLive] = useState(null)
+  const [detail, setDetail] = useState(null)
+  const [bySlug, setBySlug] = useState(null)
+  const [history, setHistory] = useState(null)
   const [error, setError] = useState(null)
   const [attempt, setAttempt] = useState(0)
   const [trying, setTrying] = useState(false)
@@ -48,16 +53,23 @@ function useLiveConditions(slug, loadResort, loadResorts, loadHistory) {
 
   useEffect(() => {
     let current = true // ignore an answer that arrives after the page moved on
-    const history = loadHistory(slug).catch(() => null)
-    Promise.all([loadResort(slug), loadResorts(), history])
-      .then(([detail, list, history]) => {
-        if (!current) return
-        setLive({ detail, history, bySlug: new Map(list.map((r) => [r.slug, r])) })
-        setLoadedAt(Date.now())
-        setError(null)
-      })
-      .catch((e) => current && setError(e))
-      .finally(() => current && setTrying(false))
+    const ifCurrent = (use) => (answer) => current && use(answer)
+    loadResort(slug)
+      .then(
+        ifCurrent((detail) => {
+          setDetail(detail)
+          setLoadedAt(Date.now())
+          setError(null)
+        }),
+      )
+      .catch(ifCurrent(setError))
+      .finally(ifCurrent(() => setTrying(false)))
+    loadResorts()
+      .then(ifCurrent((list) => setBySlug(new Map(list.map((r) => [r.slug, r])))))
+      .catch(() => {})
+    loadHistory(slug)
+      .then(ifCurrent(setHistory))
+      .catch(() => {})
     return () => {
       current = false
     }
@@ -81,15 +93,15 @@ function useLiveConditions(slug, loadResort, loadResorts, loadHistory) {
     setTrying(true) // the error stays up until the new answer comes
     setAttempt((n) => n + 1)
   }
-  return { live, error, trying, retry }
+  return { detail, bySlug, history, error, trying, retry }
 }
 
 // A live part of the page. Until it loads it keeps its space (page.css), so the page
 // doesn't jump; if loading fails it says so. Only the first block (`main`) shows the
 // error and "Try again", so it's said once; `fallback` is a way around it.
 // `size` says how much room to keep, in page.css.
-function LiveBlock({ live, error, trying, retry, main = false, size, rows, fallback, children }) {
-  if (live) return children()
+function LiveBlock({ ready, error, trying, retry, main = false, size, rows, fallback, children }) {
+  if (ready) return children()
   if (!error) {
     return (
       <div className={`page__pending page__pending--${size}`}>
@@ -171,17 +183,19 @@ export function ResortPage({
   loadResorts = fetchResorts,
   loadHistory = fetchHistory,
 }) {
-  const { live, error, trying, retry } = useLiveConditions(facts.slug, loadResort, loadResorts, loadHistory)
-  const detail = live?.detail
-  const summary = live?.bySlug.get(facts.slug)
+  const { detail, bySlug, history, error, trying, retry } = useLiveConditions(
+    facts.slug,
+    loadResort,
+    loadResorts,
+    loadHistory,
+  )
   const report = detail?.latest_report
   // Snowbelt doesn't show this hill's report, and a note says why
   const held = Boolean(facts.reportNote)
   const status = detail ? heldStatusOf(detail, held) : null
-  const history = live?.history
   const change = history && sinceYesterday(history.days, report)
   const surface = history && status === 'open' ? surfaceGuess(history.recent_hours) : null
-  const snowfall24h = summary?.snowfall_24h_cm
+  const snowfall24h = detail?.snowfall_24h_cm
 
   return (
     <div className="page">
@@ -219,7 +233,7 @@ export function ResortPage({
           <h2 id="today-title">Today</h2>
           <ReportNote note={facts.reportNote} reportUrl={facts.reportUrl} />
           <LiveBlock
-            live={live}
+            ready={detail}
             error={error}
             trying={trying}
             retry={retry}
@@ -243,7 +257,7 @@ export function ResortPage({
           <h2 id="nearby-title">Nearby hills</h2>
           <ul className="nearby">
             {nearby.map((hill) => (
-              <NearbyHill key={hill.slug} hill={hill} summary={live?.bySlug.get(hill.slug)} />
+              <NearbyHill key={hill.slug} hill={hill} summary={bySlug?.get(hill.slug)} />
             ))}
           </ul>
           <p className="muted nearby__note">{`Straight-line distances from ${facts.name}.`}</p>
@@ -297,7 +311,7 @@ export function ResortPage({
 
         <section className="page__card page__weather" aria-labelledby="weather-title">
           <h2 id="weather-title">Weather</h2>
-          <LiveBlock live={live} error={error} size="weather" rows={8}>
+          <LiveBlock ready={detail} error={error} size="weather" rows={8}>
             {() => {
               const note = forecastNote(detail.forecast)
               return (
@@ -314,7 +328,10 @@ export function ResortPage({
           </LiveBlock>
         </section>
 
-        {history && hasEnoughHistory(history.days) && <Season name={facts.name} days={history.days} />}
+        {/* An extra: if it ever crashes, the rest of the page carries on without it */}
+        <ErrorBoundary fallback={null}>
+          {history && hasEnoughHistory(history.days) && <Season name={facts.name} days={history.days} />}
+        </ErrorBoundary>
       </main>
       <footer className="page__footer">
         <p>

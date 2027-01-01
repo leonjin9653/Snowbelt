@@ -4,9 +4,8 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app import driving_route, queries
-from app.database import get_conn
-from app.main import app
+from app import driving_route, main
+from app import ors as ors_client
 
 RESORTS = [{"slug": "horseshoe", "latitude": 44.55, "longitude": -79.67}]
 
@@ -48,16 +47,14 @@ def ors(monkeypatch):
 
     fake = Fake()
     fake.calls = calls
-    monkeypatch.setattr(driving_route.httpx, "post", fake.post)
+    monkeypatch.setattr(ors_client.httpx, "post", fake.post)
     return fake
 
 
 @pytest.fixture
 def client(monkeypatch):
-    app.dependency_overrides[get_conn] = lambda: "fake-conn"
-    monkeypatch.setattr(queries, "resort_points", lambda conn: RESORTS)
-    yield TestClient(app)
-    app.dependency_overrides.clear()
+    monkeypatch.setattr(main, "_resort_points", lambda: RESORTS)
+    return TestClient(main.app)
 
 
 def test_asks_ors_in_lng_lat_order_and_returns_lat_lng(ors):
@@ -80,7 +77,7 @@ def test_simplify_drops_points_on_a_straight_line_and_keeps_bends():
 
 def test_missing_key_is_unavailable(ors, monkeypatch):
     monkeypatch.delenv("ORS_API_KEY")
-    with pytest.raises(driving_route.RouteUnavailable):
+    with pytest.raises(ors_client.Unavailable):
         driving_route.driving_route(43.65, -79.38, RESORTS[0])
 
 
@@ -89,10 +86,12 @@ def test_missing_key_is_unavailable(ors, monkeypatch):
     FakeResponse({}, status=500),
     FakeResponse({"features": []}),
     FakeResponse({"features": [{"properties": {}, "geometry": {}}]}),
+    FakeResponse({"features": [{"properties": {"summary": {"duration": None, "distance": None}},
+                                "geometry": {"coordinates": [[-79.38, 43.65], [-79.67, 44.55]]}}]}),
 ])
 def test_ors_problems_become_unavailable(ors, reply):
     ors.reply = reply
-    with pytest.raises(driving_route.RouteUnavailable):
+    with pytest.raises(ors_client.Unavailable):
         driving_route.driving_route(43.65, -79.38, RESORTS[0])
 
 

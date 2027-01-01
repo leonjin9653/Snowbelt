@@ -54,6 +54,7 @@ Run from `backend/`. First-time setup: copy `.env.example` to `.env` and fill in
 |---|---|
 | Install dependencies | `uv sync` |
 | Run tests | `uv run pytest` |
+| Run the SQL tests too (they drop every table, so they only accept a localhost database with "test" in its name; GitHub always runs them) | set `TEST_DATABASE_URL`, then `uv run pytest` |
 | Run the API | `uv run fastapi dev app/main.py`, then open http://127.0.0.1:8000/docs |
 | Check the DB connection | `uv run python test_db.py` |
 | Scrape all resorts, or only some | `uv run python -m collectors.run_scrape [moonstone snow-valley]` |

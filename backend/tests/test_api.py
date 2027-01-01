@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 
 import pytest
 from fastapi.testclient import TestClient
+from psycopg_pool import PoolTimeout
 
 from app import queries
 from app.database import get_conn
@@ -21,8 +22,8 @@ NO_REPORT = {key: None for key in REPORT}
 WEATHER = {"weather_valid_at": HOUR, "temperature_c": -4.5, "precipitation_mm": 0.0,
            "snowfall_cm": 0.2, "wind_kmh": 18.0}
 NO_WEATHER = {key: None for key in WEATHER}
-SNOW_24H = {"snowfall_24h_cm": 1.5}      # list query only
-DETAIL_EXTRA = {"report_url": None, "pricing_url": None, "hours_text": None, "notes": None}
+SNOW_24H = {"snowfall_24h_cm": 1.5}
+DETAIL_EXTRA = SNOW_24H | {"report_url": None, "pricing_url": None, "hours_text": None, "notes": None}
 FETCHED = datetime(2026, 12, 25, 16, 45, tzinfo=timezone.utc)
 FORECAST = [{"fetched_at": FETCHED, "valid_at": HOUR, "temperature_c": -5.0, "precipitation_mm": 0.0,
              "snowfall_cm": 1.0, "wind_kmh": 20.0}]
@@ -104,7 +105,7 @@ def test_detail_includes_forecast(client, monkeypatch):
     assert asked == {"slug": "moonstone", "resort_id": 2}
     assert body["latest_report"]["base_depth_cm"] == 40
     assert body["pricing_url"] is None
-    assert "snowfall_24h_cm" not in body  # list-only field
+    assert body["snowfall_24h_cm"] == 1.5
     assert body["forecast"] == [{"valid_at": "2026-12-25T17:00:00Z", "temperature_c": -5.0,
                                  "precipitation_mm": 0.0, "snowfall_cm": 1.0,
                                  "wind_kmh": 20.0}]
@@ -183,3 +184,39 @@ def test_health_needs_no_database(client):
 
 def test_health_answers_head_for_uptime_monitors(client):
     assert client.head("/health").status_code == 200
+
+
+# ---------- Requests that would sidestep the CDN's cache ----------
+
+@pytest.mark.parametrize("path", ["/resorts", "/resorts/moonstone", "/resorts/moonstone/history",
+                                  "/drive-times?lat=43.47&lng=-80.54", "/health/freshness"])
+def test_other_sites_are_turned_away_before_the_database(monkeypatch, path):
+    def no_database():
+        raise AssertionError("asked for a connection")
+    app.dependency_overrides[get_conn] = no_database
+    try:
+        response = TestClient(app).get(path, headers={"Origin": "https://made-up-7.example"})
+    finally:
+        app.dependency_overrides.clear()
+    assert response.status_code == 403
+    assert response.headers["cache-control"] == "no-store"
+
+
+@pytest.mark.parametrize("path", ["/resorts", "/resorts/moonstone", "/resorts/moonstone/history"])
+def test_extra_query_strings_go_to_the_plain_address(client, path):
+    response = client.get(f"{path}?cachebust=1", follow_redirects=False)
+    assert response.status_code == 308
+    assert response.headers["location"] == path
+
+
+# ---------- The database is down ----------
+
+def test_a_database_that_never_answers_is_a_503(client, monkeypatch):
+    def times_out(conn):
+        raise PoolTimeout("couldn't get a connection after 4.00 sec")
+    monkeypatch.setattr(queries, "list_resorts", times_out)
+    response = client.get("/resorts", headers={"Origin": "http://localhost:5173"})
+    assert response.status_code == 503
+    assert response.json() == {"detail": "The database isn't answering right now"}
+    assert response.headers["cache-control"] == "no-store"
+    assert response.headers["access-control-allow-origin"] == "http://localhost:5173"

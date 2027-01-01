@@ -1,17 +1,14 @@
 """The road route from the user to one resort, from OpenRouteService (D25).
 
-Like drive_times.py: the API key stays in ORS_API_KEY on the server, the starting
-point arrives already rounded to about 1 km, and nothing is stored. ORS's free plan
+Like drive_times.py: the starting point arrives already rounded to about 1 km, and nothing is stored. ORS's free plan
 allows about 2,000 route requests a day; main.py lets the CDN share each answer for
 a day per rounded point and resort.
 """
 
 import math
-import os
 
-import httpx
+from app import ors
 
-ORS_DIRECTIONS_URL = "https://api.heigit.org/openrouteservice/v2/directions/driving-car/geojson"
 TIMEOUT_S = 6
 # Points closer than this to the simplified line are dropped: about 30 m, invisible
 # at the map's zoom levels, and it turns thousands of points into a few hundred
@@ -20,10 +17,6 @@ SIMPLIFY_DEGREES = 0.0003
 # resort's pin can sit on the slopes (Moonstone's is further than that from any road)
 # and the visitor's point is rounded to about 1 km, so it can land in a field or a lake
 SNAP_METRES = [5000, 2000]
-
-
-class RouteUnavailable(Exception):
-    """ORS isn't configured, didn't answer in time, found no route, or sent something odd."""
 
 
 def _distance_to_segment(p, a, b) -> float:
@@ -59,30 +52,22 @@ def simplify(points: list[list[float]], tolerance: float = SIMPLIFY_DEGREES) -> 
 
 def driving_route(lat: float, lng: float, resort: dict) -> dict:
     """Return {"minutes": int, "km": float, "line": [[lat, lng], ...]} by car."""
-    key = os.environ.get("ORS_API_KEY")
-    if not key:
-        raise RouteUnavailable("ORS_API_KEY is not set")
     # ORS wants [longitude, latitude]
     body = {"coordinates": [[lng, lat], [resort["longitude"], resort["latitude"]]], "units": "km",
             "radiuses": SNAP_METRES}
-    try:
-        response = httpx.post(ORS_DIRECTIONS_URL, json=body, timeout=TIMEOUT_S,
-                              headers={"Authorization": key})
-        response.raise_for_status()
-        feature = response.json()["features"][0]
-        summary = feature["properties"]["summary"]
-        # ORS leaves both out when the trip has no length (the visitor is at the resort)
-        seconds, km = summary.get("duration", 0), summary.get("distance", 0)
-        coordinates = feature["geometry"]["coordinates"]
-    except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError) as e:
-        # Never include the response body: it can echo the request back
-        raise RouteUnavailable(f"OpenRouteService failed: {type(e).__name__}") from e
-    if len(coordinates) < 2:
-        raise RouteUnavailable("OpenRouteService returned an empty route")
 
-    line = simplify(coordinates)
-    return {
-        "minutes": round(seconds / 60),
-        "km": round(km, 1),
-        "line": [[round(y, 5), round(x, 5)] for x, y in line],  # back to [lat, lng]
-    }
+    def read(data: dict) -> dict:
+        feature = data["features"][0]
+        summary = feature["properties"]["summary"]
+        coordinates = feature["geometry"]["coordinates"]
+        if len(coordinates) < 2:
+            raise ValueError("empty route")
+        return {
+            # ORS leaves both out when the trip has no length (the visitor is at the resort)
+            "minutes": round(summary.get("duration", 0) / 60),
+            "km": round(summary.get("distance", 0), 1),
+            # back to [lat, lng]
+            "line": [[round(y, 5), round(x, 5)] for x, y in simplify(coordinates)],
+        }
+
+    return ors.ask("directions/driving-car/geojson", body, TIMEOUT_S, read)

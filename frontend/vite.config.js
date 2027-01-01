@@ -51,9 +51,23 @@ function resortPagesInDev() {
   }
 }
 
+// Cloudflare sets CF_PAGES. Without these the build would pass, and the live site would
+// ask for conditions at 127.0.0.1 or show watermarked map tiles.
+function needLiveSettings() {
+  return {
+    name: 'need-live-settings',
+    apply: 'build',
+    config() {
+      if (!process.env.CF_PAGES) return
+      const missing = ['VITE_API_URL', 'VITE_CARTO_KEY'].filter((name) => !process.env[name])
+      if (missing.length) throw new Error(`Set ${missing.join(' and ')} in Cloudflare Pages, for this environment`)
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), themeBeforePaint(), resortPagesInDev()],
+  plugins: [react(), themeBeforePaint(), resortPagesInDev(), needLiveSettings()],
   // Two pages: the map (index.html) and the template every resort page is built
   // from (resort.html, filled in by scripts/build-pages.mjs). Each gets its own bundle,
   // so the resort pages never load Leaflet.

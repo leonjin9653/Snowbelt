@@ -41,21 +41,6 @@ LEFT JOIN LATERAL (
     ORDER BY valid_at DESC
     LIMIT 1
 ) AS lo ON true
-"""
-
-_REPORT_AND_WEATHER_COLUMNS = """
-    lr.scraped_at, lr.reported_at, lr.status,
-    lr.base_depth_cm, lr.new_snow_24h_cm, lr.new_snow_7d_cm,
-    lr.runs_open, lr.runs_total, lr.lifts_open, lr.lifts_total,
-    lo.valid_at AS weather_valid_at,
-    lo.temperature_c, lo.precipitation_mm, lo.snowfall_cm, lo.wind_kmh"""
-
-LIST_SQL = f"""
-SELECT
-    r.id, r.slug, r.name, r.latitude, r.longitude, r.website_url,{_REPORT_AND_WEATHER_COLUMNS},
-    s24.snow_24h_cm AS snowfall_24h_cm
-FROM resorts AS r
-{_REPORT_AND_WEATHER}
 LEFT JOIN LATERAL (
     SELECT CASE WHEN COUNT(snowfall_cm) >= 20 THEN SUM(snowfall_cm) END AS snow_24h_cm
     FROM weather_observations
@@ -64,6 +49,21 @@ LEFT JOIN LATERAL (
       AND valid_at > NOW() - INTERVAL '24 hours'
       AND valid_at <= NOW()
 ) AS s24 ON true
+"""
+
+_REPORT_AND_WEATHER_COLUMNS = """
+    lr.scraped_at, lr.reported_at, lr.status,
+    lr.base_depth_cm, lr.new_snow_24h_cm, lr.new_snow_7d_cm,
+    lr.runs_open, lr.runs_total, lr.lifts_open, lr.lifts_total,
+    lo.valid_at AS weather_valid_at,
+    lo.temperature_c, lo.precipitation_mm, lo.snowfall_cm, lo.wind_kmh,
+    s24.snow_24h_cm AS snowfall_24h_cm"""
+
+LIST_SQL = f"""
+SELECT
+    r.id, r.slug, r.name, r.latitude, r.longitude, r.website_url,{_REPORT_AND_WEATHER_COLUMNS}
+FROM resorts AS r
+{_REPORT_AND_WEATHER}
 WHERE r.active
 ORDER BY r.name
 """

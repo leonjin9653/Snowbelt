@@ -27,7 +27,7 @@ def fake_db(monkeypatch, fake_conn):
     monkeypatch.setattr(run_weather.db, "save_forecasts", save_rows)
     monkeypatch.setattr(run_weather.weather, "fetch",
                         lambda latitude, longitude, past_hours, forecast_hours: {})
-    hour = SimpleNamespace(is_forecast=False)
+    hour = SimpleNamespace(is_forecast=False, temperature_c=-3.0)
     monkeypatch.setattr(run_weather.weather, "parse", lambda data, fetched_at: [hour])
     return calls
 
@@ -42,6 +42,18 @@ def test_run_returns_the_resorts_that_failed(fake_db, monkeypatch):
 
     assert run_weather.run("observations") == ["second"]
     assert fake_db.runs == [(1, "success"), (2, "failed"), (3, "success")]
+
+
+@pytest.mark.parametrize("hours", [
+    [],
+    [SimpleNamespace(is_forecast=False, temperature_c=None)],
+    [SimpleNamespace(is_forecast=True, temperature_c=-3.0)],  # only hours the run doesn't keep
+])
+def test_an_answer_with_nothing_in_it_is_a_failure(fake_db, monkeypatch, hours):
+    monkeypatch.setattr(run_weather.weather, "parse", lambda data, fetched_at: hours)
+    assert run_weather.run("observations") == ["first", "second", "third"]
+    assert fake_db.rows == []
+    assert {status for _, status in fake_db.runs} == {"failed"}
 
 
 def test_save_error_undoes_only_that_resort(fake_db, monkeypatch):

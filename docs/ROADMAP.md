@@ -85,7 +85,7 @@ Hills are open, so scheduled collection moves up from the last phase to this wee
 - [x] D14: Vercel (backend), Cloudflare Pages (frontend), cron-job.org triggering `workflow_dispatch` (scheduler). Render dropped (free hours shared with the to-do app); Koyeb dropped (free tier closed)
 - [x] Deploy backend and frontend at snowbeltski.com, and add the URL to the User-Agents in `collectors/identity.py` (Dec 27). API on Vercel, site on Cloudflare Pages at snowbeltski.com and www
 - [ ] Snow Valley: if the 403s continue, decide between a non-data-centre IP and asking them to allowlist us (D15)
-- [x] Scheduler: cron-job.org triggers the scrape and weather workflows; GitHub cron turned off with `EXTERNAL_SCHEDULER=true` (Dec 27)
+- [x] Scheduler: cron-job.org triggers the scrape and weather workflows; GitHub cron turned off with `EXTERNAL_SCHEDULER=true` (Dec 27); its leftover settings removed on Dec 31 (D28)
 - [x] Missed-run alert (D21): `GET /health/freshness` returns 503 when observations are over 3 h old, the forecast over 13 h or scrapes over 24 h; a 4th cron-job.org job checks it hourly (Leon sets up the job)
 - [ ] README with screenshots, architecture diagram and live link
 - [ ] Resume bullet

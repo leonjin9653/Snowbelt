@@ -108,11 +108,13 @@ def save_observations(conn, observations, resort_id: int, fetched_at) -> None:
             VALUES (%s, %s, %s, %s, %s, %s, %s, false)
             ON CONFLICT (resort_id, valid_at) WHERE NOT is_forecast
             DO UPDATE SET
+                -- EXCLUDED is the new row. COALESCE takes its value, or keeps the saved
+                -- one when the new value is NULL: a gap never erases a real reading.
                 fetched_at       = EXCLUDED.fetched_at,
-                temperature_c    = EXCLUDED.temperature_c,
-                precipitation_mm = EXCLUDED.precipitation_mm,
-                snowfall_cm      = EXCLUDED.snowfall_cm,
-                wind_kmh         = EXCLUDED.wind_kmh
+                temperature_c    = COALESCE(EXCLUDED.temperature_c, weather_observations.temperature_c),
+                precipitation_mm = COALESCE(EXCLUDED.precipitation_mm, weather_observations.precipitation_mm),
+                snowfall_cm      = COALESCE(EXCLUDED.snowfall_cm, weather_observations.snowfall_cm),
+                wind_kmh         = COALESCE(EXCLUDED.wind_kmh, weather_observations.wind_kmh)
             """,
             [
                 (resort_id, fetched_at, o.valid_at,

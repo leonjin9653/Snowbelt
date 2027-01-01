@@ -12,6 +12,7 @@ import '../styles/snowman.css'
 import '../styles/loading.css'
 import '../styles/page.css'
 
+import { ErrorBoundary } from '../components/ErrorBoundary.jsx'
 import { factsFor, RESORT_FACTS } from '../data/resortFacts.js'
 import { nearestHills } from '../lib/nearby.js'
 import { startThemeClock } from '../lib/theme.js'
@@ -41,7 +42,11 @@ const data = readPageData()
 let page = <NotFound />
 if (data.page === 'resort') page = <ResortPage facts={factsFor(data.slug)} nearby={data.nearby} />
 if (data.page === 'index') page = <ResortIndex resorts={RESORT_FACTS} />
-const app = <StrictMode>{page}</StrictMode>
+const app = (
+  <StrictMode>
+    <ErrorBoundary>{page}</ErrorBoundary>
+  </StrictMode>
+)
 const root = document.getElementById('root')
 if (data.built) hydrateRoot(root, app)
 else createRoot(root).render(app)

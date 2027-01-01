@@ -32,7 +32,7 @@ class WeatherHour(BaseModel):
 
 
 class Resort(BaseModel):
-    """Fields shared by the list and the detail endpoints."""
+    """One item of GET /resorts, and the start of GET /resorts/{slug}."""
     slug: str
     name: str
     latitude: float
@@ -40,17 +40,6 @@ class Resort(BaseModel):
     website_url: str | None
     latest_report: ReportOut | None      # None: no report scraped, or the hill is on hold
     weather: WeatherHour | None          # None: no observation yet
-
-    @classmethod
-    def from_row(cls, row: dict) -> "Resort":
-        return cls(**row, **_nested_from_row(row))
-
-
-class ResortListItem(Resort):
-    """One item of GET /resorts: Resort plus snow that fell in the last 24 h.
-
-    List-only, because only LIST_SQL computes it; the panel reads it from the list.
-    """
     snowfall_24h_cm: float | None        # None: too few of the last 24 hours were measured
 
     @field_validator("snowfall_24h_cm")
@@ -58,6 +47,10 @@ class ResortListItem(Resort):
     def _round(cls, value: float | None) -> float | None:
         # The column is REAL, so sums come back like 1.3299999
         return None if value is None else round(value, 2)
+
+    @classmethod
+    def from_row(cls, row: dict) -> "Resort":
+        return cls(**row, **_nested_from_row(row))
 
 
 class ResortDetail(Resort):

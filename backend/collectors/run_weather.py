@@ -28,6 +28,8 @@ def run(mode: str) -> list[str]:
                     keep = [o for o in rows if not o.is_forecast]
                 else:
                     keep = [o for o in rows if o.is_forecast]
+                if all(o.temperature_c is None for o in keep):  # also true with no hours at all
+                    raise ValueError(f"Open-Meteo sent no {mode} values")
 
                 # This resort's rows and its run log are saved together or not at all.
                 # A failure here undoes only this resort, then the loop carries on.

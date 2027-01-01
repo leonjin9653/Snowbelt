@@ -424,3 +424,14 @@ A one-request-per-page check on Dec 29 showed the October audit was out of date:
 - **Map pins open with Enter or Space**, and screen readers hear the status after the name.
 - **Going back returns the list to where it was**, with keyboard focus on the hill just viewed.
 - A second finger no longer moves the sheet, and the theme switch works where storage is blocked (the choice lasts until the page closes).
+
+**When something fails**
+- **Requests that sidestep the CDN's cache never reach the database.** Another site's origin gets 403, and extra query strings on `/resorts` redirect to the plain address. Each used to miss the cache and run on Neon.
+- **A database that doesn't answer gives a clean 503 after 4 s**, and drive times give their connection back before the slow call to OpenRouteService.
+- **Resort pages load their three parts on their own.** Conditions show without waiting for the nearby hills or the season, and a crash in the season chart hides only the chart. `/resorts/{slug}` now has `snowfall_24h_cm` too.
+- **The SQL is tested on a real Postgres** (`tests/test_sql.py`), a temporary one in GitHub's test run. `schema.sql` drops tables, so the tests refuse any database that isn't on localhost with "test" in its name.
+- **Weather:** an answer with no values counts as a failed run, and a missing value never replaces a saved one.
+- **GitHub's own schedules are gone** from both workflows. They only ever skipped themselves. cron-job.org starts every run (D14), and the hourly freshness check still warns when one stops (D21).
+- **Headers for the site** (`dist/_headers`, written by the build): no other site can show snowbelt in a frame, hashed files are cached for a year, and a Content-Security-Policy is in report-only mode: browsers log what it would block but block nothing. Enforce it once the live site logs nothing.
+- **A Cloudflare build without the API address or the map key fails**, instead of publishing a broken site.
+- **Rate limiting, not added (Leon to decide):** Vercel's free plan includes one rate-limit rule and 1,000,000 allowed requests (its docs, Dec 31). Without it, a script could use up OpenRouteService's daily quota, and the site would show straight-line distances until the next day.

@@ -1,13 +1,9 @@
 name: Fetch weather
 
 on:
-  # GitHub's own cron is best-effort and skips runs (D15). It stays as a fallback
-  # until cron-job.org takes over; see EXTERNAL_SCHEDULER below.
-  schedule:
-    - cron: "15 * * * *"    # every hour at :15  -> observations (last 24 hours, D15)
-    - cron: "45 */6 * * *"  # every 6 hours at :45 -> 72-hour forecast snapshot (D6)
-  # cron-job.org starts runs through GitHub's API (D14): mode=observations every hour,
-  # mode=forecast every 6 hours. Also the "Run workflow" button in the Actions tab.
+  # cron-job.org starts runs through GitHub's API (D14): mode=observations every hour at
+  # :15 (the last 24 hours, D15), mode=forecast every 6 hours at :45 (the next 72 hours,
+  # D6). Also the "Run workflow" button in the Actions tab.
   workflow_dispatch:
     inputs:
       mode:
@@ -23,14 +19,11 @@ permissions:
 
 # At most one run per mode at a time: a late run waits instead of overlapping
 concurrency:
-  group: weather-${{ inputs.mode || (github.event.schedule == '45 */6 * * *' && 'forecast' || 'observations') }}
+  group: weather-${{ inputs.mode }}
   cancel-in-progress: false
 
 jobs:
   weather:
-    # Once cron-job.org is set up, set the repository variable EXTERNAL_SCHEDULER to
-    # "true" and GitHub's cron runs skip themselves, so nothing runs twice.
-    if: github.event_name != 'schedule' || vars.EXTERNAL_SCHEDULER != 'true'
     runs-on: ubuntu-latest
     # Room for the weather fetch to wait and retry (D24): up to 3 tries per resort
     timeout-minutes: 20
@@ -46,27 +39,9 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv sync --frozen
-      - name: Pick mode
-        id: mode
-        # Event values arrive as environment variables, never pasted into the script
-        env:
-          EVENT: ${{ github.event_name }}
-          INPUT_MODE: ${{ inputs.mode }}
-          SCHEDULE: ${{ github.event.schedule }}
-        run: |
-          if [ "$EVENT" = "workflow_dispatch" ]; then
-            mode="$INPUT_MODE"
-          elif [ "$SCHEDULE" = "45 */6 * * *" ]; then
-            mode=forecast
-          else
-            mode=observations
-          fi
-          case "$mode" in
-            observations|forecast) ;;
-            *) echo "Unknown mode: $mode" >&2; exit 1 ;;
-          esac
-          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+      # The input arrives as an environment variable, never pasted into the script;
+      # run_weather refuses anything but its two modes
       - run: uv run python -m collectors.run_weather "$MODE"
         env:
-          MODE: ${{ steps.mode.outputs.mode }}
+          MODE: ${{ inputs.mode }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
