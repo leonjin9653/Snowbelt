@@ -43,7 +43,8 @@ export function GettingThere({ facts, status: hillStatus }) {
           </p>
         ) : (
           <p className="there__message">
-            See your own drive. Your location is rounded to about 1 km and never saved.
+            See your own drive. Your location is rounded to about 1 km and kept only until you
+            close this tab.
           </p>
         )}
       </div>

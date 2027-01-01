@@ -15,7 +15,8 @@ const NOTE_MS = 6000 // long enough to read, then it's off the map
 // Its note pops up beside it. Once there's an answer, good or bad, it goes away by
 // itself after a few seconds. A timer does that, not a CSS animation: people with
 // "Reduce Motion" on don't get the animation, so for them the note never left.
-export function LocateButton({ status, onLocate }) {
+// `quiet`: distances came back by themselves after a reload, so no note.
+export function LocateButton({ status, quiet = false, onLocate }) {
   const busy = status === 'locating' || status === 'loading'
   const on = status === 'drive' || status === 'straight'
   // The step whose note has had its time. A new step isn't it, so its note shows.
@@ -45,7 +46,7 @@ export function LocateButton({ status, onLocate }) {
           <path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
         </svg>
       </button>
-      {status !== 'idle' && status !== seen && (
+      {status !== 'idle' && status !== seen && !quiet && (
         <p key={status} className="locate-control__note" role="status">
           {LOCATION_NOTES[status]}
         </p>

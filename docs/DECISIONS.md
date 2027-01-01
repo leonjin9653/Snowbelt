@@ -119,7 +119,7 @@ Straight-line distance is free and instant. Driving time needs a routing service
 **Added Dec 28:**
 - The site asks for location only when the user taps **"Use my location"**, never on page load. Browsers discourage prompts on load, and many people refuse an unexplained prompt. Without location, the list keeps its open-first, A–Z order.
 - The location is **rounded to about 1 km** (2 decimal places), in the browser and again on the server, before ORS sees it. Drive times stay within a minute or two, and it pins down a neighbourhood, not a house. Rounded locations also let the CDN reuse one answer for everyone in the same square.
-- The location isn't stored. The page says so.
+- The location is never saved on our side. Since D30 the visitor's own browser keeps the rounded point until the tab closes, and the page says so.
 
 **Added Dec 29 (resort pages, step 4):**
 - Each resort page has saved drive times from seven city centres (only those within 2.5 h, rounded to 5 minutes). ORS licenses its results CC BY-SA 4.0 and requires credit, so saving and publishing them is allowed.
@@ -463,3 +463,11 @@ Another agent went through the live site. Its findings were checked against the 
 - **hello@snowbeltski.com** is forwarded by Cloudflare Email Routing (free) to an inbox made for snowbelt; any other address is refused. It only receives, so replies come from that inbox. Rejected: GitHub issues (most skiers have no account) and putting a Gmail address on the site (harder to change later).
 - **Mail records:** Cloudflare's three MX records and its DKIM key replace the null MX. SPF is `v=spf1 include:_spf.mx.cloudflare.net -all`, stricter than the `~all` Cloudflare suggests, and DMARC stays at `p=reject`.
 - **The address is added in the browser, not built into the pages.** Cloudflare rewrites addresses in the HTML it serves to hide them from spammers, and React would then find a page that isn't the one it built.
+
+### D30. A friend's review: ask once, explain the dots, say what we collect ✅ (Jan 1, 2027)
+
+**Location is asked for once (Leon)**
+- **Why:** the snowman came back on every reload, which is annoying on a phone. Nothing was remembered, and iPhones can show their own permission question again after a reload too.
+- **What:** any answer to the snowman, or any use of the location button, is remembered for good (localStorage). Ignoring him counts for that tab only. After a yes, the rounded point stays in that tab (sessionStorage), so reloads and full resort pages reuse it without asking. The browser drops it when the tab closes. The code is in `frontend/src/lib/place.js`.
+- **On a later visit** nobody asks, and the location button turns distances on with one tap.
+- **Rejected:** keeping the location for 30 days. It would leave an approximate home address in the browser, be wrong when someone travels, and need its own "forget" button.

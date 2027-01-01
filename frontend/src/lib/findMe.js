@@ -1,7 +1,7 @@
 import { roundCoord } from './distance.js'
 
 // Asks the browser where the visitor is. Call it only when they press a button (D7).
-// The point is rounded to about 1 km before it goes anywhere, and nothing is saved.
+// The point is rounded to about 1 km before it goes anywhere.
 // Resolves to { origin: {lat, lng} }, or { problem: 'denied' | 'unavailable' }.
 export function findMe(geolocation = globalThis.navigator?.geolocation) {
   if (!geolocation) return Promise.resolve({ problem: 'unavailable' })

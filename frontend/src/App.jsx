@@ -12,6 +12,7 @@ import { ResortMap } from './components/ResortMap.jsx'
 import { ResortPanel } from './components/ResortPanel.jsx'
 import { ErrorNote } from './components/resort/ErrorNote.jsx'
 import { formatClock } from './lib/format.js'
+import { saveSnowmanAnswered, snowmanHasAsked } from './lib/place.js'
 import { useDistances } from './lib/useDistances.js'
 import { playSnowTransition } from './lib/snowTransition.js'
 import { useMediaQuery } from './lib/useMediaQuery.js'
@@ -64,8 +65,8 @@ export default function App() {
     if (!resizing) saveWidth(sideWidth)
   }, [sideWidth, resizing])
   const [noteHidden, setNoteHidden] = useState(readNoteHidden)
-  // The snowman asks on every visit: the location itself is never saved either
-  const [snowmanAsked, setSnowmanAsked] = useState(false)
+  // The snowman asks once, and never while this tab already has a location (D30)
+  const [snowmanAsked, setSnowmanAsked] = useState(snowmanHasAsked)
   const snowmanDone = useCallback(() => setSnowmanAsked(true), [])
   const canvasRef = useRef(null)
   const [sideRef, keepListPlace] = useListPlace(selectedSlug)
@@ -159,6 +160,7 @@ export default function App() {
   // The snowman asks once, after the fog has lifted. Using the location button counts
   // as an answer too.
   const locateFromButton = () => {
+    saveSnowmanAnswered()
     snowmanDone()
     locate()
   }
@@ -193,7 +195,7 @@ export default function App() {
               route={route}
             />
           )}
-          {resorts && <LocateButton status={location.status} onLocate={locateFromButton} />}
+          {resorts && <LocateButton status={location.status} quiet={location.quiet} onLocate={locateFromButton} />}
           {snowman}
         </div>
 
