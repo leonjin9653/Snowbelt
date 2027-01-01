@@ -67,16 +67,24 @@ export function sinceYesterday(days, report, now = new Date()) {
 
 // ---------- Surface guess ----------
 // From temperatures, rain and snowfall over the last 48 h. Snow that thaws or gets rained
-// on and then freezes turns hard; new snow on top softens it. Returns {label, reason}, or
+// on and then freezes turns hard; new snow on top softens it, and so do a couple of warm
+// hours. Returns {label, reason}, or
 // null when too much of the weather is missing to say.
 const THAW_C = 1 // a little above zero, so a brief touch of 0 °C doesn't count
 const FROZEN_C = -0.5 // shown as −1°C or colder, so "froze" never sits beside "0°C"
+const WARM_NOW_C = 0.5 // shown as 1°C or warmer, so the label always agrees with the number beside it
 const THAW_HOURS = 2 // and as many hours below FROZEN_C to call it frozen again
 const FRESH_CM = 5
 const DUSTING_CM = 1
 const RAIN_MM = 1
 
 const sum = (hours, key) => hours.reduce((total, h) => total + (h[key] ?? 0), 0)
+
+// "9 am today" or "4 pm on Dec 31"
+function hourAndDay(iso, now) {
+  const day = torontoDateKey(new Date(iso))
+  return `${formatHour(iso)} ${day === torontoDateKey(now) ? 'today' : `on ${shortDate(day)}`}`
+}
 
 export function surfaceGuess(hours, now = new Date()) {
   const known = (hours ?? []).filter((h) => h.temperature_c != null)
@@ -90,7 +98,18 @@ export function surfaceGuess(hours, now = new Date()) {
   const thawed = warm.length >= THAW_HOURS
   const nowText = formatTemp(latest.temperature_c)
 
-  if (latest.temperature_c >= THAW_C) {
+  if (latest.temperature_c >= WARM_NOW_C) {
+    // The first warm hour after a freeze doesn't soften the snow yet, unless it rained
+    const frozen = known.findLast((h) => h.temperature_c <= FROZEN_C)
+    const since = frozen ? known.filter((h) => h.valid_at > frozen.valid_at) : known
+    const warmHours = since.filter((h) => h.temperature_c >= WARM_NOW_C).length
+    if (frozen && warmHours < THAW_HOURS && !since.some(isRain)) {
+      const cold = known.findLast((h) => h.temperature_c < 0)
+      return {
+        label: 'Starting to soften',
+        reason: `It was below freezing until ${hourAndDay(cold.valid_at, now)}, and it’s ${nowText} now.`,
+      }
+    }
     return {
       label: 'Soft or wet snow',
       reason: rained ? `It’s ${nowText}, and it has rained in the last 48 hours.` : `It’s ${nowText} at the hill.`,
@@ -103,8 +122,7 @@ export function surfaceGuess(hours, now = new Date()) {
     if (!icyRain && after.filter((h) => h.temperature_c <= FROZEN_C).length < THAW_HOURS) {
       return { label: 'Soft or wet snow', reason: `It’s around freezing, after ${rained ? 'rain' : 'a thaw'}.` }
     }
-    const day = torontoDateKey(new Date(last.valid_at))
-    const when = `${formatHour(last.valid_at)}${day === torontoDateKey(now) ? ' today' : ` on ${shortDate(day)}`}`
+    const when = hourAndDay(last.valid_at, now)
     const story = icyRain
       ? `Freezing rain fell until ${when}`
       : rained

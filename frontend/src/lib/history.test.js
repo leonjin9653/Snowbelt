@@ -122,9 +122,11 @@ describe('surfaceGuess', () => {
   })
   it('counts rain just above zero, and never says it froze when it didn’t', () => {
     const drizzle = hours((ago) => (ago < 10 ? { temperature_c: 0.8, precipitation_mm: 0.5 } : {}))
-    expect(surfaceGuess(drizzle, NOW)).toEqual({ label: 'Soft or wet snow', reason: 'It’s around freezing, after rain.' })
+    expect(surfaceGuess(drizzle, NOW)).toEqual({ label: 'Soft or wet snow', reason: 'It’s 1°C, and it has rained in the last 48 hours.' })
     const cooling = hours((ago) => (ago < 5 ? { temperature_c: 0.7 } : ago < 12 ? { temperature_c: 4 } : {}))
-    expect(surfaceGuess(cooling, NOW)).toEqual({ label: 'Soft or wet snow', reason: 'It’s around freezing, after a thaw.' })
+    expect(surfaceGuess(cooling, NOW)).toEqual({ label: 'Soft or wet snow', reason: 'It’s 1°C at the hill.' })
+    const nearZero = hours((ago) => (ago < 5 ? { temperature_c: 0.3 } : ago < 12 ? { temperature_c: 4 } : {}))
+    expect(surfaceGuess(nearZero, NOW)).toEqual({ label: 'Soft or wet snow', reason: 'It’s around freezing, after a thaw.' })
   })
   it('stays firm when it froze and is now back near zero', () => {
     const back = hours((ago) => (ago >= 30 ? { temperature_c: 3 } : ago < 2 ? { temperature_c: 0.2 } : {}))
@@ -136,7 +138,7 @@ describe('surfaceGuess', () => {
   })
   it('only says "no thaw" when it never went above zero', () => {
     expect(surfaceGuess(hours(() => ({})), NOW).reason).toBe('Little new snow and no thaw in the last 48 hours.')
-    expect(surfaceGuess(hours(() => ({ temperature_c: 0.8 })), NOW).reason).toBe(
+    expect(surfaceGuess(hours(() => ({ temperature_c: 0.4 })), NOW).reason).toBe(
       'Little new snow and little or no thaw in the last 48 hours.',
     )
   })
@@ -146,6 +148,44 @@ describe('surfaceGuess', () => {
   })
   it('ignores a brief touch of zero', () => {
     expect(surfaceGuess(hours((ago) => (ago === 10 ? { temperature_c: 1 } : ago === 11 ? { temperature_c: 0.4 } : {})), NOW).label).toBe('Packed snow')
+  })
+  // Real hours, Dec 30 at 2 pm to Jan 1 at noon. The two hills used to disagree at 10 am:
+  // one said "maybe icy" at 0.5 °C, the other "soft" at 1.1 °C, and both showed 1°C.
+  it('agrees for two hills shown at the same temperature, and softens with the hours', () => {
+    const lakeridge = [0.3, 0.3, -0.2, -0.4, -0.5, -0.6, -0.6, -1.0, -1.2, -1.5, -2.2, -3.0, -3.5, -3.7, -4.6, -4.5, -4.5, -4.6, -5.5, -3.9, -1.7, 0.2, 0.3, 2.0, 2.3, 2.6, 1.9, 0.1, -0.8, -1.4, -2.1, -2.4, -2.1, -2.0, -2.7, -2.6, -1.9, -1.6, -0.9, -0.3, -0.4, -0.3, -0.4, 0, 1.1, 2.5, 3.1]
+    const moonstone = [-0.3, -0.6, -0.7, -0.5, -0.5, -0.5, -0.8, -1.3, -2.3, -3.4, -3.9, -4.7, -5.8, -5.7, -5.8, -5.3, -4.8, -4.6, -5.2, -4.3, -2.6, -0.5, -0.4, 0.8, 1.8, 2.1, 1.6, 0.3, -0.3, -0.7, -0.7, -0.3, -0.3, -0.1, -0.2, -0.1, 0.0, -0.2, -0.2, -0.2, -0.7, -0.7, -0.4, 0.2, 0.5, 1.4, 1.8]
+    const at = (temps, hour) => {
+      const start = Date.parse('2026-12-30T19:00:00Z')
+      const now = new Date(`2027-01-01T${hour}:00:00Z`)
+      const all = temps.map((temperature_c, i) => ({ valid_at: new Date(start + i * 3600e3).toISOString(), temperature_c, precipitation_mm: 0, snowfall_cm: 0 }))
+      return surfaceGuess(all.filter((h) => new Date(h.valid_at) <= now), now)
+    }
+    expect(at(lakeridge, 14).label).toBe('Firm, maybe icy')
+    expect(at(moonstone, 14).label).toBe('Firm, maybe icy')
+    expect(at(lakeridge, 15)).toEqual({
+      label: 'Starting to soften',
+      reason: 'It was below freezing until 8 am today, and it’s 1°C now.',
+    })
+    expect(at(moonstone, 15)).toEqual({
+      label: 'Starting to soften',
+      reason: 'It was below freezing until 8 am today, and it’s 1°C now.',
+    })
+    expect(at(lakeridge, 16).label).toBe('Soft or wet snow')
+    expect(at(moonstone, 16).label).toBe('Soft or wet snow')
+  })
+  it('never says icy or packed beside 1°C or warmer', () => {
+    for (const now of [0.5, 0.9, 1, 3]) {
+      for (const warmFor of [1, 2, 10]) {
+        for (const before of [{}, { temperature_c: 2 }, { temperature_c: -1, precipitation_mm: 1 }]) {
+          const label = surfaceGuess(hours((ago) => (ago < warmFor ? { temperature_c: now } : ago >= 20 && ago < 26 ? before : {})), NOW).label
+          expect(label).toBe(warmFor === 1 ? 'Starting to soften' : 'Soft or wet snow')
+        }
+      }
+    }
+  })
+  it('calls it soft straight away when it rained since the freeze', () => {
+    const rain = hours((ago) => (ago === 0 ? { temperature_c: 1.2, precipitation_mm: 2 } : {}))
+    expect(surfaceGuess(rain, NOW).label).toBe('Soft or wet snow')
   })
   it('says nothing on thin or old weather', () => {
     expect(surfaceGuess(hours(() => ({})).slice(20), NOW)).toBeNull()

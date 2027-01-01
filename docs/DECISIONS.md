@@ -452,3 +452,7 @@ Another agent went through the live site. Its findings were checked against the 
 - **Exception:** Snow Valley posts one usual week without dates and is open, so that week stays.
 - **Rejected:** links only (an extra click for everyone), and reading hours automatically (one more parser per hill).
 - **Upkeep:** recheck when a period runs out. The dates are in ROADMAP.
+
+**The snow guess agrees with the temperature beside it**
+- **Why:** the label changed at exactly 1.0 °C, but the page rounds. At 10 am on Jan 1 Moonstone (0.5 °C) said "Firm, maybe icy" and Lakeridge (1.1 °C) said "Soft or wet snow", and both showed 1°C.
+- **What:** anything shown as 1 °C or more now counts as warm, so "icy" or "packed" never sits beside it. The first warm hour after a freeze says "Starting to soften", because snow that froze overnight doesn't soften at once. After 2 warm hours, or with rain since the freeze, it's "Soft or wet snow".
