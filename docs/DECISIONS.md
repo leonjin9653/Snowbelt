@@ -178,7 +178,7 @@ Blue Mountain's report is loaded from a third-party JSON feed (MTNPowder) using 
 
 - **Decision:** don't collect Blue Mountain's report, by the feed or by any other automated means. The headless-browser option above is ruled out by the same sentence.
 - **Why:** reading the feed from its own domain might dodge the wording, but not its intent, and the project shouldn't rely on that.
-- **What was done:** the adapter was built and merged on Dec 29 (`b4fab7a`), then reverted (`9bbb48c`) before any scheduled scrape ran it. The work stays in git history.
+- **What was done:** the adapter was built and merged on Dec 29 (`c8ef5f9`), then reverted (`44a5ba6`) before any scheduled scrape ran it. The work stays in git history.
 - **On the map:** Blue Mountain stays, shown as "not reported", with a link to the resort's own report. Its panel and resort page say "snowbelt doesn’t show Blue Mountain’s snow report", linked to their report, and its page has only an area line, no description.
 - **Next step:** Leon asks Blue Mountain for written permission. If they say yes, revert the revert (`git revert 9bbb48c`), check the feed still works, and record the permission here.
 
