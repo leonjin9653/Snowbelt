@@ -64,6 +64,7 @@
   --route: #3a479a; /* the road line from the visitor to a resort */
   --route-edge: #ffffff;
   --glow: 0;                 /* pin glow and aurora: off by day */
+  --aurora-play: paused;     /* nobody can see it by day, so it doesn't move */
   --slope: #ffffff;          /* loading screen hill */
 
   /* Type: Jost, in sentence case */
@@ -138,5 +139,6 @@
   --route: #e4e7ff;
   --route-edge: #1c2356;
   --glow: 1;
+  --aurora-play: running;
   --slope: #c9cdec;
 }

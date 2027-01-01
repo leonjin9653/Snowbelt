@@ -8,8 +8,6 @@ import '@fontsource-variable/jost'
 import '../styles/tokens.css'
 import '../styles/app.css'
 import '../styles/effects.css'
-import '../styles/snowman.css'
-import '../styles/loading.css'
 import '../styles/page.css'
 
 import { ErrorBoundary } from '../components/ErrorBoundary.jsx'

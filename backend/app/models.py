@@ -54,10 +54,9 @@ class Resort(BaseModel):
 
 
 class ResortDetail(Resort):
-    """GET /resorts/{slug}: everything in Resort, plus links, hours and the forecast."""
+    """GET /resorts/{slug}: everything in Resort, plus links and the forecast."""
     report_url: str | None
     pricing_url: str | None
-    hours_text: str | None
     notes: str | None
     forecast: list[WeatherHour]          # newest forecast run, next 72 h, oldest hour first
     forecast_fetched_at: datetime | None  # when that run was fetched

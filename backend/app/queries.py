@@ -72,7 +72,7 @@ ORDER BY r.name
 DETAIL_SQL = f"""
 SELECT
     r.id, r.slug, r.name, r.latitude, r.longitude, r.website_url,
-    r.report_url, r.pricing_url, r.hours_text, r.notes,{_REPORT_AND_WEATHER_COLUMNS}
+    r.report_url, r.pricing_url, r.notes,{_REPORT_AND_WEATHER_COLUMNS}
 FROM resorts AS r
 {_REPORT_AND_WEATHER}
 WHERE r.slug = %(slug)s

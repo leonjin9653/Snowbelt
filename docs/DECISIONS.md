@@ -435,3 +435,9 @@ A one-request-per-page check on Dec 29 showed the October audit was out of date:
 - **Headers for the site** (`dist/_headers`, written by the build): no other site can show snowbelt in a frame, hashed files are cached for a year, and a Content-Security-Policy is in report-only mode: browsers log what it would block but block nothing. Enforce it once the live site logs nothing.
 - **A Cloudflare build without the API address or the map key fails**, instead of publishing a broken site.
 - **Rate limiting, not added (Leon to decide):** Vercel's free plan includes one rate-limit rule and 1,000,000 allowed requests (its docs, Dec 31). Without it, a script could use up OpenRouteService's daily quota, and the site would show straight-line distances until the next day.
+
+**Simplified before launch**
+- **Resort pages no longer load the snowman animation.** Their loading bars shared a file with the full-screen ride. The bars now have their own file (`LoadingRows.jsx`) and the pages skip the ride's code and styles.
+- **The aurora stops moving by day**, when it can't be seen. It now also holds still for visitors who ask for less motion; that rule was being overruled by a more specific one.
+- **Deleted:** the empty design switcher, the unused loader settings of the resort page, and `hours_text` in the API's answer (hours come from `resortFacts.js`, D5). The database column stays.
+- **Left alone on purpose:** the two table styles, the page headers and the two location hooks look alike, but merging them saves little and could break something just before launch.

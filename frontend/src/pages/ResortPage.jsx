@@ -10,7 +10,7 @@ import { SeasonChart } from '../components/resort/SeasonChart.jsx'
 import { Source } from '../components/resort/Source.jsx'
 import { VisitFacts } from '../components/resort/VisitFacts.jsx'
 import { WeatherFacts } from '../components/resort/WeatherFacts.jsx'
-import { LoadingRows } from '../components/Loading.jsx'
+import { LoadingRows } from '../components/LoadingRows.jsx'
 import { StatusDot, StatusSign } from '../components/Sign.jsx'
 import { SiteLogo } from '../components/SiteLogo.jsx'
 import { SkyHeader } from '../components/SkyHeader.jsx'
@@ -41,7 +41,7 @@ const REFRESH_AFTER_MS = 15 * 60 * 1000
 // those parts out.
 // Nothing live is built into the page: it would soon be wrong. It reloads when the
 // tab comes back after a while, and re-renders each minute so "2 h ago" stays true.
-function useLiveConditions(slug, loadResort, loadResorts, loadHistory) {
+function useLiveConditions(slug) {
   const [detail, setDetail] = useState(null)
   const [bySlug, setBySlug] = useState(null)
   const [history, setHistory] = useState(null)
@@ -54,7 +54,7 @@ function useLiveConditions(slug, loadResort, loadResorts, loadHistory) {
   useEffect(() => {
     let current = true // ignore an answer that arrives after the page moved on
     const ifCurrent = (use) => (answer) => current && use(answer)
-    loadResort(slug)
+    fetchResort(slug)
       .then(
         ifCurrent((detail) => {
           setDetail(detail)
@@ -64,16 +64,16 @@ function useLiveConditions(slug, loadResort, loadResorts, loadHistory) {
       )
       .catch(ifCurrent(setError))
       .finally(ifCurrent(() => setTrying(false)))
-    loadResorts()
+    fetchResorts()
       .then(ifCurrent((list) => setBySlug(new Map(list.map((r) => [r.slug, r])))))
       .catch(() => {})
-    loadHistory(slug)
+    fetchHistory(slug)
       .then(ifCurrent(setHistory))
       .catch(() => {})
     return () => {
       current = false
     }
-  }, [slug, attempt, loadResort, loadResorts, loadHistory])
+  }, [slug, attempt])
 
   useEffect(() => {
     const onVisible = () => {
@@ -171,24 +171,13 @@ function Season({ name, days }) {
 }
 
 // One hill's page at /resorts/<slug>. `facts` and `nearby` are built into the page;
-// the rest loads in the browser. The two loaders can be swapped in tests.
+// the rest loads in the browser.
 // Blocks: Today, nearby hills, the side block (getting there, hours, about, links), then
 // Weather, then the season so far, full width. On phones they stack in that order, so nearby hills come before the long
 // forecast. From 900 px Today, Weather and nearby hills join into one block on the left,
 // about as tall as the side block on the right (page.css).
-export function ResortPage({
-  facts,
-  nearby,
-  loadResort = fetchResort,
-  loadResorts = fetchResorts,
-  loadHistory = fetchHistory,
-}) {
-  const { detail, bySlug, history, error, trying, retry } = useLiveConditions(
-    facts.slug,
-    loadResort,
-    loadResorts,
-    loadHistory,
-  )
+export function ResortPage({ facts, nearby }) {
+  const { detail, bySlug, history, error, trying, retry } = useLiveConditions(facts.slug)
   const report = detail?.latest_report
   // Snowbelt doesn't show this hill's report, and a note says why
   const held = Boolean(facts.reportNote)

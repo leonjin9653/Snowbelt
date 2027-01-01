@@ -57,8 +57,8 @@
   width: 130%;
   height: 100%;
 }
-.aurora svg:first-child { animation: aurora-1 19s ease-in-out infinite alternate; }
-.aurora svg:last-child { animation: aurora-2 27s ease-in-out infinite alternate; }
+.aurora svg:first-child { animation: aurora-1 19s ease-in-out infinite alternate var(--aurora-play); }
+.aurora svg:last-child { animation: aurora-2 27s ease-in-out infinite alternate var(--aurora-play); }
 @keyframes aurora-1 {
   from { transform: translateX(-5%) skewX(-7deg); opacity: 0.42; }
   50% { opacity: 0.7; }
@@ -96,13 +96,13 @@
 
 /* Less motion: snow and aurora hold still */
 @media (prefers-reduced-motion: reduce) {
-  .aurora svg { animation: none; }
+  .aurora { --aurora-play: paused; }
 }
 
 /* A hidden tab: stop the moving parts (main.jsx sets data-tab-hidden). The canvas
    snow stops by itself: browsers pause animation frames in hidden tabs. */
-:root[data-tab-hidden] .aurora svg {
-  animation-play-state: paused;
+:root[data-tab-hidden] .aurora {
+  --aurora-play: paused;
 }
 
 /* ---------- Sidebar change (lib/snowTransition.js) ---------- */

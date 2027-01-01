@@ -23,7 +23,7 @@ WEATHER = {"weather_valid_at": HOUR, "temperature_c": -4.5, "precipitation_mm": 
            "snowfall_cm": 0.2, "wind_kmh": 18.0}
 NO_WEATHER = {key: None for key in WEATHER}
 SNOW_24H = {"snowfall_24h_cm": 1.5}
-DETAIL_EXTRA = SNOW_24H | {"report_url": None, "pricing_url": None, "hours_text": None, "notes": None}
+DETAIL_EXTRA = SNOW_24H | {"report_url": None, "pricing_url": None, "notes": None}
 FETCHED = datetime(2026, 12, 25, 16, 45, tzinfo=timezone.utc)
 FORECAST = [{"fetched_at": FETCHED, "valid_at": HOUR, "temperature_c": -5.0, "precipitation_mm": 0.0,
              "snowfall_cm": 1.0, "wind_kmh": 20.0}]

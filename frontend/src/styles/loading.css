@@ -308,31 +308,6 @@
 .rider__puff--air { bottom: 105%; }
 .rider__puff--snow { bottom: 2%; }
 
-/* ---------- Rows on their way ---------- */
-.loading-rows__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 49px;
-  border-bottom: 1px solid var(--line);
-}
-
-.loading-rows__row span {
-  width: 34%;
-  height: 0.8em;
-  border-radius: var(--radius-pill);
-  background: var(--line);
-  animation: row-pulse 1.4s ease-in-out infinite alternate;
-}
-
-.loading-rows__row span:last-child { width: 16%; }
-.loading-rows__row:nth-child(odd) span:first-child { width: 26%; }
-
-@keyframes row-pulse {
-  from { opacity: 1; }
-  to { opacity: 0.5; }
-}
-
 :root[data-theme='night'] .ride {
   --slope-lit: #e3e6ff;
   --slope-deep: #9aa1d6;
@@ -341,8 +316,7 @@
 
 /* ---------- Less motion: a still, balanced pose. Hidden tab: everything pauses ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .ride *,
-  .loading-rows__row span {
+  .ride * {
     animation: none !important;
   }
 

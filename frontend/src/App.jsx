@@ -11,7 +11,6 @@ import { ListHeader, ResortList } from './components/ResortList.jsx'
 import { ResortMap } from './components/ResortMap.jsx'
 import { ResortPanel } from './components/ResortPanel.jsx'
 import { ErrorNote } from './components/resort/ErrorNote.jsx'
-import { DesignSwitcher } from './dev/DesignSwitcher.jsx'
 import { formatClock } from './lib/format.js'
 import { useDistances } from './lib/useDistances.js'
 import { playSnowTransition } from './lib/snowTransition.js'
@@ -239,8 +238,6 @@ export default function App() {
         )}
         </BottomSheet>
       </main>
-
-      {import.meta.env.DEV && <DesignSwitcher />}
 
       {!phone && credit}
       {loadingScreen}
