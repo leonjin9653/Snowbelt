@@ -14,6 +14,12 @@ describe('headersFile', () => {
     expect(headersFile({ html: HTML, apiUrl: '/live-api' })).toContain("connect-src 'self';")
   })
 
+  it('blocks what the policy leaves out, and lets Cloudflare’s analytics script in', () => {
+    const file = headersFile({ html: HTML, apiUrl: '/live-api' })
+    expect(file).toContain("  Content-Security-Policy: default-src 'self';")
+    expect(file).toContain("script-src 'self' https://static.cloudflareinsights.com 'sha256-")
+  })
+
   it('stays under Cloudflare’s 2,000 characters a line', () => {
     const lines = headersFile({ html: HTML, apiUrl: 'https://snowbelt-api.vercel.app' }).split('\n')
     expect(Math.max(...lines.map((l) => l.length))).toBeLessThan(2000)

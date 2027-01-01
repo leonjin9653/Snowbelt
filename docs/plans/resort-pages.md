@@ -98,7 +98,7 @@ Leon's own review of each hill comes later, and there's no placeholder for it.
   - breadcrumb structured data only
   - cities only if within 2.5 h
 - **Accuracy:** source and update time on live data, "Checked on" dates, and the estimates labelled as ours.
-- **Privacy:** location only on a button press, rounded to about 1 km and never stored. Nothing personal goes in links. No analytics.
+- **Privacy:** location only on a button press, rounded to about 1 km and never stored. Nothing personal goes in links. Cloudflare Web Analytics is on for now (D28).
 
 ## Build order (one branch per step)
 1. **Pages with live data** (sections 1–3 without since-yesterday and surface, plus 7–9, and the sidebar links):
