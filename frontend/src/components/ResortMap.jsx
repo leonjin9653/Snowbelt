@@ -1,7 +1,8 @@
 import L from 'leaflet'
 import { useEffect, useMemo, useState } from 'react'
 import { AttributionControl, MapContainer, Marker, useMap, useMapEvents } from 'react-leaflet'
-import { statusOf } from '../lib/format.js'
+import { STATUS_LABELS, statusOf } from '../lib/format.js'
+import { listStatus } from '../lib/listStatus.js'
 import { estimateNoteWidth, estimateSignWidth, placeLabels } from '../lib/mapLabels.js'
 import { useReducedMotion } from '../lib/useReducedMotion.js'
 import { mapSnow } from '../lib/mapSnow.js'
@@ -22,7 +23,7 @@ function escapeHtml(text) {
 // iconSize [0, 0] puts the element exactly on the point; CSS positions the parts.
 // order: its place in the list, so the pins can drop in one after another on first load
 function signIcon(resort, side, selected, order) {
-  const status = statusOf(resort)
+  const status = listStatus(resort)
   const classes = ['map-marker', `map-marker--${status}`, `map-marker--${side}`]
   if (selected) classes.push('is-selected')
   return L.divIcon({
@@ -32,6 +33,8 @@ function signIcon(resort, side, selected, order) {
       `<span class="${classes.join(' ')}" style="--drop: ${order}">` +
       '<span class="map-marker__dot"></span>' +
       `<span class="map-marker__sign">${escapeHtml(resort.name)}</span>` +
+      // Read out after the name; on screen the dot and its colour say it
+      `<span class="visually-hidden">, ${STATUS_LABELS[status]}</span>` +
       '</span>',
   })
 }
@@ -148,12 +151,18 @@ function Signs({ resorts, selectedSlug, onSelect, sides }) {
         key={resort.slug}
         position={[resort.latitude, resort.longitude]}
         icon={icons[resort.slug]}
-        title={resort.name}
-        alt={resort.name}
         keyboard
         riseOnHover
         zIndexOffset={selected ? 1000 : 0}
-        eventHandlers={{ click: () => onSelect(resort.slug) }}
+        eventHandlers={{
+          click: () => onSelect(resort.slug),
+          // Leaflet makes the pin focusable but only clicks open it, so add the keys
+          keydown: ({ originalEvent }) => {
+            if (originalEvent.key !== 'Enter' && originalEvent.key !== ' ') return
+            originalEvent.preventDefault()
+            onSelect(resort.slug)
+          },
+        }}
       />
     )
   })

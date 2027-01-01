@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { fetchResort, NotFoundError } from '../api.js'
 import { factsFor } from '../data/resortFacts.js'
-import { heldStatusOf, reportIsStale, weatherHeading } from '../lib/format.js'
+import { weatherHeading } from '../lib/format.js'
 import { tripText } from '../lib/distance.js'
+import { listStatus } from '../lib/listStatus.js'
 import { ErrorNote } from './resort/ErrorNote.jsx'
 import { Forecast } from './resort/Forecast.jsx'
 import { ReportFacts } from './resort/ReportFacts.jsx'
@@ -16,8 +17,6 @@ import { SiteLogo } from './SiteLogo.jsx'
 import { SkyHeader } from './SkyHeader.jsx'
 import { SnowyName } from './SnowyName.jsx'
 
-// refreshedAt changes when App reloads the list; the panel then reloads its detail too,
-// so the forecast and hours don't fall behind the list.
 // Getting there, once location is on: the road route's time and distance when it has
 // arrived, else the drive time from the list (or the straight-line fallback)
 function Trip({ distance, route }) {
@@ -32,13 +31,16 @@ function Trip({ distance, route }) {
   )
 }
 
+// refreshedAt changes when App reloads the list; the panel then reloads its detail too,
+// so the forecast and hours don't fall behind the list.
 export function ResortPanel({ slug, summary, refreshedAt, distance, route, onClose, onHome }) {
   const [detail, setDetail] = useState(null)
   const [error, setError] = useState(null)
   const [attempt, setAttempt] = useState(0)
+  const [trying, setTrying] = useState(false)
   const headingRef = useRef(null)
   const retry = () => {
-    setError(null)
+    setTrying(true)
     setAttempt((n) => n + 1)
   }
 
@@ -52,6 +54,7 @@ export function ResortPanel({ slug, summary, refreshedAt, distance, route, onClo
         setError(null)
       })
       .catch((e) => current && setError(e))
+      .finally(() => current && setTrying(false))
     return () => {
       current = false
     }
@@ -95,7 +98,7 @@ export function ResortPanel({ slug, summary, refreshedAt, distance, route, onClo
       <section className="panel">
         <SkyHeader className="sky--panel">{topRow}</SkyHeader>
         <div className="panel__body">
-          {error ? <ErrorNote onRetry={retry} /> : <LoadingRows />}
+          {error ? <ErrorNote onRetry={retry} trying={trying} /> : <LoadingRows />}
         </div>
       </section>
     )
@@ -104,13 +107,12 @@ export function ResortPanel({ slug, summary, refreshedAt, distance, route, onClo
   const report = resort.latest_report
   const weather = resort.weather
   const snowfall24h = summary?.snowfall_24h_cm
-  const stale = report && reportIsStale(report)
   const facts = factsFor(slug)
   const held = Boolean(facts?.reportNote)
-  const status = heldStatusOf(resort, held)
+  const status = listStatus(resort)
 
   return (
-    <section className={stale ? 'panel is-stale' : 'panel'} aria-labelledby="panel-title">
+    <section className="panel" aria-labelledby="panel-title">
       <SkyHeader className="sky--panel">
         {topRow}
         <h2 id="panel-title" ref={headingRef} tabIndex={-1}>
@@ -121,8 +123,10 @@ export function ResortPanel({ slug, summary, refreshedAt, distance, route, onClo
       </SkyHeader>
 
       <div className="panel__body">
-        <Trip distance={distance} route={route} />
+        <ReportNote note={facts?.reportNote} reportUrl={facts?.reportUrl} />
+        <ReportFacts report={report} snowfall24h={snowfall24h} explained={held} compact />
 
+        <Trip distance={distance} route={route} />
         {facts && (
           <p className="panel__page-link">
             <a href={`/resorts/${slug}`}>
@@ -131,9 +135,6 @@ export function ResortPanel({ slug, summary, refreshedAt, distance, route, onClo
             : hour-by-hour forecast, nearby hills and drive times
           </p>
         )}
-        <ReportNote note={facts?.reportNote} reportUrl={facts?.reportUrl} />
-
-        <ReportFacts report={report} snowfall24h={snowfall24h} explained={held} />
 
         <h3>{weatherHeading(weather)}</h3>
         <WeatherFacts weather={weather} />
@@ -142,7 +143,7 @@ export function ResortPanel({ slug, summary, refreshedAt, distance, route, onClo
         {detail ? (
           <Forecast forecast={detail.forecast} fetchedAt={detail.forecast_fetched_at} />
         ) : error ? (
-          <ErrorNote onRetry={retry} />
+          <ErrorNote onRetry={retry} trying={trying} />
         ) : (
           <LoadingRows />
         )}

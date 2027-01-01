@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { chosenTheme, themeAt, themeOverride } from './theme.js'
+import { describe, expect, it, vi } from 'vitest'
+import { chosenTheme, themeAt, themeOverride, readPreference, setPreference } from './theme.js'
 
 describe('themeOverride', () => {
   it('reads ?theme=day and ?theme=night', () => {
@@ -37,5 +37,21 @@ describe('chosenTheme', () => {
   })
   it('lets ?theme= in the address win over the saved choice', () => {
     expect(chosenTheme('?theme=day', 'night')).toBe('day')
+  })
+})
+
+describe('the saved choice', () => {
+  it('still applies when this device blocks storage', () => {
+    const blocked = () => {
+      throw new Error('blocked')
+    }
+    vi.stubGlobal('localStorage', { getItem: blocked, setItem: blocked, removeItem: blocked })
+    vi.stubGlobal('document', { documentElement: { dataset: {} }, querySelector: () => null })
+    vi.stubGlobal('window', { location: { search: '' }, dispatchEvent: () => {} })
+    expect(readPreference()).toBe('auto')
+    setPreference('night')
+    expect(readPreference()).toBe('night')
+    expect(document.documentElement.dataset.theme).toBe('night')
+    vi.unstubAllGlobals()
   })
 })

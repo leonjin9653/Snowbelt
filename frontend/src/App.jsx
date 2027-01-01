@@ -10,7 +10,9 @@ import { SidebarControls } from './components/SidebarControls.jsx'
 import { ListHeader, ResortList } from './components/ResortList.jsx'
 import { ResortMap } from './components/ResortMap.jsx'
 import { ResortPanel } from './components/ResortPanel.jsx'
+import { ErrorNote } from './components/resort/ErrorNote.jsx'
 import { DesignSwitcher } from './dev/DesignSwitcher.jsx'
+import { formatClock } from './lib/format.js'
 import { useDistances } from './lib/useDistances.js'
 import { playSnowTransition } from './lib/snowTransition.js'
 import { useMediaQuery } from './lib/useMediaQuery.js'
@@ -24,6 +26,7 @@ import {
   saveNoteHidden,
   saveWidth,
 } from './lib/sidebar.js'
+import { useListPlace } from './lib/useListPlace.js'
 import { useSelectedSlug } from './lib/useSelectedSlug.js'
 
 const REFRESH_AFTER_MS = 15 * 60 * 1000
@@ -36,6 +39,7 @@ const HOLD_LOADING =
 export default function App() {
   const [resorts, setResorts] = useState(null)
   const [error, setError] = useState(null)
+  const [trying, setTrying] = useState(false)
   // When the list last loaded. State, not a ref, so the open panel can refresh with it.
   const [loadedAt, setLoadedAt] = useState(0)
   const [selectedSlug, select] = useSelectedSlug()
@@ -64,8 +68,8 @@ export default function App() {
   // The snowman asks on every visit: the location itself is never saved either
   const [snowmanAsked, setSnowmanAsked] = useState(false)
   const snowmanDone = useCallback(() => setSnowmanAsked(true), [])
-  const sideRef = useRef(null)
   const canvasRef = useRef(null)
+  const [sideRef, keepListPlace] = useListPlace(selectedSlug)
 
   // Picking a resort (or going back to the list) plays the words-to-snow change.
   // The details start loading now; the content swaps halfway, inside flushSync so
@@ -81,7 +85,7 @@ export default function App() {
       if (!side || !canvas || (sideHidden && !phone)) return select(next)
       playSnowTransition(side, canvas, () => flushSync(() => select(next)))
     },
-    [select, selectedSlug, sideHidden, hideSide, phone],
+    [select, selectedSlug, sideHidden, hideSide, phone, sideRef],
   )
 
   const load = useCallback(() => {
@@ -89,6 +93,7 @@ export default function App() {
       .then((data) => {
         setResorts(data)
         setLoadedAt(Date.now())
+        setError(null)
       })
       .catch((e) => setError(e))
   }, [])
@@ -96,6 +101,12 @@ export default function App() {
   useEffect(() => {
     load()
   }, [load])
+
+  // The error stays up until the new answer comes, so the page is never blank
+  const retry = () => {
+    setTrying(true)
+    load().finally(() => setTrying(false))
+  }
 
   // Coming back to the tab after a while? Get fresh conditions.
   useEffect(() => {
@@ -171,6 +182,7 @@ export default function App() {
           .join(' ')}
         style={phone ? undefined : { '--list-width': sideHidden ? '0px' : `${sideWidth}px` }}
       >
+        <h1 className="visually-hidden">snowbelt: ski conditions in southern Ontario</h1>
         <div className="map-area">
           {resorts && (
             <ResortMap
@@ -187,23 +199,12 @@ export default function App() {
         </div>
 
         <BottomSheet phone={phone} stop={sheetStop} onStop={setSheetStop}>
-        <aside className="side" ref={sideRef} data-scroll inert={!phone && sideHidden}>
+        <aside className="side" ref={sideRef} onScroll={keepListPlace} data-scroll inert={!phone && sideHidden}>
           {!selectedSlug || (error && !resorts) ? (
             <ListHeader resorts={resorts} onHome={() => choose(null)} />
           ) : null}
           {error && !resorts ? (
-            <div className="error-note" role="alert">
-              <p>Can’t load conditions right now. Check your connection, then try again.</p>
-              <button
-                type="button"
-                onClick={() => {
-                  setError(null)
-                  load()
-                }}
-              >
-                Try again
-              </button>
-            </div>
+            <ErrorNote onRetry={retry} trying={trying} />
           ) : selectedSlug ? (
             <ResortPanel
               key={selectedSlug}
@@ -221,6 +222,7 @@ export default function App() {
               onSelect={choose}
               distances={location.distances}
               locationStatus={location.status}
+              notice={error && `Couldn’t refresh. These conditions are from ${formatClock(loadedAt)}.`}
             />
           )}
           {phone && credit}

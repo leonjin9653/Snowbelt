@@ -3,8 +3,11 @@ const API_URL = (import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8000').replac
 
 export class NotFoundError extends Error {}
 
+// Give up on a request after this long, so a weak signal ends in "Try again", not in waiting
+const LIMIT_MS = 15 * 1000
+
 async function getJson(path) {
-  const response = await fetch(`${API_URL}${path}`)
+  const response = await fetch(`${API_URL}${path}`, { signal: AbortSignal.timeout?.(LIMIT_MS) })
   if (response.status === 404) throw new NotFoundError(path)
   if (!response.ok) throw new Error(`HTTP ${response.status} from ${path}`)
   return response.json()

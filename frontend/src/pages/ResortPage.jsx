@@ -19,7 +19,6 @@ import { forecastNote } from '../lib/forecastNote.js'
 import {
   formatCm,
   heldStatusOf,
-  reportIsStale,
   STATUS_LABELS,
   weatherHeading,
 } from '../lib/format.js'
@@ -43,6 +42,7 @@ function useLiveConditions(slug, loadResort, loadResorts, loadHistory) {
   const [live, setLive] = useState(null)
   const [error, setError] = useState(null)
   const [attempt, setAttempt] = useState(0)
+  const [trying, setTrying] = useState(false)
   const [loadedAt, setLoadedAt] = useState(0)
   const [, setMinute] = useState(0)
 
@@ -57,6 +57,7 @@ function useLiveConditions(slug, loadResort, loadResorts, loadHistory) {
         setError(null)
       })
       .catch((e) => current && setError(e))
+      .finally(() => current && setTrying(false))
     return () => {
       current = false
     }
@@ -77,17 +78,17 @@ function useLiveConditions(slug, loadResort, loadResorts, loadHistory) {
   }, [])
 
   const retry = () => {
-    setError(null)
+    setTrying(true) // the error stays up until the new answer comes
     setAttempt((n) => n + 1)
   }
-  return { live, error, retry }
+  return { live, error, trying, retry }
 }
 
 // A live part of the page. Until it loads it keeps its space (page.css), so the page
 // doesn't jump; if loading fails it says so. Only the first block (`main`) shows the
 // error and "Try again", so it's said once; `fallback` is a way around it.
 // `size` says how much room to keep, in page.css.
-function LiveBlock({ live, error, retry, main = false, size, rows, fallback, children }) {
+function LiveBlock({ live, error, trying, retry, main = false, size, rows, fallback, children }) {
   if (live) return children()
   if (!error) {
     return (
@@ -97,7 +98,7 @@ function LiveBlock({ live, error, retry, main = false, size, rows, fallback, chi
     )
   }
   return main ? (
-    <ErrorNote onRetry={retry}>{fallback}</ErrorNote>
+    <ErrorNote onRetry={retry} trying={trying}>{fallback}</ErrorNote>
   ) : (
     <p className="muted">This isn’t loading either. Use Try again under Today.</p>
   )
@@ -170,21 +171,20 @@ export function ResortPage({
   loadResorts = fetchResorts,
   loadHistory = fetchHistory,
 }) {
-  const { live, error, retry } = useLiveConditions(facts.slug, loadResort, loadResorts, loadHistory)
+  const { live, error, trying, retry } = useLiveConditions(facts.slug, loadResort, loadResorts, loadHistory)
   const detail = live?.detail
   const summary = live?.bySlug.get(facts.slug)
   const report = detail?.latest_report
   // Snowbelt doesn't show this hill's report, and a note says why
   const held = Boolean(facts.reportNote)
   const status = detail ? heldStatusOf(detail, held) : null
-  const stale = report && reportIsStale(report)
   const history = live?.history
   const change = history && sinceYesterday(history.days, report)
   const surface = history && status === 'open' ? surfaceGuess(history.recent_hours) : null
   const snowfall24h = summary?.snowfall_24h_cm
 
   return (
-    <div className={stale ? 'page is-stale' : 'page'}>
+    <div className="page">
       <SkyHeader className="sky--page">
         <div className="sky__top">
           <SiteLogo />
@@ -221,6 +221,7 @@ export function ResortPage({
           <LiveBlock
             live={live}
             error={error}
+            trying={trying}
             retry={retry}
             main
             size={held ? 'none' : 'report'}
@@ -296,7 +297,7 @@ export function ResortPage({
 
         <section className="page__card page__weather" aria-labelledby="weather-title">
           <h2 id="weather-title">Weather</h2>
-          <LiveBlock live={live} error={error} retry={retry} size="weather" rows={8}>
+          <LiveBlock live={live} error={error} size="weather" rows={8}>
             {() => {
               const note = forecastNote(detail.forecast)
               return (

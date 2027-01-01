@@ -133,7 +133,8 @@ export function SeasonChart({ days }) {
 
       <details className="season__details">
         <summary>See every day as a table</summary>
-        <div className="season__scroll">
+        {/* tabIndex lets the keyboard scroll it */}
+        <div className="season__scroll" role="region" aria-label="Every day of the season" tabIndex={0}>
           <table className="hourly__table">
             <caption className="visually-hidden">Each day of the season, newest first</caption>
             <thead>

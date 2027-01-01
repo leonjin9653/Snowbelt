@@ -416,3 +416,11 @@ A one-request-per-page check on Dec 29 showed the October audit was out of date:
 - **Hours posted for certain weeks disappear after their last day** (Lakeridge Jan 30, Sir Sam's Mar 13).
 - **Batawa and Sir Sam's say snowbelt doesn't collect their report**, instead of "No report yet".
 - The "Reported new snow, 7 days" row is gone from the pages: hardly any hill posts it. The API still returns it.
+
+**Phones, keyboards and screen readers**
+- **The phone panel shows the facts first (Leon).** The name fits on one line, as big as the screen allows (up to 34 px; the snow on the letters scales with it). With half the sheet up, runs, lifts and base show at 390×664, and runs and lifts at 375×553. Before, no conditions showed there. The drive time and the "Full page" link moved under the report.
+- **"Try again" keeps the error on screen** and says "Trying…" until the answer comes; it used to go blank. Requests give up after 15 s. If the list can't be refreshed in the background, a line over it says when its conditions are from.
+- **Only an old report's numbers are muted**, by colour. Fading also hit the live weather and fell below the contrast minimum.
+- **Map pins open with Enter or Space**, and screen readers hear the status after the name.
+- **Going back returns the list to where it was**, with keyboard focus on the hill just viewed.
+- A second finger no longer moves the sheet, and the theme switch works where storage is blocked (the choice lasts until the page closes).

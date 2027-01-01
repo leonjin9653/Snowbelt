@@ -5,10 +5,12 @@ import letters from '../lib/snowLetters.json'
 // snowLetters.json holds one drift per letter, drawn for Jost 600 with letter-spacing
 // -0.01em and kerning off (set in effects.css). Any other font or weight won't line up.
 // `open` turns the name gold at night (gold means open, D23).
+// --name-ems is the name's width in units of its font size: phones size the name to fit
+// one line with it (app.css).
 export function SnowyName({ name, cm, open = false }) {
   const level = snowLevel(cm)
   return (
-    <span className={open ? 'snowy-name snowy-name--open' : 'snowy-name'}>
+    <span className={open ? 'snowy-name snowy-name--open' : 'snowy-name'} style={{ '--name-ems': nameEms(name) }}>
       {name.split(' ').map((word, i) => (
         <span key={i}>
           {i > 0 && ' '}
@@ -20,6 +22,11 @@ export function SnowyName({ name, cm, open = false }) {
       ))}
     </span>
   )
+}
+
+// 25 is about a space, the only character without a drawing
+function nameEms(name) {
+  return [...name].reduce((sum, letter) => sum + (letters[letter]?.width ?? 25) - 1, 0) / 100
 }
 
 // 100 units in the drawing = the font size

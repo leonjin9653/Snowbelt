@@ -29,7 +29,10 @@ export function themeAt(date, override = null) {
   return override ?? (isNight(date) ? 'night' : 'day')
 }
 
+let unsaved = null // the choice, when this device wouldn't save it
+
 export function readPreference() {
+  if (unsaved) return unsaved
   try {
     return localStorage.getItem(PREFERENCE_KEY) ?? 'auto'
   } catch {
@@ -52,8 +55,9 @@ export function setPreference(preference) {
   try {
     if (preference === 'auto') localStorage.removeItem(PREFERENCE_KEY)
     else localStorage.setItem(PREFERENCE_KEY, preference)
+    unsaved = null
   } catch {
-    // storage blocked: the choice still applies until the page closes
+    unsaved = preference // storage blocked: the choice applies until the page closes
   }
   update()
   window.dispatchEvent(new Event(PREFERENCE_EVENT))

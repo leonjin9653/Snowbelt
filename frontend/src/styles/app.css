@@ -366,6 +366,24 @@ a:hover {
     padding-bottom: 76px;
   }
 
+  /* A hill's name on one line, as big as fits, and a tighter header: half the sheet
+     then shows the runs, lifts and base */
+  .sheet .snowy-name {
+    font-size: min(34px, calc((100vw - 64px) / var(--name-ems)));
+  }
+
+  .sheet .sky--panel {
+    padding-bottom: 44px;
+  }
+
+  .sheet .sky--panel h2 {
+    margin: var(--space-2) 0;
+  }
+
+  .sheet .fact {
+    padding: var(--space-2) 0;
+  }
+
   .sheet-grab {
     position: absolute;
     z-index: 3;
@@ -527,11 +545,12 @@ a:hover {
 
 /* ---------- Detail panel ---------- */
 .panel__body {
-  padding: 0 var(--space-6);
+  padding: var(--space-2) var(--space-6) 0;
 }
 
 .back-button {
-  padding: var(--space-2) 0;
+  min-height: 44px; /* easy to tap */
+  padding: 0;
   border: 0;
   background: none;
   color: var(--ink);
@@ -583,9 +602,9 @@ a:hover {
   font: 400 var(--size-small) / 1.3 var(--font);
 }
 
-/* An out-of-date report: numbers fade, the source line says why */
-.panel.is-stale .fact dd {
-  opacity: 0.6;
+/* From an out-of-date report: muted, and the source line says why */
+.fact dd.is-old {
+  color: var(--muted);
 }
 
 .panel-source .is-stale {
@@ -717,6 +736,11 @@ a:hover {
 .map-frame {
   width: 100%;
   height: 100%;
+}
+
+/* Drawn inside the map: outside, the edge of the screen hides it */
+.leaflet-container:focus-visible {
+  outline-offset: -3px;
 }
 
 /* Leaflet's zoom buttons and credit line, in the palette for both themes */
@@ -933,6 +957,10 @@ a:hover {
 }
 
 /* ---------- Location ---------- */
+.resort-list__notice {
+  margin: var(--space-3) var(--space-6) 0;
+}
+
 .resort-list__sort {
   margin: var(--space-3) var(--space-6) 0;
   font-size: var(--size-small);
@@ -1213,13 +1241,13 @@ a:hover {
   }
 
   .snowman__bubble {
-    width: min(240px, calc(100vw - 110px));
+    width: min(240px, calc(100vw - 160px));
   }
 }
 
 /* Getting there: drive time and distance, and that traffic isn't counted */
 .trip {
-  margin: 0 0 var(--space-4);
+  margin: var(--space-4) 0;
 }
 
 .trip__main {

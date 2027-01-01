@@ -39,6 +39,7 @@ export function BottomSheet({ phone, stop, onStop, children }) {
   const onPointerDown = (event) => {
     // Only the header and the grab bar move the sheet; the list scrolls as usual
     if (!event.target.closest('.sky, .sheet-grab') || event.button > 0) return
+    if (!event.isPrimary) return // a second finger: the first one is moving it
     drag.current = {
       id: event.pointerId,
       startY: event.clientY,

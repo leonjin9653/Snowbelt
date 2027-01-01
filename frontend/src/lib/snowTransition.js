@@ -58,9 +58,8 @@ export function playSnowTransition(panel, canvas, swap) {
   let frame
   let start
   const timer = setTimeout(() => {
-    panel.scrollTop = 0
-    sky.style.top = '0px'
     swap()
+    sky.style.top = `${panel.scrollTop}px` // the new content may be scrolled elsewhere
   }, SWAP_AT_MS)
   const cleanUp = () => {
     cancelAnimationFrame(frame)
