@@ -109,7 +109,7 @@ Leon's own review of each hill comes later, and there's no placeholder for it.
    - **Built Dec 29** in `src/pages/head.js`. A hill opens to search engines when `checkedOn: '<date>'` is added to it in `resortFacts.js`; `/resorts` opens with the first one.
    - The hills whose report snowbelt doesn't show (Blue Mountain, Horseshoe, Batawa, Sir Sam's) get a title and description that promise only the weather.
 3. **Hours and good to know:** Claude drafts the facts with sources, Leon checks them all, the panel reads the file, and D5 is updated.
-   - **Drafted Dec 29** for the 10 hills not on hold. Usual hours were clear for Chicopee, Glen Eden, Lakeridge, Sir Sam's and Snow Valley. The others link to their hours page.
+   - **Drafted Dec 29** for the 10 hills not on hold. Hours show only on the dates a hill posted them for (D29): Lakeridge, Sir Sam's and Snow Valley so far. The others link to their hours page.
    - **Revisit in early January:** Moonstone and Dagmar (only holiday hours were posted), Batawa and Brimacombe (not open yet), Boler (its hours page looks like last season's).
 4. **Getting there:** check the ORS terms first. A script saves the city drive times, run by hand. The swap to the visitor's own time doesn't make the page jump, and screen readers are told (`aria-live`).
    - **Minimap (Leon, Dec 29):** once the visitor turns on their location, a small map shows their road route to the hill, like the main map's route (D25). Plan it at step 4. The pages don't load Leaflet today, so the likely shape is to load it only after "Use my location" is pressed, keeping the page fast for everyone else.

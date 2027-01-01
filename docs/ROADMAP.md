@@ -80,6 +80,7 @@ Hills are open, so scheduled collection moves up from the last phase to this wee
   - [x] Step 5: season so far: history endpoint, season chart, open-day record, since yesterday, snow surface guess (Dec 30)
   - [ ] Step 6: record it
 - [x] Resort terms read (Leon, Dec 29): allowed or silent, except Blue Mountain (D10) and Horseshoe (D27)
+- [ ] Recheck posted hours (D29): Lakeridge before Jan 30; Chicopee and Glen Eden on their opening day; Snow Valley before March Break
 - [ ] Design follow-ups: whatever the design session deferred, plus an Impeccable audit of the live site
 - [x] Production CARTO key, restricted to snowbeltski.com, www and snowbelt.pages.dev (Leon). Still to read: CARTO's basemap terms
 - [x] D14: Vercel (backend), Cloudflare Pages (frontend), cron-job.org triggering `workflow_dispatch` (scheduler). Render dropped (free hours shared with the to-do app); Koyeb dropped (free tier closed)

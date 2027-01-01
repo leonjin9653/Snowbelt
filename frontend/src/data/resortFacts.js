@@ -13,9 +13,13 @@
 //   checkedOn: '2027-01-05'  Leon checked every fact that day. This is what lets the page
 //                            into search results and the sitemap (src/pages/head.js).
 //   trailMapUrl, webcamsUrl  links to the resort's own pages, never copies
-//   visit                    usual hours and what the hill offers (D5), read by hand from the
-//                            resort's site on `readOn`. `hours` is null when the site gives no
-//                            clear usual week, and hidden after `hoursUntil`. `offers` lists only what the site says it has.
+//   visit                    posted hours and what the hill offers (D5), read by hand from the
+//                            resort's site on `readOn`. `periods` are the dates the site posts
+//                            hours for; the first one covering today is shown, so a single day
+//                            goes before the weeks around it (lib/visitHours.js). On any other
+//                            date the page links to their site. Only a hill that is open may have
+//                            a usual week without dates. `offers` lists only what the site says
+//                            it has.
 //                            Blue Mountain and Horseshoe have none of these (D10, D27).
 //   reportNote               why the page has no snow report, with a link to theirs: on hold
 //                            (D10, D27), or snowbelt has no adapter for it yet
@@ -44,7 +48,7 @@ export const RESORT_FACTS = [
     // opening day. Night: "Twilight" tickets 7-9 pm (lift-tickets). Parks: /ski-map.
     // Rentals and lessons: /ski-snowboard-rentals, /ski-snowboard-lessons
     visit: {
-      hours: null,
+      periods: [],
       hoursUrl: 'https://www.batawaskihill.com/directions-hours',
       offers: ['night', 'park', 'rentals', 'lessons'],
       readOn: '2026-12-29',
@@ -81,7 +85,7 @@ export const RESORT_FACTS = [
     // Mon 4-10 pm, Tue-Sat 9 am-10 pm, Sun 9 am-7 pm. Night: that same page (open to 10 pm).
     // Park: lift and trail list on /trailmap-2/. Tubing: /tubing/. Lessons: /private-lessons/
     visit: {
-      hours: null,
+      periods: [],
       hoursUrl: 'https://www.bolermountain.com/hours-of-operation/',
       offers: ['night', 'park', 'tubing', 'lessons'],
       readOn: '2026-12-29',
@@ -105,7 +109,7 @@ export const RESORT_FACTS = [
     // 7:30-9:30 pm (/plan-your-visit/lift-tickets/). Parks: Vault and Piggy Bank on the
     // snow report. Rentals and lessons: /plan-your-visit/rentals/, /snow-school/
     visit: {
-      hours: null,
+      periods: [],
       hoursUrl: 'https://brimacombe.ca/contact-us/',
       offers: ['night', 'park', 'rentals', 'lessons'],
       readOn: '2026-12-29',
@@ -124,14 +128,14 @@ export const RESORT_FACTS = [
     pricingUrl: 'https://www.chicopee.ca/plan-a-day',
     trailMapUrl: 'https://www.chicopee.ca/trail-maps',
     webcamsUrl: 'https://www.chicopee.ca/hill-cameras',
-    // Hours: "Lift Hours" on https://www.chicopee.ca/contact (the park opens at 3 pm Monday to
-    // Friday). Night tickets and rentals: /plan-a-day. Lessons: /lessons
+    // Hours: none yet. https://www.chicopee.ca/contact says "Temporarily Closed" under "Lift
+    // Hours", and the hill hasn't opened this season. Night tickets and rentals: /plan-a-day.
+    // Lessons: /lessons
     visit: {
-      hours: [['Every day', '9 am to 9 pm']],
-      hoursNote: 'The terrain park opens at 3 pm Monday to Friday.',
+      periods: [],
       hoursUrl: 'https://www.chicopee.ca/contact',
       offers: ['night', 'park', 'rentals', 'lessons'],
-      readOn: '2026-12-29',
+      readOn: '2027-01-01',
     },
   },
   {
@@ -151,7 +155,7 @@ export const RESORT_FACTS = [
     // Night tickets (4-9:30 pm) and rentals: /alpine-rates/. Park: /terrain-park/.
     // Lessons: /my-snow-school/
     visit: {
-      hours: null,
+      periods: [],
       hoursUrl: 'https://www.skidagmar.com/',
       offers: ['night', 'park', 'rentals', 'lessons'],
       readOn: '2026-12-29',
@@ -171,13 +175,14 @@ export const RESORT_FACTS = [
     reportUrl: 'https://gleneden.on.ca/at-glen-eden/slope-conditions/',
     pricingUrl: 'https://gleneden.on.ca/plan-your-visit/',
     webcamsUrl: 'https://gleneden.on.ca/live-view/',
-    // Hours: "Regular Hours" on https://gleneden.on.ca/plan-your-visit/ (rentals there too).
-    // Night: open to 9:30 pm. Park: listed on the slope report. Lessons: /snow-school/
+    // Hours: none yet. https://gleneden.on.ca/plan-your-visit/ says the hill "remains closed for
+    // the season" until the weather lets it open. Its "Regular Hours" there were 8:30 am to
+    // 9:30 pm every day. Rentals: same page. Night: those regular hours. Park: listed on the slope report. Lessons: /snow-school/
     visit: {
-      hours: [['Every day', '8:30 am to 9:30 pm']],
+      periods: [],
       hoursUrl: 'https://gleneden.on.ca/plan-your-visit/',
       offers: ['night', 'park', 'rentals', 'lessons'],
-      readOn: '2026-12-29',
+      readOn: '2027-01-01',
     },
   },
   {
@@ -206,16 +211,19 @@ export const RESORT_FACTS = [
     reportUrl: 'https://ski-lakeridge.com/skiing-snowboarding/trail-status/',
     pricingUrl: 'https://ski-lakeridge.com/skiing-snowboarding/hours-ticket-prices/',
     trailMapUrl: 'https://ski-lakeridge.com/skiing-snowboarding/trail-map/',
-    // Hours: the dated list on /skiing-snowboarding/hours-ticket-prices/ ("January 5th to
-    // 30th, 9:00am to 9:30pm"; closed January 4). Night: open to 9:30 pm. Park, rentals and
+    // Hours: the dated list on /skiing-snowboarding/hours-ticket-prices/, which ends on
+    // January 30 ("More dates will be posted"). Night: open to 9:30 pm. Park, rentals and
     // lessons: pages under /skiing-snowboarding/. Tubing: /snow-tubing/ (opening day not set)
     visit: {
-      hours: [['Every day', '9 am to 9:30 pm']],
-      hoursNote: 'Posted for January 5 to 30.',
-      hoursUntil: '2027-01-30',
+      periods: [
+        { from: '2027-01-01', until: '2027-01-01', hours: [['Today', '10 am to 9:30 pm']] },
+        { from: '2027-01-02', until: '2027-01-03', hours: [['Every day', '9 am to 9:30 pm']] },
+        { from: '2027-01-04', until: '2027-01-04', hours: [['Today', 'Closed']] },
+        { from: '2027-01-05', until: '2027-01-30', hours: [['Every day', '9 am to 9:30 pm']] },
+      ],
       hoursUrl: 'https://ski-lakeridge.com/skiing-snowboarding/hours-ticket-prices/',
       offers: ['night', 'park', 'tubing', 'rentals', 'lessons'],
-      readOn: '2026-12-29',
+      readOn: '2027-01-01',
     },
   },
   {
@@ -235,7 +243,7 @@ export const RESORT_FACTS = [
     // usual week to give yet. Night: open to 9 pm. "2 Terrain Parks": home page.
     // No tubing: /faq/. Rentals and lessons: shop.mountstlouis.com
     visit: {
-      hours: null,
+      periods: [],
       hoursUrl: 'https://www.mountstlouis.com/faq/',
       offers: ['night', 'park', 'rentals', 'lessons'],
       noTubing: true,
@@ -254,20 +262,28 @@ export const RESORT_FACTS = [
     reportUrl: 'https://www.sirsams.ca/winter/conditions',
     pricingUrl: 'https://www.sirsams.ca/winter/lift-tickets',
     webcamsUrl: 'https://www.sirsams.ca/resort-information',
-    // Hours: "January 6th to March 13" on https://www.sirsams.ca/contact.
+    // Hours: the dated list on https://www.sirsams.ca/contact, to the end of March Break.
     // Rentals and lessons: /winter/rentals, /winter/snow-school. The map and webcams are
     // both on /resort-information
     visit: {
-      hours: [
-        ['Tuesday to Friday', '9:30 am to 4 pm'],
-        ['Saturday and Sunday', '9 am to 4:30 pm'],
-        ['Monday', 'Closed'],
+      periods: [
+        { from: '2026-12-31', until: '2027-01-03', hours: [['Every day', '9 am to 4:30 pm']] },
+        { from: '2027-01-04', until: '2027-01-05', hours: [['Today', 'Closed']] },
+        { from: '2027-02-15', until: '2027-02-15', hours: [['Today (Family Day)', '9 am to 4:30 pm']] },
+        {
+          from: '2027-01-06',
+          until: '2027-03-13',
+          hours: [
+            ['Tuesday to Friday', '9:30 am to 4 pm'],
+            ['Saturday and Sunday', '9 am to 4:30 pm'],
+            ['Monday', 'Closed'],
+          ],
+        },
+        { from: '2027-03-14', until: '2027-03-21', hours: [['Every day', '9 am to 4:30 pm']] },
       ],
-      hoursNote: 'Posted for January 6 to March 13.',
-      hoursUntil: '2027-03-13',
       hoursUrl: 'https://www.sirsams.ca/contact',
       offers: ['rentals', 'lessons'],
-      readOn: '2026-12-29',
+      readOn: '2027-01-01',
     },
     reportNote: SIR_SAMS_NOTE,
   },
@@ -287,13 +303,17 @@ export const RESORT_FACTS = [
     // Mondays end at 4 pm, so Monday's closing time is left open. Night: open to 9 pm.
     // Park and tubing: /about/. Rentals and lessons: /plan/ski-snowboard/, /learn-to-ski/
     visit: {
-      hours: [
-        ['Tuesday to Sunday', '9 am to 9 pm'],
-        ['Monday', 'From 9 am; closing time varies'],
+      periods: [
+        {
+          hours: [
+            ['Tuesday to Sunday', '9 am to 9 pm'],
+            ['Monday', 'From 9 am; closing time varies'],
+          ],
+        },
       ],
       hoursUrl: 'https://www.skisnowvalley.com/about/',
       offers: ['night', 'park', 'tubing', 'rentals', 'lessons'],
-      readOn: '2026-12-29',
+      readOn: '2027-01-01',
     },
   },
 ]

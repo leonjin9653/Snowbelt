@@ -413,7 +413,7 @@ A one-request-per-page check on Dec 29 showed the October audit was out of date:
 - **An hour's snowfall fell before its timestamp**, so the midnight hour counts for the day that just ended, in the forecast as in the season chart. The forecast sentence covers only the 3 days shown under it, and a forecast over 12 hours old says how old it is.
 - **"Since yesterday" compares the report on the page**, and only when it says open and was read after 10 AM. Earlier than that, a page can still show last night's numbers.
 - **"Snowfall, 24 h" needs 20 of the 24 hours**, or it's "Not reported": a total with hours missing is too low.
-- **Hours posted for certain weeks disappear after their last day** (Lakeridge Jan 30, Sir Sam's Mar 13).
+- **Hours posted for certain weeks disappear after their last day.** Since replaced by dated periods (D29).
 - **Batawa and Sir Sam's say snowbelt doesn't collect their report**, instead of "No report yet".
 - The "Reported new snow, 7 days" row is gone from the pages: hardly any hill posts it. The API still returns it.
 
@@ -442,3 +442,13 @@ A one-request-per-page check on Dec 29 showed the October audit was out of date:
 - **The aurora stops moving by day**, when it can't be seen. It now also holds still for visitors who ask for less motion; that rule was being overruled by a more specific one.
 - **Deleted:** the empty design switcher, the unused loader settings of the resort page, and `hours_text` in the API's answer (hours come from `resortFacts.js`, D5). The database column stays.
 - **Left alone on purpose:** the two table styles, the page headers and the two location hooks look alike, but merging them saves little and could break something just before launch.
+
+### D29. Fixes from the Jan 1 check of the live site ✅ (Jan 1, 2027)
+Another agent went through the live site. Its findings were checked against the code, live data and the hills' own pages.
+
+**Hours show only on the dates a hill posted them for (Leon)**
+- **Why:** hours are typed in by hand (D5) and had an end date but no start date. On Jan 1 the site said Lakeridge opens at 9 am (it was 10), gave Sir Sam's January weeks early, and listed daily hours for Chicopee and Glen Eden, which hadn't opened.
+- **What:** each hill has a list of dated `periods` in `resortFacts.js`, closed days and holidays included. On any other date the page links to the hill's own hours. Chicopee and Glen Eden have no hours until they open and post them.
+- **Exception:** Snow Valley posts one usual week without dates and is open, so that week stays.
+- **Rejected:** links only (an extra click for everyone), and reading hours automatically (one more parser per hill).
+- **Upkeep:** recheck when a period runs out. The dates are in ROADMAP.

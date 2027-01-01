@@ -25,15 +25,24 @@ describe('a built resort page', () => {
     expect(text(html)).toContain('Straight-line distances from Glen Eden.')
   })
 
-  it('has the usual hours with where and when they were read', () => {
-    expect(text(html)).toContain('8:30 am to 9:30 pm')
-    expect(text(html)).toContain('Dec 29, 2026')
-    expect(html).toContain('href="https://gleneden.on.ca/live-view/"')
+  it('has a usual week with where and when it was read', () => {
+    const snowValley = renderResort('snow-valley')
+    expect(text(snowValley)).toContain('9 am to 9 pm')
+    expect(text(snowValley)).toContain('Jan 1, 2027')
+    expect(snowValley).toContain('href="https://www.skisnowvalley.com/about/"')
   })
 
-  it('sends people to the resort when there are no usual hours to give', () => {
-    for (const slug of ['boler', 'blue-mountain']) {
+  it('sends people to the resort when there are no hours to give', () => {
+    for (const slug of ['boler', 'blue-mountain', 'glen-eden', 'chicopee']) {
       expect(text(renderResort(slug))).toContain('Hours change through the season.')
+    }
+  })
+
+  it('builds in no dated hours: only the browser knows today’s date', () => {
+    for (const slug of ['lakeridge', 'sir-sams']) {
+      const built = text(renderResort(slug))
+      expect(built).toContain('Hours change through the season.')
+      expect(built).not.toContain('Posted for')
     }
   })
 

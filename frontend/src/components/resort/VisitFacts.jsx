@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { formatDateKey, torontoDateKey } from '../../lib/format.js'
+import { periodOn, periodText } from '../../lib/visitHours.js'
 
 const OFFERS = {
   night: 'Night skiing',
@@ -13,20 +14,20 @@ const OFFERS = {
 // was built, then draws again with the date, so the two always match.
 const useToday = () => useSyncExternalStore(() => () => {}, () => torontoDateKey(new Date()), () => null)
 
-// Usual opening hours and what the hill offers, from resortFacts.js (D5). Shared by the
+// Today's posted hours and what the hill offers, from resortFacts.js (D5). Shared by the
 // page and the map's panel. Anything their site doesn't say is left out, never "no".
 export function VisitFacts({ facts }) {
   const { visit } = facts
   const today = useToday()
-  const expired = visit?.hoursUntil && today > visit.hoursUntil
-  const hours = expired ? null : visit?.hours
+  const period = periodOn(visit?.periods, today)
+  const dates = period && periodText(period)
   const offers = Object.keys(OFFERS).filter((key) => visit?.offers.includes(key))
   return (
     <>
-      {hours ? (
+      {period ? (
         <>
           <dl className="visit-hours">
-            {hours.map(([days, times]) => (
+            {period.hours.map(([days, times]) => (
               <div key={days}>
                 <dt>{days}</dt>
                 <dd>{times}</dd>
@@ -34,7 +35,7 @@ export function VisitFacts({ facts }) {
             ))}
           </dl>
           <p className="visit-source">
-            {visit.hoursNote && `${visit.hoursNote} `}
+            {dates && `Posted for ${dates}. `}
             From <a href={visit.hoursUrl}>their hours page</a> on {formatDateKey(visit.readOn)}. Holidays
             and weather change them.
           </p>

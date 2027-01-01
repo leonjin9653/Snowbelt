@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { periodOn } from '../lib/visitHours.js'
 import { factsFor, RESORT_FACTS } from './resortFacts.js'
 
 // Each seed row: ('slug', 'name', lat, lng, 'website', 'report', adapter, 'pricing').
@@ -60,7 +61,7 @@ describe('resort facts', () => {
     const others = RESORT_FACTS.filter((f) => !['blue-mountain', 'horseshoe'].includes(f.slug))
     for (const facts of others) {
       expect(facts.visit.readOn).toMatch(/^20\d\d-\d\d-\d\d$/)
-      expect(facts.visit.hours === null || facts.visit.hours.length > 0).toBe(true)
+      for (const { hours } of facts.visit.periods) expect(hours.length).toBeGreaterThan(0)
       for (const key of facts.visit.offers) {
         expect(['night', 'park', 'tubing', 'rentals', 'lessons']).toContain(key)
       }
@@ -70,10 +71,36 @@ describe('resort facts', () => {
     }
   })
 
-  it('has an end date wherever the hours were posted for certain weeks', () => {
+  it('has both dates, in order, on every dated period, and every period can be reached', () => {
     for (const { visit } of RESORT_FACTS) {
-      if (/^Posted for/.test(visit?.hoursNote)) expect(visit.hoursUntil).toMatch(/^20\d\d-\d\d-\d\d$/)
+      for (const period of visit?.periods ?? []) {
+        if (!period.from && !period.until) continue
+        expect(period.from).toMatch(/^20\d\d-\d\d-\d\d$/)
+        expect(period.until).toMatch(/^20\d\d-\d\d-\d\d$/)
+        expect(period.from <= period.until).toBe(true)
+        expect(periodOn(visit.periods, period.from)).toBe(period)
+      }
     }
+  })
+
+  const hoursOn = (slug, today) => periodOn(factsFor(slug).visit.periods, today)?.hours ?? null
+
+  it.each([
+    ['lakeridge', '2027-01-01', [['Today', '10 am to 9:30 pm']]],
+    ['lakeridge', '2027-01-04', [['Today', 'Closed']]],
+    ['lakeridge', '2027-01-05', [['Every day', '9 am to 9:30 pm']]],
+    ['lakeridge', '2027-01-31', null],
+    ['sir-sams', '2027-01-03', [['Every day', '9 am to 4:30 pm']]],
+    ['sir-sams', '2027-01-05', [['Today', 'Closed']]],
+    ['sir-sams', '2027-02-15', [['Today (Family Day)', '9 am to 4:30 pm']]],
+    ['sir-sams', '2027-03-14', [['Every day', '9 am to 4:30 pm']]],
+    ['sir-sams', '2027-03-22', null],
+  ])('%s on %s', (slug, today, hours) => {
+    expect(hoursOn(slug, today)).toEqual(hours)
+  })
+
+  it('has Sir Sam’s closed on Mondays from January 6', () => {
+    expect(hoursOn('sir-sams', '2027-01-06')).toContainEqual(['Monday', 'Closed'])
   })
 
   it('returns null for an unknown slug', () => {
