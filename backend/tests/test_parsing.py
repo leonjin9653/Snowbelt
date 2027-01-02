@@ -4,7 +4,10 @@ import httpx
 import pytest
 
 from collectors import parsing
-from collectors.parsing import open_and_total, report_date, says_closed, says_open
+from collectors.parsing import (
+    open_and_total, report_date, says_closed, says_open, status_with_counts,
+)
+from collectors.snow_report import ResortStatus
 
 URL = "https://example.com/report"
 JAN_2 = datetime(2027, 1, 2, 15, 0, tzinfo=timezone.utc)
@@ -103,3 +106,13 @@ def test_not_open_now(text):
 @pytest.mark.parametrize("text", ["Closed", "CLOSED FOR SEASON", "Currently closed", "Closed - weather"])
 def test_closed(text):
     assert says_closed(text)
+
+
+@pytest.mark.parametrize("runs, lifts, words, expected", [
+    (7, 2, {}, (ResortStatus.OPEN, 7)),
+    (21, 0, {}, (ResortStatus.CLOSED, None)),           # Moonstone at 9 PM: the lifts have stopped
+    (0, 0, {}, (ResortStatus.UNKNOWN, 0)),
+    (5, 0, {"open_": True}, (ResortStatus.OPEN, 5)),    # the resort says open in words
+])
+def test_status_needs_a_running_lift(runs, lifts, words, expected):
+    assert status_with_counts(runs, lifts, **{"closed": False, **words}) == expected

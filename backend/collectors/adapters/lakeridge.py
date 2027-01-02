@@ -4,7 +4,7 @@ from datetime import date, datetime
 from bs4 import BeautifulSoup
 
 from collectors.numbers import first_amount
-from collectors.parsing import fetch_page, says_closed
+from collectors.parsing import fetch_page, open_if_lifts_run, says_closed
 from collectors.snow_report import ResortStatus, SnowReport
 from collectors.timeutil import TORONTO, toronto_date_to_utc
 
@@ -38,9 +38,12 @@ def parse(html: str, scraped_at: datetime) -> SnowReport:
     lifts_open, lifts_total = _count(widget, ".lifst, .lifts")  # sic: the site's class
     depth = widget.select_one(".depth .top")
 
+    status, runs_open = open_if_lifts_run(
+        _status(soup, runs_open), runs_open, lifts_open)
+
     return SnowReport(
         resort_slug=SLUG,
-        status=_status(soup, runs_open),
+        status=status,
         scraped_at=scraped_at,
         reported_at=_reported_at(widget.select_one(".head .date"), scraped_at),
         base_depth_cm=first_amount(depth.get_text(" ", strip=True) if depth else None, unit="cm"),

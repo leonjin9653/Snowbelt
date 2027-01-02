@@ -4,7 +4,7 @@ from datetime import datetime
 from bs4 import BeautifulSoup
 
 from collectors.numbers import first_amount
-from collectors.parsing import fetch_page
+from collectors.parsing import fetch_page, open_if_lifts_run
 from collectors.snow_report import ResortStatus, SnowReport
 
 SLUG = "glen-eden"
@@ -32,9 +32,12 @@ def parse(html: str, scraped_at: datetime) -> SnowReport:
     lifts = _items(box, "Lifts")
     conditions = _conditions(box)
 
+    status, runs_open = open_if_lifts_run(
+        _status(runs_open, runs), runs_open, lifts_open)
+
     return SnowReport(
         resort_slug=SLUG,
-        status=_status(runs_open, runs),
+        status=status,
         scraped_at=scraped_at,
         # The box's date ("Tue 29 Dec, 5:20 AM UTC") is when the page was built,
         # not when the report was written, so it isn't a report date.

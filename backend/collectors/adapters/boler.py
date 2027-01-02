@@ -3,7 +3,7 @@ from datetime import datetime
 from bs4 import BeautifulSoup
 
 from collectors.numbers import first_amount
-from collectors.parsing import fetch_page, open_and_total, says_closed
+from collectors.parsing import fetch_page, open_and_total, open_if_lifts_run, says_closed
 from collectors.snow_report import ResortStatus, SnowReport
 
 SLUG = "boler"
@@ -28,9 +28,12 @@ def parse(html: str, scraped_at: datetime) -> SnowReport:
     lifts_open, lifts_total = _count(soup, "Lifts Open")
     snow = _snow_table(soup)
 
+    status, runs_open = open_if_lifts_run(
+        _status(soup, runs_open), runs_open, lifts_open)
+
     return SnowReport(
         resort_slug=SLUG,
-        status=_status(soup, runs_open),
+        status=status,
         scraped_at=scraped_at,
         reported_at=None,
         base_depth_cm=first_amount(snow.get("base depth"), unit="cm"),

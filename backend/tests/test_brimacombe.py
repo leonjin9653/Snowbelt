@@ -65,7 +65,8 @@ def test_open_park_is_not_a_run():
     ("Opening at noon", False), ("Open Jan 9", False), ("On hold", False),
 ])
 def test_status_words(text, opens):
-    report = parse(set_status(load(), "Trail", 3, "Day", text), NOW)
+    html = set_status(load(), "Lift", 0, "Day", "Open")  # with no lift running it's closed
+    report = parse(set_status(html, "Trail", 3, "Day", text), NOW)
     assert report.runs_open == (1 if opens else 0)
 
 

@@ -2,7 +2,7 @@ from datetime import datetime
 
 from bs4 import BeautifulSoup
 
-from collectors.parsing import fetch_page, report_date, says_closed, says_open
+from collectors.parsing import fetch_page, open_if_lifts_run, report_date, says_closed, says_open
 from collectors.snow_report import ResortStatus, SnowReport
 
 SLUG = "brimacombe"
@@ -31,16 +31,20 @@ def parse(html: str, scraped_at: datetime) -> SnowReport:
     date = soup.select_one(".sb-date")
 
     runs_open = sum(any(says_open(s) for s in sessions) for sessions in runs)
+    lifts_open = sum(any(says_open(s) for s in sessions) for sessions in lifts)
+    status, runs_open = open_if_lifts_run(
+        _status(runs_open, runs), runs_open, lifts_open)
+
     return SnowReport(
         resort_slug=SLUG,
-        status=_status(runs_open, runs),
+        status=status,
         scraped_at=scraped_at,
         reported_at=report_date(date.get_text(" ", strip=True) if date else None, scraped_at),
         base_depth_cm=None,
         new_snow_24h_cm=None,
         runs_open=runs_open,
         runs_total=len(runs),
-        lifts_open=sum(any(says_open(s) for s in sessions) for sessions in lifts),
+        lifts_open=lifts_open,
         lifts_total=len(lifts),
     )
 

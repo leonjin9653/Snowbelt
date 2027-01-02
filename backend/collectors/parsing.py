@@ -104,6 +104,20 @@ def status_with_counts(runs_open: int, lifts_open: int, *, closed: bool, open_: 
         if lifts_open:
             return ResortStatus.UNKNOWN, runs_open
         return ResortStatus.CLOSED, None if runs_open else runs_open
-    if runs_open or open_:
+    if open_:
         return ResortStatus.OPEN, runs_open
+    if runs_open:
+        return open_if_lifts_run(ResortStatus.OPEN, runs_open, lifts_open)
     return ResortStatus.UNKNOWN, runs_open
+
+
+def open_if_lifts_run(status: ResortStatus, runs_open: int | None, lifts_open: int
+                      ) -> tuple[ResortStatus, int | None]:
+    """(status, runs open), but closed when "open" came only from the run list and no lift runs.
+
+    A hill can mark its runs open the day before it opens, or leave them up after the
+    lifts stop. Nobody can ski them, so the run count becomes None, as above.
+    """
+    if status == ResortStatus.OPEN and lifts_open == 0:
+        return ResortStatus.CLOSED, None
+    return status, runs_open

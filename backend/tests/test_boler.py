@@ -43,6 +43,16 @@ def test_open_day():
     assert report.new_snow_24h_cm == 4
 
 
+def test_runs_listed_open_before_opening_day_is_closed():
+    # Jan 1, 2027: "Trails Open - 7/15", "Lifts Open - 0/4", and opening day is Jan 2
+    html = (FIXTURE.parent / "boler_2027-01-01_before_opening.html").read_text(encoding="utf-8")
+    report = parse(html, NOW)
+
+    assert report.status == ResortStatus.CLOSED
+    assert (report.runs_open, report.runs_total) == (None, 15)
+    assert (report.lifts_open, report.lifts_total) == (0, 4)
+
+
 def test_zero_open_but_a_trail_not_closed_is_unknown():
     html = load().replace(TRAIL_STATUS, 'font-size: 0.9em;">Grooming</td>', 1)
     assert parse(html, NOW).status == ResortStatus.UNKNOWN
