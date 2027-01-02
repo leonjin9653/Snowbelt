@@ -57,7 +57,7 @@ VALUES
      NULL, 'https://www.batawaskihill.com/lift-tickets'),
     -- Sir Sam's: centroid of the 21 OSM lifts and pistes; OSM resort node 2633961982 is 300 m away.
     ('sir-sams', 'Sir Sam''s Ski & Ride', 45.1277187, -78.4847944,
-     'https://www.sirsams.ca/', 'https://www.sirsams.ca/winter/conditions',
+     'https://www.sirsams.ca/', 'https://www.sirsams.ca/resort-information',
      NULL, 'https://www.sirsams.ca/winter/lift-tickets'),
     -- Brimacombe: centroid of the 34 OSM lifts and pistes; OSM resort node 2633908112 is 210 m away.
     ('brimacombe', 'Brimacombe', 44.0245037, -78.5780446,

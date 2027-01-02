@@ -22,7 +22,7 @@
 | Lakeridge | [trail-status](https://ski-lakeridge.com/skiing-snowboarding/trail-status/) | Static | Yes (average base, cm) | None found | — | Allowed, crawl-delay 10 |
 | Dagmar | [trailmap](https://www.skidagmar.com/trailmap/) | Static | Yes (base, cm) | None found | — | Allowed |
 | Batawa | [homepage](https://www.batawaskihill.com/) | Squarespace, prose posts + status image | **No** | None found | — | Allowed for normal pages |
-| Sir Sam's | [winter/conditions](https://www.sirsams.ca/winter/conditions) | Wix (JS-loaded, nothing in the HTML) | Unknown | None found | — | Allowed |
+| Sir Sam's | [resort-information](https://www.sirsams.ca/resort-information) | Wix, with the report in the HTML (found Jan 1: date, lifts, runs, snow base). The old link, winter/conditions, has no report | Unknown | None found | — | Allowed |
 | Brimacombe | [snow-conditions-and-trails](https://brimacombe.ca/at-the-brim/snow-conditions-and-trails/) | Static | **No** (snow type only) | None found | — | Allowed |
 
 **Totals (Dec 29):** 9 static pages (all with adapters), 1 JSON feed (Blue Mountain), 2 without usable data (Batawa, Sir Sam's). 9 of 12 show a snow depth. 6 resorts have webcams, and 3–4 have a camera likely aimed at a lift.

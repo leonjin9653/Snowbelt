@@ -80,15 +80,31 @@ export const RESORT_FACTS = [
     pricingUrl: 'https://www.bolermountain.com/day-tickets/',
     trailMapUrl: 'https://www.bolermountain.com/trailmap-2/',
     webcamsUrl: 'https://www.bolermountain.com/webcam/',
-    // Hours: left out on purpose. https://www.bolermountain.com/hours-of-operation/ still
-    // gives "Family Day, Monday, February 16", which is 2026, so it looks like last season's:
-    // Mon 4-10 pm, Tue-Sat 9 am-10 pm, Sun 9 am-7 pm. Night: that same page (open to 10 pm).
-    // Park: lift and trail list on /trailmap-2/. Tubing: /tubing/. Lessons: /private-lessons/
+    // Hours: the dated list on https://www.bolermountain.com/hours-of-operation/, January 2 to
+    // 30. It skips every Thursday without saying why. The weekly table lower down that page
+    // disagrees with the list and looks like last season's. Night: open to 9:30 pm.
+    // Park: lift and trail list on /trailmap-2/. Tubing: /tubing/ (closed all January).
+    // Rentals: /day-tickets/. Lessons: /private-lessons/
     visit: {
-      periods: [],
+      periods: [
+        { from: '2027-01-02', until: '2027-01-02', hours: [['Today', '10 am to 9:30 pm']] },
+        { from: '2027-01-03', until: '2027-01-03', hours: [['Today', '10 am to 7 pm']] },
+        { from: '2027-01-04', until: '2027-01-04', hours: [['Today', '11 am to 9:30 pm']] },
+        {
+          from: '2027-01-05',
+          until: '2027-01-30',
+          hours: [
+            ['Monday to Wednesday', '9:30 am to 9:30 pm'],
+            ['Thursday', 'Not posted'],
+            ['Friday', '9:30 am to 9:30 pm'],
+            ['Saturday', '8:30 am to 9:30 pm'],
+            ['Sunday', '8:30 am to 7 pm'],
+          ],
+        },
+      ],
       hoursUrl: 'https://www.bolermountain.com/hours-of-operation/',
-      offers: ['night', 'park', 'tubing', 'lessons'],
-      readOn: '2026-12-29',
+      offers: ['night', 'park', 'tubing', 'rentals', 'lessons'],
+      readOn: '2027-01-01',
     },
   },
   {
@@ -105,14 +121,25 @@ export const RESORT_FACTS = [
     reportUrl: 'https://brimacombe.ca/at-the-brim/snow-conditions-and-trails/',
     pricingUrl: 'https://brimacombe.ca/plan-your-visit/lift-tickets/',
     webcamsUrl: 'https://brimacombe.ca/webcams-2/',
-    // Hours: no lift hours posted, only office hours (/contact-us/). Night: late tickets
-    // 7:30-9:30 pm (/plan-your-visit/lift-tickets/). Parks: Vault and Piggy Bank on the
-    // snow report. Rentals and lessons: /plan-your-visit/rentals/, /snow-school/
+    // Hours: https://brimacombe.ca/contact-us/ (Saturday nights start January 9), and the home
+    // page for the opening weekend, January 2 and 3. The week has no dates on
+    // their page, so it's the usual week. Night: open to 9:30 pm. Parks: Vault and
+    // Piggy Bank on the snow report. Rentals and lessons: /plan-your-visit/rentals/, /snow-school/
     visit: {
-      periods: [],
+      periods: [
+        { from: '2027-01-02', until: '2027-01-03', hours: [['Every day', '9 am to 4:30 pm']] },
+        {
+          hours: [
+            ['Monday', '9 am to 9:30 pm'],
+            ['Tuesday', 'Closed'],
+            ['Wednesday to Saturday', '9 am to 9:30 pm'],
+            ['Sunday', '9 am to 4:30 pm'],
+          ],
+        },
+      ],
       hoursUrl: 'https://brimacombe.ca/contact-us/',
       offers: ['night', 'park', 'rentals', 'lessons'],
-      readOn: '2026-12-29',
+      readOn: '2027-01-01',
     },
   },
   {
@@ -130,7 +157,7 @@ export const RESORT_FACTS = [
     webcamsUrl: 'https://www.chicopee.ca/hill-cameras',
     // Hours: none yet. https://www.chicopee.ca/contact says "Temporarily Closed" under "Lift
     // Hours", and the hill hasn't opened this season. Night tickets and rentals: /plan-a-day.
-    // Lessons: /lessons
+    // Park: "Freestyle Park" on /activity-report. Lessons: /lessons
     visit: {
       periods: [],
       hoursUrl: 'https://www.chicopee.ca/contact',
@@ -201,10 +228,11 @@ export const RESORT_FACTS = [
     slug: 'lakeridge',
     name: 'Ski Lakeridge',
     area: 'Uxbridge, north of Whitby',
-    // Source: https://ski-lakeridge.com/skiing-snowboarding/trail-status/ (22 runs, 3 lifts);
+    // Source: https://ski-lakeridge.com/skiing-snowboarding/trail-status/ (22 rows, which
+    // include a terrain park and a tube park, and 3 lifts);
     // the distance to Dagmar is from the two hills' coordinates below
     description:
-      'A ski and snowboard hill in Uxbridge, about 2 km from Dagmar. Its trail status page lists 22 runs and 3 lifts.',
+      'A ski and snowboard hill in Uxbridge, about 2 km from Dagmar. Its trail status page lists 22 trails and parks, and 3 lifts.',
     latitude: 44.029916,
     longitude: -79.0600163,
     websiteUrl: 'https://ski-lakeridge.com/',
@@ -238,31 +266,38 @@ export const RESORT_FACTS = [
     websiteUrl: 'https://www.mountstlouis.com/',
     reportUrl: 'https://www.mountstlouis.com/status/',
     pricingUrl: 'https://shop.mountstlouis.com/lift-tickets/',
+    trailMapUrl: 'https://mountstlouis.com/pdf/MSLM-Trail-Guide.pdf',
     webcamsUrl: 'https://www.mountstlouis.com/webcams/',
-    // Hours: only posted to January 3 (9 am-9 pm daily, home page and /faq/), so there's no
-    // usual week to give yet. Night: open to 9 pm. "2 Terrain Parks": home page.
+    // Hours: the home page gives the next 7 days, read January 1, so there's no usual week to
+    // give yet. Night: open to 9 pm. "2 Terrain Parks": home page.
     // No tubing: /faq/. Rentals and lessons: shop.mountstlouis.com
     visit: {
-      periods: [],
-      hoursUrl: 'https://www.mountstlouis.com/faq/',
+      periods: [
+        { from: '2027-01-01', until: '2027-01-03', hours: [['Every day', '9 am to 9 pm']] },
+        { from: '2027-01-04', until: '2027-01-05', hours: [['Every day', '9 am to 4 pm']] },
+        { from: '2027-01-06', until: '2027-01-07', hours: [['Every day', '9 am to 9 pm']] },
+      ],
+      hoursUrl: 'https://www.mountstlouis.com/',
       offers: ['night', 'park', 'rentals', 'lessons'],
       noTubing: true,
-      readOn: '2026-12-29',
+      readOn: '2027-01-01',
     },
   },
   {
     slug: 'sir-sams',
     name: "Sir Sam's Ski & Ride",
     area: 'Eagle Lake, Haliburton Highlands',
-    // No source found yet for a description: its report page loads with JavaScript only
+    // No description written yet. Its report is on /resort-information; /winter/conditions
+    // has no report on it
     description: null,
     latitude: 45.1277187,
     longitude: -78.4847944,
     websiteUrl: 'https://www.sirsams.ca/',
-    reportUrl: 'https://www.sirsams.ca/winter/conditions',
+    reportUrl: 'https://www.sirsams.ca/resort-information',
     pricingUrl: 'https://www.sirsams.ca/winter/lift-tickets',
     webcamsUrl: 'https://www.sirsams.ca/resort-information',
     // Hours: the dated list on https://www.sirsams.ca/contact, to the end of March Break.
+    // Park: "Terrain park" on /resort-information.
     // Rentals and lessons: /winter/rentals, /winter/snow-school. The map and webcams are
     // both on /resort-information
     visit: {
@@ -282,7 +317,7 @@ export const RESORT_FACTS = [
         { from: '2027-03-14', until: '2027-03-21', hours: [['Every day', '9 am to 4:30 pm']] },
       ],
       hoursUrl: 'https://www.sirsams.ca/contact',
-      offers: ['rentals', 'lessons'],
+      offers: ['park', 'rentals', 'lessons'],
       readOn: '2027-01-01',
     },
     reportNote: SIR_SAMS_NOTE,
