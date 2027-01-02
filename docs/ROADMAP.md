@@ -75,7 +75,7 @@ Hills are open, so scheduled collection moves up from the last phase to this wee
 - [ ] Resort pages at `/resorts/<slug>` (second to cut), built by a script after `vite build` with the facts in `frontend/src/data/resortFacts.js` (plan: `docs/plans/resort-pages.md`)
   - [x] Step 1: pages with live data, `/resorts` list, links from the map (Dec 29)
   - [x] Step 2: being found: titles, canonical links, link previews, sitemap, robots.txt, a real 404 (Dec 29). Each hill stays `noindex` until Leon checks its facts and sets `checkedOn`
-  - [ ] Step 3: hours and good to know. Built and drafted from the resorts' sites (Dec 29); Leon checks each hill, then sets its `checkedOn`
+  - [x] Step 3: hours and good to know. Built and drafted from the resorts' sites (Dec 29); Leon signed off all 12 hills (Jan 1)
   - [x] Step 4: getting there. City drive times, the visitor's own drive and a minimap (Dec 29)
   - [x] Step 5: season so far: history endpoint, season chart, open-day record, since yesterday, snow surface guess (Dec 30)
   - [ ] Step 6: record it

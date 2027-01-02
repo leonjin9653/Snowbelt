@@ -33,6 +33,7 @@ export const RESORT_FACTS = [
   {
     slug: 'batawa',
     name: 'Batawa Ski Hill',
+    checkedOn: '2027-01-01',
     area: 'Quinte West, near Trenton',
     // Source: https://en.wikipedia.org/wiki/Batawa_Ski_Hill (in Quinte West, just
     // outside Batawa; established in 1959 by employees of Bata Shoes; lighted night skiing)
@@ -58,6 +59,7 @@ export const RESORT_FACTS = [
   {
     slug: 'blue-mountain',
     name: 'Blue Mountain Resort',
+    checkedOn: '2027-01-01',
     area: 'The Blue Mountains, near Collingwood',
     description: null,
     latitude: 44.5025586,
@@ -70,6 +72,7 @@ export const RESORT_FACTS = [
   {
     slug: 'boler',
     name: 'Boler Mountain',
+    checkedOn: '2027-01-01',
     area: 'Byron, in west London',
     // Source: https://www.bolermountain.com/trailmap/ (15 runs, 4 lifts)
     description: 'A ski and snowboard hill inside the city of London. Its trail report lists 15 runs and 4 lifts.',
@@ -110,6 +113,7 @@ export const RESORT_FACTS = [
   {
     slug: 'brimacombe',
     name: 'Brimacombe',
+    checkedOn: '2027-01-01',
     area: 'Clarington, east of Oshawa',
     // Source: https://brimacombe.ca/at-the-brim/snow-conditions-and-trails/ (21 trails,
     // 6 lifts; separate day and night sessions)
@@ -145,6 +149,7 @@ export const RESORT_FACTS = [
   {
     slug: 'chicopee',
     name: 'Chicopee',
+    checkedOn: '2027-01-01',
     area: 'Kitchener',
     // Source: https://www.chicopee.ca/activity-report (14 trails, 6 lifts)
     description: 'A ski and snowboard hill on the east side of Kitchener. Its activity report lists 14 runs and 6 lifts.',
@@ -168,6 +173,7 @@ export const RESORT_FACTS = [
   {
     slug: 'dagmar',
     name: 'Dagmar Ski Resort',
+    checkedOn: '2027-01-01',
     area: 'Uxbridge, north of Ajax',
     // Source: https://www.skidagmar.com/trailmap/ (14 runs not counting terrain parks, 6 lifts);
     // the distance to Lakeridge is from the two hills' coordinates below
@@ -191,6 +197,7 @@ export const RESORT_FACTS = [
   {
     slug: 'glen-eden',
     name: 'Glen Eden',
+    checkedOn: '2027-01-01',
     area: 'Milton, in Kelso Conservation Area',
     // Source: https://gleneden.on.ca/at-glen-eden/slope-conditions/ (17 runs, 6 lifts);
     // location from OpenStreetMap (way 1254861406, inside Kelso Conservation Area)
@@ -215,6 +222,7 @@ export const RESORT_FACTS = [
   {
     slug: 'horseshoe',
     name: 'Horseshoe Resort',
+    checkedOn: '2027-01-01',
     area: 'Oro-Medonte, north of Barrie',
     description: null,
     latitude: 44.5489673,
@@ -227,6 +235,7 @@ export const RESORT_FACTS = [
   {
     slug: 'lakeridge',
     name: 'Ski Lakeridge',
+    checkedOn: '2027-01-01',
     area: 'Uxbridge, north of Whitby',
     // Source: https://ski-lakeridge.com/skiing-snowboarding/trail-status/ (22 rows, which
     // include a terrain park and a tube park, and 3 lifts);
@@ -257,6 +266,7 @@ export const RESORT_FACTS = [
   {
     slug: 'moonstone',
     name: 'Mount St. Louis Moonstone',
+    checkedOn: '2027-01-01',
     area: 'Oro-Medonte, north of Barrie',
     // Source: https://www.mountstlouis.com/status/ (37 slopes, 12 lifts)
     description:
@@ -286,6 +296,7 @@ export const RESORT_FACTS = [
   {
     slug: 'sir-sams',
     name: "Sir Sam's Ski & Ride",
+    checkedOn: '2027-01-01',
     area: 'Eagle Lake, Haliburton Highlands',
     // No description written yet. Its report is on /resort-information; /winter/conditions
     // has no report on it
@@ -325,6 +336,7 @@ export const RESORT_FACTS = [
   {
     slug: 'snow-valley',
     name: 'Snow Valley',
+    checkedOn: '2027-01-01',
     area: 'Springwater, west of Barrie',
     // Source: https://www.skisnowvalley.com/plan/weather-webcams/print/ (21 runs, 8 lifts)
     description: 'A ski and snowboard hill just west of Barrie. Its conditions page lists 21 runs and 8 lifts.',
