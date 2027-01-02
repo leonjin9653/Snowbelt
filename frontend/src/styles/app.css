@@ -752,8 +752,12 @@ a:hover {
   padding: 0 var(--space-6);
 }
 
-/* Touch screens: a taller target around the address */
+/* Touch screens: a taller target around each link, and room so they don't overlap */
 @media (pointer: coarse) {
+  .check-first p + p:has(a) {
+    margin-block: 20px;
+  }
+
   .check-first a {
     display: inline-block;
     padding: 12px 0;
@@ -1277,6 +1281,17 @@ a:hover {
 
   .snowman__bubble {
     width: min(240px, calc(100vw - 160px));
+  }
+}
+
+/* The narrowest phones: keep both answers above the sheet */
+@media (max-width: 340px) {
+  .snowman__bubble {
+    padding: 10px;
+  }
+
+  .snowman__yes {
+    padding-inline: var(--space-2);
   }
 }
 

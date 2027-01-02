@@ -51,12 +51,12 @@ describe('a resort page’s head', () => {
 describe('sitemap', () => {
   const paths = (facts) => [...sitemap(facts).matchAll(/<loc>https:\/\/snowbeltski\.com(.*?)<\/loc>/g)].map((m) => m[1])
 
-  it('lists only the map until a page is checked', () => {
-    expect(paths([{ ...factsFor('moonstone'), checkedOn: undefined }])).toEqual(['/'])
+  it('lists only the map and the privacy page until a hill is checked', () => {
+    expect(paths([{ ...factsFor('moonstone'), checkedOn: undefined }])).toEqual(['/', '/privacy'])
   })
 
   it('adds the checked pages, and the list that links them', () => {
     const facts = [checked('moonstone'), { ...factsFor('boler'), checkedOn: undefined }]
-    expect(paths(facts)).toEqual(['/', '/resorts', '/resorts/moonstone'])
+    expect(paths(facts)).toEqual(['/', '/resorts', '/resorts/moonstone', '/privacy'])
   })
 })

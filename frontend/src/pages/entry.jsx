@@ -15,6 +15,7 @@ import { factsFor, RESORT_FACTS } from '../data/resortFacts.js'
 import { nearestHills } from '../lib/nearby.js'
 import { startThemeClock } from '../lib/theme.js'
 import { NotFound } from './NotFound.jsx'
+import { Privacy } from './Privacy.jsx'
 import { ResortIndex } from './ResortIndex.jsx'
 import { ResortPage } from './ResortPage.jsx'
 
@@ -27,6 +28,7 @@ function readPageData() {
   try {
     return { built: true, ...JSON.parse(document.getElementById('page-data').textContent) }
   } catch {
+    if (location.pathname.startsWith('/privacy')) return { built: false, page: 'privacy' }
     const slug =
       location.pathname.match(/^\/resorts\/([a-z-]+)/)?.[1] ??
       new URLSearchParams(location.search).get('resort')
@@ -39,6 +41,7 @@ function readPageData() {
 const data = readPageData()
 let page = <NotFound />
 if (data.page === 'resort') page = <ResortPage facts={factsFor(data.slug)} nearby={data.nearby} />
+if (data.page === 'privacy') page = <Privacy />
 if (data.page === 'index') page = <ResortIndex resorts={RESORT_FACTS} />
 const app = (
   <StrictMode>

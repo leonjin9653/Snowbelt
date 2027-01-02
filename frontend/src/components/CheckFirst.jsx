@@ -8,8 +8,8 @@ const CONTACT = 'hello@snowbeltski.com'
 const useInBrowser = () => useSyncExternalStore(() => () => {}, () => true, () => false)
 
 // The last word wherever conditions are shown: check with the resort, and who to tell
-// about a mistake (D29)
-export function CheckFirst() {
+// about a mistake (D29), and what the site collects (D30)
+export function CheckFirst({ privacyLink = true }) {
   const inBrowser = useInBrowser()
   return (
     <div className="check-first">
@@ -17,6 +17,11 @@ export function CheckFirst() {
       {inBrowser && (
         <p>
           Something wrong? Email <a href={`mailto:${CONTACT}`}>{CONTACT}</a>
+        </p>
+      )}
+      {privacyLink && (
+        <p>
+          <a href="/privacy">Privacy</a>
         </p>
       )}
     </div>

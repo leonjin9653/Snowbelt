@@ -30,7 +30,7 @@ document.querySelector('meta[name="theme-color"]').setAttribute('content', color
   }
 }
 
-// Dev only: the built site serves /resorts and /resorts/<slug> (scripts/build-pages.mjs),
+// Dev only: the built site serves /resorts, /resorts/<slug> and /privacy (scripts/build-pages.mjs),
 // but the dev server has no built pages, so it would show the map there. This sends
 // those addresses to the page template instead, so the map's links work in dev too.
 function resortPagesInDev() {
@@ -38,6 +38,7 @@ function resortPagesInDev() {
     name: 'resort-pages-in-dev',
     configureServer(server) {
       server.middlewares.use((req, _res, next) => {
+        if (/^\/privacy\/?(?:\?|$)/.test(req.url)) req.url = '/resort.html'
         const match = req.url.match(/^\/resorts(?:\/([a-z-]+))?\/?(?:\?(.*))?$/)
         if (match) {
           const params = new URLSearchParams(match[2] ?? '')

@@ -5,6 +5,7 @@
 // resort into HTML without a browser. This script fills the template once per resort:
 //   dist/resorts/<slug>.html  served at /resorts/<slug>
 //   dist/resorts.html         served at /resorts (the list of all pages)
+//   dist/privacy.html         served at /privacy
 //   dist/404.html             served, with a 404 status, for any address that doesn't exist
 //   dist/sitemap.xml          the addresses search engines should know about
 //   dist/_headers             security and caching headers, which Cloudflare Pages reads
@@ -21,8 +22,10 @@ const {
   isListed,
   NOT_FOUND_META,
   pageData,
+  PRIVACY_META,
   renderIndex,
   renderNotFound,
+  renderPrivacy,
   renderResort,
   resortMeta,
   RESORT_FACTS,
@@ -53,6 +56,7 @@ for (const facts of RESORT_FACTS) {
   })
 }
 writePage('resorts.html', { meta: indexMeta(RESORT_FACTS), html: renderIndex(), data: pageData(null) })
+writePage('privacy.html', { meta: PRIVACY_META, html: renderPrivacy(), data: { page: 'privacy' } })
 writePage('404.html', { meta: NOT_FOUND_META, html: renderNotFound(), data: { page: 'not-found' } })
 writeFileSync(new URL('sitemap.xml', dist), sitemap(RESORT_FACTS))
 
@@ -65,4 +69,4 @@ writeFileSync(
 
 rmSync(templateUrl)
 const listed = RESORT_FACTS.filter(isListed).length
-console.log(`Built ${RESORT_FACTS.length} resort pages (${listed} open to search engines), the list and the 404 page.`)
+console.log(`Built ${RESORT_FACTS.length} resort pages (${listed} open to search engines), the list, the privacy page and the 404 page.`)

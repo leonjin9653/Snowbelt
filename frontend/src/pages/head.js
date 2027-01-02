@@ -61,6 +61,17 @@ export function indexMeta(allFacts) {
   }
 }
 
+export const PRIVACY_META = {
+  title: 'Privacy | snowbelt',
+  description: 'What snowbelt collects and what it doesn’t: your location, visit counts and the companies that run parts of the site.',
+  path: '/privacy',
+  listed: true,
+  steps: [
+    ['Home', '/'],
+    ['Privacy', '/privacy'],
+  ],
+}
+
 // No path: a missing page has no address of its own to point to
 export const NOT_FOUND_META = {
   title: 'Page not found | snowbelt',
@@ -98,7 +109,7 @@ export function headTags({ title, description, path, listed, steps }) {
 
 // The addresses search engines should know about: the map, and every listed page
 export function sitemap(allFacts) {
-  const paths = ['/', ...[indexMeta(allFacts), ...allFacts.map(resortMeta)].filter((m) => m.listed).map((m) => m.path)]
+  const paths = ['/', ...[indexMeta(allFacts), ...allFacts.map(resortMeta), PRIVACY_META].filter((m) => m.listed).map((m) => m.path)]
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${paths.map((path) => `  <url><loc>${SITE_URL}${path}</loc></url>`).join('\n')}

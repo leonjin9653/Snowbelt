@@ -6,6 +6,7 @@ import { renderToString } from 'react-dom/server'
 import { factsFor, RESORT_FACTS } from '../data/resortFacts.js'
 import { nearestHills } from '../lib/nearby.js'
 import { NotFound } from './NotFound.jsx'
+import { Privacy } from './Privacy.jsx'
 import { ResortIndex } from './ResortIndex.jsx'
 import { ResortPage } from './ResortPage.jsx'
 
@@ -27,6 +28,10 @@ export function renderResort(slug) {
 
 export function renderIndex() {
   return renderToString(<ResortIndex resorts={RESORT_FACTS} />)
+}
+
+export function renderPrivacy() {
+  return renderToString(<Privacy />)
 }
 
 export function renderNotFound() {

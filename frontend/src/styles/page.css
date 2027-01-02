@@ -726,6 +726,39 @@ body {
   margin: 0 0 var(--space-2);
 }
 
+/* ---------- Pages that are mostly text (/privacy) ---------- */
+.page-text {
+  box-sizing: border-box;
+  max-width: calc(1120px + 2 * var(--space-6));
+  margin-inline: auto;
+  padding: var(--space-6) var(--space-6) 0;
+}
+
+.page-text > * {
+  max-width: 65ch;
+}
+
+.page-text h2 {
+  margin: 36px 0 var(--space-2);
+}
+
+.page-text p {
+  margin: 0 0 var(--space-3);
+}
+
+.page-text__lead {
+  font-size: var(--size-title);
+}
+
+.page-text ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.page-text li {
+  margin-bottom: var(--space-2);
+}
+
 /* ---------- The list of all pages ---------- */
 .page-index {
   padding: var(--space-6) var(--space-6) 0;

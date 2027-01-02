@@ -32,7 +32,9 @@ export function LocationSnowman({ onLocate, onDone }) {
       </div>
       <section className="snowman__bubble" aria-label="Sort hills by distance">
         <p className="snowman__ask">Want the nearest hills first?</p>
-        <p className="snowman__small">Your location is rounded to about 1 km and kept only until you close this tab.</p>
+        <p className="snowman__small">
+          Rounded to about 1 km, and kept until you close this tab. <a href="/privacy">Privacy</a>
+        </p>
         <div className="snowman__answers">
           <button type="button" className="snowman__yes" onClick={() => answer(true)}>
             Use my location

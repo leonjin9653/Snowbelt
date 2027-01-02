@@ -476,3 +476,10 @@ Another agent went through the live site. Its findings were checked against the 
 - **Why:** gold and solid grey-blue are open and closed, but a hollow ring covers four cases: the report is only on the hill's site, there's no report yet, it's out of date, or it's unclear. Nothing explained that.
 - **What:** "Open", "Closed" and "Check their site" share the line that already said "24 h snow", so the legend takes no extra height on most phones (it wraps to a second line at 320 px). "Check their site" is the right advice in all four ring cases, and each row still gives the exact reason.
 - It draws the same `StatusDot` as the rows, so the two can't drift apart. Screen readers skip it, because each row already says its status in words.
+
+**A privacy page at `/privacy` (Leon)**
+- **Why:** to be open about what the site takes from visitors.
+- **What:** plain words, linked from the list, every hill and the snowman's question. It says "a student in Ontario", with no name.
+- **Rule:** every claim is true of the code or comes from the company's own policy. Where a company gives no figure, the page links to its policy and doesn't guess. A test lists every key the site saves in the browser, so a new one has to be added there and to the page.
+- **Change the page and its date** when a service is added or dropped, something new is saved, or Web Analytics is turned off.
+- It's an honest description, not legal advice.
