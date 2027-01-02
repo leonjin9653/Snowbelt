@@ -72,6 +72,28 @@ export function ListHeader({ resorts, onHome }) {
   )
 }
 
+// What the dots mean, here and on the map, and what the numbers on the right are. The ring
+// covers every hill without a clear report from today; its row says why. Screen readers
+// skip this line: each row already says its status and "new snow in 24 hours" in words.
+function ListCaption() {
+  return (
+    <div className="resort-list__caption" aria-hidden="true">
+      <span className="legend">
+        <span>
+          <StatusDot status="open" /> Open
+        </span>
+        <span>
+          <StatusDot status="closed" /> Closed
+        </span>
+        <span>
+          <StatusDot status="none" /> Check their site
+        </span>
+      </span>
+      <span className="resort-list__snow-label">24 h snow</span>
+    </div>
+  )
+}
+
 // `notice`: a line over the list when it couldn't be refreshed
 export function ResortList({ resorts, onSelect, distances = null, locationStatus = 'idle', notice }) {
   if (resorts.length === 0) {
@@ -82,8 +104,7 @@ export function ResortList({ resorts, onSelect, distances = null, locationStatus
       <nav aria-label="Resorts">
         {notice && <p className="resort-list__notice" role="status">{notice}</p>}
         <SortNote status={locationStatus} />
-        {/* Screen readers hear "new snow in 24 hours" on each row instead */}
-        <p className="resort-list__caption" aria-hidden="true">24 h snow</p>
+        <ListCaption />
         <ul className="resort-list">
           {sortResorts(resorts, undefined, distances).map((resort) => {
             const status = listStatus(resort)

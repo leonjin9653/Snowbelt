@@ -471,3 +471,8 @@ Another agent went through the live site. Its findings were checked against the 
 - **What:** any answer to the snowman, or any use of the location button, is remembered for good (localStorage). Ignoring him counts for that tab only. After a yes, the rounded point stays in that tab (sessionStorage), so reloads and full resort pages reuse it without asking. The browser drops it when the tab closes. The code is in `frontend/src/lib/place.js`.
 - **On a later visit** nobody asks, and the location button turns distances on with one tap.
 - **Rejected:** keeping the location for 30 days. It would leave an approximate home address in the browser, be wrong when someone travels, and need its own "forget" button.
+
+**A legend in the list's top line (Leon)**
+- **Why:** gold and solid grey-blue are open and closed, but a hollow ring covers four cases: the report is only on the hill's site, there's no report yet, it's out of date, or it's unclear. Nothing explained that.
+- **What:** "Open", "Closed" and "Check their site" share the line that already said "24 h snow", so the legend takes no extra height on most phones (it wraps to a second line at 320 px). "Check their site" is the right advice in all four ring cases, and each row still gives the exact reason.
+- It draws the same `StatusDot` as the rows, so the two can't drift apart. Screen readers skip it, because each row already says its status in words.
